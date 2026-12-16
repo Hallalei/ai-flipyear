@@ -234,7 +234,7 @@ button{font:inherit;color:inherit}
 .bookplate:before{content:"";position:absolute;inset:8px;border:1px solid rgba(51,80,74,.45);border-radius:2px;pointer-events:none}
 .bookplate:after{content:"";position:absolute;inset:12px;border:.5px dashed rgba(51,80,74,.35);border-radius:2px;pointer-events:none}
 .bp-k{font-family:var(--f-type);font-size:10px;letter-spacing:.32em;color:#567068}
-.bp-name{font-family:var(--f-script);font-size:34px;color:#33504A;margin:10px 0 2px;line-height:1.2}
+.bp-name{font-family:var(--f-script);font-size:28px;color:#33504A;margin:10px 0 2px;line-height:1.3;white-space:nowrap}
 .bp-name2{font-family:var(--f-hand);font-size:22px;color:var(--ink);margin-bottom:8px}
 .bp-line{height:1px;background:rgba(51,80,74,.35);margin:10px 28px}
 .bp-p{font-size:12px;line-height:1.85;color:var(--ink2);font-family:var(--f-serif)}
@@ -265,31 +265,95 @@ button{font:inherit;color:inherit}
 .awr>.tp-btn{left:-10px;top:-6px}
 .mn>.tp-btn,.vc>.tp-btn{left:16px;top:-11px}
 @media (hover:none){.tpz>.tp-btn{display:none}}
-/* ---------- 书桌文具：和纸胶带卷 + 铅笔。拿起即进入对应手势，放回（再点 / Esc）即退出 ---------- */
-.desk-tools{position:absolute;z-index:25;display:flex;gap:18px;align-items:flex-end;pointer-events:none}
+/* ---------- 书桌文具：牛皮纸托垫上摆着和纸胶带卷 + 铅笔，静止时就带手写小签；拿起即进入对应手势，放回（再点 / Esc / 面板）即退出 ---------- */
+.desk-tools{position:absolute;z-index:25;display:flex;gap:12px;align-items:flex-end;pointer-events:none}
 .desk-tools.side{right:var(--dt-r,28px);bottom:var(--dt-b,90px);flex-direction:column;align-items:center}
-.desk-tools.dock{right:18px;bottom:10px;gap:14px}
-.dt{all:unset;position:relative;display:block;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent;transition:transform .35s cubic-bezier(.25,1.5,.5,1),filter .3s}
-.dt:hover{transform:translateY(-3px) rotate(-2deg)}
-.dt[aria-pressed="true"]{transform:translateY(-9px) rotate(-6deg);filter:drop-shadow(0 12px 10px rgba(50,30,10,.3))}
+.desk-tools.dock{right:12px;left:12px;bottom:8px;justify-content:flex-end;align-items:flex-end;gap:10px}
+.dt-tray{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;width:92px;box-sizing:border-box;padding:22px 6px 12px;border-radius:14px;pointer-events:auto;
+  background:var(--tex-grain),linear-gradient(160deg,#EAD8B4,#DCC49A);box-shadow:inset 0 1px 0 rgba(255,250,235,.55),inset 0 0 0 1px rgba(120,85,45,.2),0 1px 1px rgba(60,40,20,.25),0 8px 16px -4px rgba(50,30,10,.35)}
+.dt-tray:before{content:"";position:absolute;inset:5px;border:1.2px dashed rgba(110,78,40,.32);border-radius:10px;pointer-events:none}
+.dt-cap{position:absolute;top:8px;left:0;right:0;text-align:center;font:400 8.5px/1 var(--f-type);letter-spacing:.24em;color:rgba(95,66,36,.72);pointer-events:none;white-space:nowrap}
+.desk-tools.dock .dt-tray{flex-direction:row;width:auto;padding:7px 10px 6px;gap:8px;align-items:flex-end}
+.desk-tools.dock .dt-cap{display:none}
+.dt{all:unset;position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+.dt-obj{position:relative;display:block;transition:transform .35s cubic-bezier(.25,1.5,.5,1),filter .3s}
+.dt:hover .dt-obj{transform:translateY(-3px) rotate(-3deg)}
+.dt[aria-pressed="true"] .dt-obj{transform:translateY(-8px) rotate(-8deg) scale(1.04);filter:drop-shadow(0 12px 10px rgba(50,30,10,.32))}
 .dt:focus-visible{outline:2px solid #E2B04A;outline-offset:4px;border-radius:8px}
-.dt em{position:absolute;left:50%;top:calc(100% + 4px);transform:translateX(-50%);font:400 9.5px/1 var(--f-type);letter-spacing:.18em;color:rgba(60,40,20,.72);white-space:nowrap;font-style:normal;opacity:0;transition:opacity .2s;pointer-events:none;text-shadow:0 1px 0 rgba(255,240,215,.5)}
-.dt:hover em,.dt:focus-visible em,.dt[aria-pressed="true"] em{opacity:1}
-.dt-tape{width:58px;height:58px}
+/* 手写小签：静止就在，按下后翻成朱砂底「放回」 */
+.dt em{position:relative;display:block;font:400 12.5px/1 var(--f-hand);letter-spacing:.06em;color:var(--ink);white-space:nowrap;font-style:normal;padding:4px 7px 4px;border-radius:2px;pointer-events:none;
+  background:#FFFBEF;box-shadow:0 1px 1.5px rgba(60,40,20,.28),inset 0 0 0 1px rgba(120,85,45,.12);transform:rotate(-2.5deg);transition:background .2s,color .2s,transform .3s}
+.dt-pen em{transform:rotate(2deg)}
+.dt em .on{display:none}
+.dt:hover em{transform:rotate(0)}
+.dt[aria-pressed="true"] em{background:#B4493B;color:#FFF6E6;box-shadow:0 1px 2px rgba(80,20,10,.35)}
+.dt[aria-pressed="true"] em .off{display:none}.dt[aria-pressed="true"] em .on{display:inline}
+.dt-tape .dt-obj{width:58px;height:58px;filter:drop-shadow(0 3px 3px rgba(50,30,10,.28))}
 .dt-tape .roll{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.45),rgba(255,255,255,0) 40%),repeating-linear-gradient(135deg,#E6B09B 0 6px,#F2D1C3 6px 12px);
   -webkit-mask:radial-gradient(circle,transparent 0 12.5px,#000 13px);mask:radial-gradient(circle,transparent 0 12.5px,#000 13px);box-shadow:inset 0 0 0 1px rgba(150,90,70,.25)}
-.dt-tape .core{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3.5px solid #C9AE7E;box-shadow:inset 0 1px 2px rgba(0,0,0,.25),0 0 0 1px rgba(120,90,50,.35)}
-.dt-tape .tail{position:absolute;left:44px;top:40px;width:30px;height:15px;background:repeating-linear-gradient(135deg,#E6B09B 0 6px,#F2D1C3 6px 12px);transform:rotate(24deg);transform-origin:0 50%;
+.dt-tape .core{position:absolute;left:50%;top:50%;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3.5px solid #C9AE7E;box-sizing:border-box;box-shadow:inset 0 1px 2px rgba(0,0,0,.25),0 0 0 1px rgba(120,90,50,.35)}
+.dt-tape .tail{position:absolute;left:44px;top:40px;width:24px;height:15px;background:repeating-linear-gradient(135deg,#E6B09B 0 6px,#F2D1C3 6px 12px);transform:rotate(24deg);transform-origin:0 50%;
   clip-path:polygon(0 0,100% 0,93% 25%,100% 50%,93% 75%,100% 100%,0 100%);opacity:.95}
-.dt-tape{filter:drop-shadow(0 3px 3px rgba(50,30,10,.28))}
-.dt-pen{width:84px;height:30px;filter:drop-shadow(0 3px 2px rgba(50,30,10,.3))}
+.dt-pen .dt-obj{width:80px;height:30px;margin:6px 0 4px;filter:drop-shadow(0 3px 2px rgba(50,30,10,.3))}
 .dt-pen svg{width:100%;height:100%;display:block;transform:rotate(-24deg)}
-.desk-tools.dock .dt-tape{width:42px;height:42px}.desk-tools.dock .dt-tape .roll{-webkit-mask:radial-gradient(circle,transparent 0 9px,#000 9.5px);mask:radial-gradient(circle,transparent 0 9px,#000 9.5px)}
-.desk-tools.dock .dt-tape .core{width:22px;height:22px;margin:-11px 0 0 -11px;border-width:3px}.desk-tools.dock .dt-tape .tail{left:32px;top:28px;width:22px;height:11px}
-.desk-tools.dock .dt-pen{width:62px;height:22px}
-.desk-tools.dock .dt em{top:auto;bottom:calc(100% + 8px)}
-@keyframes dtIn{from{opacity:0;transform:translateX(26px) rotate(40deg)}to{opacity:1;transform:none}}
-.desk-tools .dt{animation:dtIn .7s cubic-bezier(.3,1.3,.5,1) .5s both}.desk-tools .dt-pen{animation-delay:.65s}
+.desk-tools.dock .dt-tape .dt-obj{width:40px;height:40px}.desk-tools.dock .dt-tape .roll{-webkit-mask:radial-gradient(circle,transparent 0 8.5px,#000 9px);mask:radial-gradient(circle,transparent 0 8.5px,#000 9px)}
+.desk-tools.dock .dt-tape .core{width:21px;height:21px;margin:-10.5px 0 0 -10.5px;border-width:3px}.desk-tools.dock .dt-tape .tail{left:30px;top:27px;width:16px;height:10px}
+.desk-tools.dock .dt-pen .dt-obj{width:56px;height:21px;margin:8px 0 6px}
+.desk-tools.dock .dt{gap:4px}.desk-tools.dock .dt em{font-size:11px;padding:3px 5px}
+@keyframes dtIn{from{opacity:0;transform:translateX(26px) rotate(30deg)}to{opacity:1;transform:none}}
+.desk-tools .dt-tray{animation:dtIn .7s cubic-bezier(.3,1.3,.5,1) .5s backwards}
+/* 拿起后的小纸卡：告诉人现在怎么用 + 这支笔的笔色 / 笔尖 / 撤销 / 清页 / 放回 */
+.dt-panel{position:relative;width:96px;box-sizing:border-box;padding:10px 8px 8px;border-radius:10px;pointer-events:auto;color:var(--ink);
+  background:var(--tex-grain),#FFFCF3;box-shadow:0 1px 1.5px rgba(60,40,20,.25),0 10px 22px -6px rgba(50,30,10,.38);transform-origin:50% 100%;animation:dpIn .32s cubic-bezier(.3,1.3,.5,1)}
+.dt-panel[hidden]{display:none}
+.dt-panel:before{content:"";position:absolute;inset:4px;border:1px dashed rgba(120,85,45,.22);border-radius:7px;pointer-events:none}
+@keyframes dpIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+.dp-h{display:flex;align-items:center;justify-content:center;gap:5px;font:600 12px/1 var(--f-sans);letter-spacing:.06em}
+.dp-h i{width:6px;height:6px;border-radius:50%;background:#B4493B;box-shadow:0 0 0 2px rgba(180,73,59,.18)}
+.dp-tip{margin:6px 0 8px;font:400 10.5px/1.45 var(--f-sans);color:var(--ink2);text-align:center}
+.dp-tip kbd{font:inherit;font-size:9.5px;padding:0 3px;border-radius:3px;background:rgba(120,85,45,.1)}
+.dp-k{margin:7px 0 4px;font:400 8.5px/1 var(--f-type);letter-spacing:.2em;color:var(--ink3);text-align:center}
+.dp-row{display:flex;justify-content:center;flex-wrap:wrap;gap:4px}
+.dp-b{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;border-radius:6px;font:400 10px/1 var(--f-sans);color:var(--ink2);transition:background .15s,color .15s,box-shadow .15s}
+.dp-b:hover{background:rgba(120,85,45,.08);color:var(--ink)}
+.dp-b:focus-visible{outline:2px solid #E2B04A;outline-offset:1px}
+.dp-b[aria-checked="true"]{background:rgba(120,85,45,.12);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(120,85,45,.3)}
+.dp-b:disabled{opacity:.38;cursor:default;background:none}
+.dp-sw{width:17px;height:17px;border-radius:50%}
+.dp-row:has(>.dp-sw){gap:3px}
+.dp-sw i{width:12px;height:12px;border-radius:50% 46% 52% 44%;background:var(--c);box-shadow:inset 0 -1.5px 0 rgba(0,0,0,.15)}
+.dp-sw.hl i{opacity:.75}
+.dp-sw[aria-checked="true"]{background:none;box-shadow:0 0 0 1.5px var(--c)}
+.dp-nib{width:38px;height:34px}
+.dp-nib svg{width:28px;height:12px;display:block}
+.dp-act{width:38px;height:28px;font-size:10.5px}
+.dp-put{all:unset;box-sizing:border-box;display:block;width:100%;margin-top:7px;padding:6px 0 5px;text-align:center;cursor:pointer;border-radius:6px;font:400 11px/1 var(--f-hand);letter-spacing:.06em;color:#FFF6E6;background:#8C6B4A;box-shadow:inset 0 -1.5px 0 rgba(0,0,0,.15)}
+.dp-put:hover{background:#7A5A3C}.dp-put:focus-visible{outline:2px solid #E2B04A;outline-offset:1px}
+.dp-put small{font:400 8.5px/1 var(--f-type);opacity:.7;margin-left:3px}
+.dp-cnt{margin-top:7px;font:400 10.5px/1 var(--f-sans);color:var(--ink2);text-align:center}
+.dp-cnt b{font:600 14px/1 var(--f-en);color:#B4493B;margin:0 1px}
+.dp-tk{width:38px;height:22px}
+.dp-tk i{width:30px;height:12px;background-color:#E3A897;clip-path:polygon(0 0,100% 0,94% 25%,100% 50%,94% 75%,100% 100%,0 100%,6% 75%,0 50%,6% 25%);transform:rotate(-4deg)}
+.dp-tk.k1 i{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.45) 0 3px,transparent 3px 6px)}
+.dp-tk.k2 i{background-color:#8DB3A6;background-image:radial-gradient(circle,rgba(255,255,255,.85) 1.2px,transparent 1.6px);background-size:5px 5px}
+.dp-tk.k3 i{background-color:#E2B46C;background-image:linear-gradient(90deg,rgba(255,255,255,.4) 50%,transparent 0),linear-gradient(rgba(255,255,255,.4) 50%,transparent 0);background-size:6px 6px}
+.dp-tk.k4 i{background-color:#D9C49E;background-image:repeating-linear-gradient(90deg,rgba(120,90,50,.18) 0 1px,transparent 1px 3px)}
+.dp-tk.k5 i{background-color:#C9C3E0;background-image:repeating-linear-gradient(0deg,rgba(59,47,42,.18) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(59,47,42,.18) 0 1px,transparent 1px 4px)}
+.dp-tk.k0 i{background:conic-gradient(#E3A897 0 25%,#8DB3A6 0 50%,#E2B46C 0 75%,#C9C3E0 0)}
+/* 窄屏：纸卡横摆在托垫左边，只留图标按钮 */
+.desk-tools.dock .dt-panel{width:auto;max-width:calc(100% - 140px);display:flex;align-items:center;gap:6px;padding:6px 8px;overflow-x:auto;scrollbar-width:none}
+.desk-tools.dock .dt-panel[hidden]{display:none}
+.desk-tools.dock .dp-h,.desk-tools.dock .dp-tip,.desk-tools.dock .dp-k{display:none}
+.desk-tools.dock .dp-row{flex-wrap:nowrap;flex:none}
+.desk-tools.dock .dp-put,.desk-tools.dock .dp-cnt{width:auto;margin:0;flex:none;padding:6px 8px 5px}
+.desk-tools.dock .dp-put small{display:none}
+.desk-tools.dock .dp-nib{width:32px}
+/* 手机竖屏：纸卡挪到托垫正上方，可以折成两行，不再横向挤出屏幕 */
+@media (max-width:640px){
+  .desk-tools.dock{flex-direction:column;align-items:flex-end;gap:8px}
+  .desk-tools.dock .dt-panel{max-width:100%;flex-wrap:wrap;justify-content:center;overflow:visible}
+  .desk-tools.dock .dp-row{flex-wrap:wrap}
+}
 /* 拿起胶带：可贴的条目在指尖下浮出一条半透明胶带虚影，点下即贴，点已贴的就揭 */
 .tool-tape #leaves{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='22'%3E%3Cg transform='rotate(-18 15 11)'%3E%3Cpath d='M3 6 5 8.5 3 11 5 13.5 3 16H27L25 13.5 27 11 25 8.5 27 6Z' fill='%23EDBBA6' stroke='%233B2F2A' stroke-width='1.2'/%3E%3C/g%3E%3C/svg%3E") 4 11,copy}
 .tool-tape #leaves [contenteditable],.tool-tape #leaves .stk{cursor:inherit}
@@ -297,14 +361,23 @@ button{font:inherit;color:inherit}
 .tool-tape .tpz:not(:has(>.mtape)):hover{outline:1.5px dashed rgba(180,73,59,.5);outline-offset:3px}
 .tool-tape .tpz:not(:has(>.mtape)):hover::after{content:"";position:absolute;left:6%;right:6%;top:50%;height:24px;margin-top:-12px;transform:rotate(-1.6deg);z-index:11;pointer-events:none;
   background:repeating-linear-gradient(135deg,rgba(230,176,155,.5) 0 6px,rgba(242,209,195,.5) 6px 12px);clip-path:polygon(0 0,100% 0,98% 25%,100% 50%,98% 75%,100% 100%,0 100%,2% 75%,0 50%,2% 25%)}
-/* 拿起铅笔：凡是能改的字都浮出一道铅笔虚线 */
-.tool-pen #leaves{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cg transform='rotate(45 12 12)'%3E%3Crect x='9' y='-2' width='6' height='17' fill='%23E8B64A' stroke='%233B2F2A' stroke-width='1'/%3E%3Cpath d='M9 15h6l-3 7z' fill='%23E9D2A8' stroke='%233B2F2A' stroke-width='1'/%3E%3Cpath d='M11 19.5h2L12 22z' fill='%233B2F2A'/%3E%3C/g%3E%3C/svg%3E") 3 21,text}
-.tool-pen.editing-on #leaves [data-k]{cursor:inherit;background-image:linear-gradient(90deg,rgba(85,65,45,.5) 55%,transparent 0);background-size:5px 1.3px;background-repeat:repeat-x;background-position:0 calc(100% - 1px);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+/* 书页涂鸦层：每一面纸一张 500×680 的 SVG，笔迹正片叠底吃进纸里；永远不接指针，落笔由 #leaves 统一接管 */
+.ink{position:absolute;inset:0;width:100%;height:100%;z-index:30;pointer-events:none;mix-blend-mode:multiply;overflow:hidden}
+.ink:empty{display:none}
+.leaf.board .ink{mix-blend-mode:normal}
+/* 拿起铅笔：整本书变成画纸，不选字、不翻页、不拖贴纸、不滚动 */
+.tool-pen #leaves{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Cg transform='rotate(45 12 12)'%3E%3Crect x='9' y='-2' width='6' height='17' fill='%23E8B64A' stroke='%233B2F2A' stroke-width='1'/%3E%3Cpath d='M9 15h6l-3 7z' fill='%23E9D2A8' stroke='%233B2F2A' stroke-width='1'/%3E%3Cpath d='M11 19.5h2L12 22z' fill='%233B2F2A'/%3E%3C/g%3E%3C/svg%3E") 3 21,crosshair;-webkit-user-select:none;user-select:none;touch-action:none}
+.tool-pen.nib-hl #leaves{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cg transform='rotate(45 13 13)'%3E%3Crect x='9' y='-3' width='8' height='17' rx='1.5' fill='%23F2C24A' stroke='%233B2F2A' stroke-width='1'/%3E%3Cpath d='M9 14h8l-1.5 6h-5z' fill='%23FBE6A6' stroke='%233B2F2A' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E") 4 22,crosshair}
+.tool-pen.nib-er #leaves{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='9' fill='rgba(255,255,255,.55)' stroke='%233B2F2A' stroke-width='1.2' stroke-dasharray='2.5 2'/%3E%3C/svg%3E") 12 12,cell}
+.tool-pen #leaves *{cursor:inherit!important;-webkit-user-select:none;user-select:none}
+.tool-pen #leaves .face{touch-action:none}
+.tool-pen .tpz>.tp-btn,.tool-pen .corner{display:none}
+.tool-pen.editing-on #leaves [data-k]:hover{background:none;box-shadow:none}
 /* 贴纸随书页落定轻轻一晃：告诉人它是贴上去的、可以挪 */
 @keyframes stkSettle{0%{transform:rotate(var(--rot,0deg)) translateY(-4px) scale(1.05)}45%{transform:rotate(calc(var(--rot,0deg) + 3deg)) translateY(0) scale(1)}75%{transform:rotate(calc(var(--rot,0deg) - 1deg))}100%{transform:rotate(var(--rot,0deg))}}
 .stk.settle{animation:stkSettle .8s cubic-bezier(.3,1.4,.5,1) both}
 .stk:hover .sh{transform:translate(2px,5px);opacity:.28}
-@media (prefers-reduced-motion:reduce){.desk-tools .dt,.stk.settle{animation:none}.dt,.dt[aria-pressed="true"],.dt:hover{transition:none}}
+@media (prefers-reduced-motion:reduce){.desk-tools .dt-tray,.dt-panel,.stk.settle{animation:none}.dt-obj,.dt em{transition:none}}
 .mtape{position:absolute;z-index:11;display:flex;flex-direction:column;justify-content:center;cursor:grab;filter:drop-shadow(0 1px 1.2px rgba(60,40,20,.3)) drop-shadow(0 3px 5px rgba(60,40,20,.12));outline:none;transition:filter .2s}
 .mtape:active{cursor:grabbing}
 /* 每一截胶带 = .mt-b（承担倾角与动画）> .mt-s（锯齿撕边 + 纹样）+ 右上角翘起的狗耳 .mt-lift。--fl 是折角的直角边长：静止 9px，待撕时翻起到 22px */
@@ -953,6 +1026,7 @@ button{font:inherit;color:inherit}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);background:var(--ink);color:#FBF1D6;padding:9px 16px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s, transform .25s;z-index:200;box-shadow:0 8px 20px rgba(0,0,0,.25)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:640px){body.tool-pen .toast,body.tool-tape .toast{bottom:auto;top:78px;max-width:calc(100vw - 32px)}}
 .empty{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:300}
 .empty .card{max-width:520px;margin:20px;padding:28px 30px;background:#FBF7EC;border-radius:10px;box-shadow:0 20px 50px rgba(0,0,0,.35);line-height:1.8;font-size:14px}
 .empty code{background:#EFE5D2;padding:1px 6px;border-radius:4px;font-size:12px;word-break:break-all}
@@ -1009,9 +1083,13 @@ button{font:inherit;color:inherit}
         <div id="leaves"></div>
       </div>
     </div>
-    <div class="desk-tools side" id="deskTools" role="toolbar" aria-label="文具">
-      <button class="dt dt-tape" data-tool="tape" aria-pressed="false" aria-label="和纸胶带"><span class="roll"></span><i class="core"></i><i class="tail"></i><em>和纸胶带</em></button>
-      <button class="dt dt-pen" data-tool="pen" aria-pressed="false" aria-label="铅笔"><svg viewBox="0 0 84 30" aria-hidden="true"><g transform="translate(4 9)"><path d="M0 6 10 0V12Z" fill="#E9D2A8" stroke="#5a4632" stroke-width=".8"/><path d="M0 6 3.4 4V8Z" fill="#3B2F2A"/><rect x="10" y="0" width="56" height="12" fill="#E8B64A"/><rect x="10" y="0" width="56" height="4" fill="#F2CB69"/><rect x="10" y="8" width="56" height="4" fill="#D29E35"/><rect x="66" y="-.5" width="6" height="13" rx="1" fill="#B9B3A6"/><rect x="72" y="-.5" width="7" height="13" rx="2.5" fill="#E79A93"/><path d="M10 0V12M66 0V12" stroke="#5a4632" stroke-width=".8"/></g></svg><em>铅笔</em></button>
+    <div class="desk-tools side" id="deskTools" role="toolbar" aria-label="书桌文具">
+      <div class="dt-panel" id="dtPanel" hidden></div>
+      <div class="dt-tray">
+        <b class="dt-cap" aria-hidden="true">拿起来用</b>
+        <button class="dt dt-tape" data-tool="tape" aria-pressed="false" aria-label="和纸胶带：拿起后点书页条目贴上遮住" title="拿起和纸胶带，点书页上的条目贴上遮住"><span class="dt-obj"><span class="roll"></span><i class="core"></i><i class="tail"></i></span><em><span class="off">贴胶布</span><span class="on">放回</span></em></button>
+        <button class="dt dt-pen" data-tool="pen" aria-pressed="false" aria-label="铅笔：拿起后在书页上涂鸦圈画" title="拿起铅笔，在书页上随手涂鸦、圈画"><span class="dt-obj"><svg viewBox="0 0 84 30" aria-hidden="true"><g transform="translate(4 9)"><path d="M0 6 10 0V12Z" fill="#E9D2A8" stroke="#5a4632" stroke-width=".8"/><path d="M0 6 3.4 4V8Z" fill="#3B2F2A"/><rect x="10" y="0" width="56" height="12" fill="#E8B64A"/><rect x="10" y="0" width="56" height="4" fill="#F2CB69"/><rect x="10" y="8" width="56" height="4" fill="#D29E35"/><rect x="66" y="-.5" width="6" height="13" rx="1" fill="#B9B3A6"/><rect x="72" y="-.5" width="7" height="13" rx="2.5" fill="#E79A93"/><path d="M10 0V12M66 0V12" stroke="#5a4632" stroke-width=".8"/></g></svg></span><em><span class="off">涂鸦</span><span class="on">放回</span></em></button>
+      </div>
     </div>
   </main>
 
@@ -2036,7 +2114,7 @@ if (!RAW || !Array.isArray(RAW.months)) {
 const D = normalize(RAW);
 const Y = D.year;
 const STORE = `ai-flipyear:${Y}:${hash(JSON.stringify(RAW)).toString(36)}`;
-const S = Object.assign({ edits: {}, stk: {}, tape: {}, privacy: false, sound: true, music: true, track: '', musicVol: .72, sfxVol: .8, onlyActive: false }, (() => {
+const S = Object.assign({ edits: {}, stk: {}, tape: {}, draw: {}, tapePick: 0, privacy: false, sound: true, music: true, track: '', musicVol: .72, sfxVol: .8, onlyActive: false }, (() => {
   try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { return {}; }
 })());
 if (S.musicVol === .55) S.musicVol = .72; /* v3 旧默认值偏轻，外放听不清：未手动调过的一律提到新默认 */
@@ -3160,7 +3238,7 @@ function buildBook(keepId) {
     leaf.className = 'leaf' + (i === 0 || i === NL - 1 ? ' board' : '') + (i < cur ? ' flipped' : '');
     leaf.dataset.i = i;
     leaf.style.transition = 'none';
-    leaf.innerHTML = `<div class="face front ${f.cls}" style="${f.style || ''}">${f.html}${i === NL - 1 ? '' : '<div class="corner"></div>'}</div><div class="face back ${b.cls}" style="${b.style || ''}">${b.html}</div>`;
+    leaf.innerHTML = `<div class="face front ${f.cls}" style="${f.style || ''}">${f.html}${inkTag(2 * i)}${i === NL - 1 ? '' : '<div class="corner"></div>'}</div><div class="face back ${b.cls}" style="${b.style || ''}">${b.html}${inkTag(2 * i + 1)}</div>`;
     leaf.style.zIndex = zFor(i, i < cur);
     leaves.push(leaf);
     frag.appendChild(leaf);
@@ -3317,7 +3395,7 @@ function fit() {
   const dtl = $('#deskTools');
   if (dtl) {
     dtl.classList.toggle('side', side); dtl.classList.toggle('dock', !side);
-    if (side) { const g = (r.width - pw * 2 * s) / 2; dtl.style.setProperty('--dt-r', Math.round(Math.max(16, (g - 84) / 2)) + 'px'); dtl.style.setProperty('--dt-b', Math.round((r.height - ph * s) / 2 + 40) + 'px'); }
+    if (side) { const g = (r.width - pw * 2 * s) / 2; dtl.style.setProperty('--dt-r', Math.round(Math.max(6, (g - 96) / 2)) + 'px'); dtl.style.setProperty('--dt-b', Math.round((r.height - ph * s) / 2 + 40) + 'px'); }
   }
 }
 
@@ -3560,11 +3638,28 @@ const AU = (() => {
       let tt = t; for (let i = 0; i < 11; i++) { tt += vr(.012 + i * .0045, .35); nz(d, tt, { type: 'highpass', f0: vr(2800, .2), dur: .014, gain: (.07 - i * .004) * v }); }
       tone(d, t + .37, { f0: vr(420, .05), f1: 300, dur: .05, gain: .04 * v, lp: 1800 });
     },
+    /* 铅笔落纸：笔尖碰纸的一声轻嗒 */
+    nib(d, t, v = 1) { nz(d, t, { f0: vr(3600, .1), q: 1.6, dur: .02, gain: .07 * v }); tone(d, t, { type: 'triangle', f0: vr(1250, .06), f1: 900, dur: .028, gain: .03 * v, lp: 4200 }); },
     /* 换一款胶带：轻轻按一下 */
     tapeSwap(d, t, v = 1) { nz(d, t, { type: 'lowpass', f0: 820, dur: .05, gain: .16 * v }); nz(d, t + .01, { f0: 2600, q: 1.2, dur: .03, gain: .04 * v }); },
     /* 导出完成：两声温润的木琴 */
     done(d, t, v = 1) { [[659.3, 0], [880, .12]].forEach(([f, dt]) => { tone(d, t + dt, { f0: f, dur: .55, gain: .14 * v }); tone(d, t + dt, { f0: f * 3.93, dur: .16, gain: .03 * v }); }); }
   };
+  /* 运笔沙沙声：一条循环的粉噪带通，音量与亮度随笔速走，抬笔即淡出 */
+  let scr = null;
+  function scribble(v) {
+    if (v == null) { if (scr) { const o = scr; scr = null; try { o.g.gain.setTargetAtTime(.0001, ctx.currentTime, .035); setTimeout(() => { try { o.s.stop(); } catch (e) {} }, 260); } catch (e) {} } return; }
+    if (!S.sound || !unlocked) return;
+    const c = ensure(); if (!c || c.state !== 'running') return;
+    if (!scr) {
+      const s = c.createBufferSource(); s.buffer = noise(); s.loop = true;
+      const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 3000; f.Q.value = .7;
+      const h = c.createBiquadFilter(); h.type = 'highpass'; h.frequency.value = 1300;
+      const g = c.createGain(); g.gain.value = .0001;
+      s.connect(f); f.connect(h); h.connect(g); g.connect(sfxBus); s.start(); scr = { s, f, g };
+    }
+    scr.g.gain.setTargetAtTime(.015 + v * .07, c.currentTime, .04); scr.f.frequency.setTargetAtTime(2400 + v * 2200, c.currentTime, .06);
+  }
   function sfx(name, ...args) {
     if (!S.sound || !unlocked) return;
     const c = ensure(); if (!c || !FX[name]) return;
@@ -3629,7 +3724,8 @@ const AU = (() => {
       if (playingNow()) { S.music = false; stopLive(.6); } else { S.music = true; playLive(S.track || TRACKS[0].id, .7); }
       notify(); return S.music;
     },
-    sfx, flip(from, to, nl) { if (!S.sound || !unlocked) return; if (!ensure()) return; flipSound(from, to, nl); },
+    sfx, scribble,
+    flip(from, to, nl) { if (!S.sound || !unlocked) return; if (!ensure()) return; flipSound(from, to, nl); },
     setMusicVol(v) { S.musicVol = v; if (musicBus) musicBus.gain.setTargetAtTime(v, ctx.currentTime, .05); tickDecks(); },
     setSfxVol(v) { S.sfxVol = v; if (sfxBus) sfxBus.gain.setTargetAtTime(v, ctx.currentTime, .05); },
     play(id) { unlocked = true; wake(); return playLive(id || S.track || (TRACKS[0] && TRACKS[0].id)); },
@@ -3737,12 +3833,12 @@ function refreshFaceOf(el) {
   const r = renderSide(sides[idx], idx);
   face.className = `face ${front ? 'front' : 'back'} ${r.cls}`;
   face.setAttribute('style', r.style || '');
-  face.innerHTML = r.html + (front && i !== NL - 1 ? '<div class="corner"></div>' : '');
+  face.innerHTML = r.html + inkTag(idx) + (front && i !== NL - 1 ? '<div class="corner"></div>' : '');
   return face;
 }
 function applyTape(k, el) {
   if (document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur();
-  S.tape[k] = tapeDefault(k); freshTape = k; save();
+  S.tape[k] = (+S.tapePick >= 1 && +S.tapePick <= TAPE_KINDS) ? +S.tapePick : tapeDefault(k); freshTape = k; save();
   refreshFaceOf(el); freshTape = '';
   AU.sfx('tapeOn'); emit('tape');
 }
@@ -3775,15 +3871,253 @@ function peelTape(k, el, refocus) {
 const NO_HOVER = window.matchMedia ? window.matchMedia('(hover: none)') : { matches: false };
 const disarmTapes = keep => $$('.mtape.armed').forEach(m => m !== keep && m.classList.remove('armed'));
 /* 书桌文具：tool = '' | 'tape' | 'pen'，只存在本次会话 */
-const Tool = { cur: '' };
+const Tool = { cur: '', told: {} };
 function setTool(t) {
+  const prev = Tool.cur;
   Tool.cur = Tool.cur === t ? '' : t;
+  if (prev === 'pen' && Tool.cur !== 'pen') inkEnd(null, true);
   document.body.classList.toggle('tool-tape', Tool.cur === 'tape'); document.body.classList.toggle('tool-pen', Tool.cur === 'pen');
   $$('#deskTools .dt').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === Tool.cur)));
-  if (Tool.cur && document.activeElement && document.activeElement.isContentEditable && Tool.cur === 'tape') document.activeElement.blur();
-  AU.sfx(Tool.cur === 'tape' ? 'tapeSwap' : 'toggle', 1, !!Tool.cur);
+  if (Tool.cur && document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur();
+  if (Tool.cur) { const s = window.getSelection && window.getSelection(); if (s && s.removeAllRanges) s.removeAllRanges(); }
+  syncPenClass(); renderToolPanel();
+  AU.sfx(Tool.cur === 'tape' ? 'tapeSwap' : Tool.cur === 'pen' ? 'nib' : 'toggle', 1, !!Tool.cur);
+  if (Tool.cur && !Tool.told[Tool.cur]) { Tool.told[Tool.cur] = 1; toast(Tool.cur === 'pen' ? (NO_HOVER.matches ? '铅笔拿起来了：在书页上随手画，再点铅笔放回' : '铅笔拿起来了：在书页上随手画 · ⌘Z 撤销 · Esc 放回') : (NO_HOVER.matches ? '胶带拿起来了：点条目贴上，再点揭下' : '胶带拿起来了：点书页上的条目贴上，再点揭下 · Esc 放回'), 3200); }
 }
 $('#deskTools').addEventListener('click', e => { const b = e.target.closest('.dt'); if (b) { e.stopPropagation(); setTool(b.dataset.tool); } });
+
+/* ==========================================================================
+   11b. 铅笔涂鸦：书页手绘层
+   - 笔迹按页面键 sideKey 存进 S.draw，坐标是 500×680 的书页逻辑单位，缩放 / 重建 / 筛月都不偏
+   - 一份几何两处用：strokePath 产出 SVG 路径，DOM 用 <path>，导出用 Path2D，屏幕与 PNG / 视频完全同形
+   - 笔锋思路参考 perfect-freehand（MIT · Copyright (c) 2021 Stephen Ruiz Ltd · github.com/steveruizok/perfect-freehand）：输入点拉线平滑 + 速度模拟压感 + 起收笔渐细 + 二次贝塞尔中点连线；代码为本模板重写
+   ========================================================================== */
+const INK_PENS = [['#2F2A28', '炭墨'], ['#A8402F', '朱砂'], ['#4E6A47', '松针'], ['#34557A', '黛蓝']];
+const INK_HLS = [['#F2C24A', '暖黄'], ['#EFA3A0', '樱粉'], ['#97D0AE', '薄荷'], ['#A7C2E6', '雾蓝']];
+const INK_NIB = { fine: 2.3, bold: 4.6, hl: 15 };
+const INK_HL_ALPHA = .42;
+if (!S.draw || typeof S.draw !== 'object') S.draw = {};
+if (!S.pen || typeof S.pen !== 'object') S.pen = {};
+S.pen = Object.assign({ nib: 'fine', ci: 0, hi: 0 }, S.pen);
+const Ink = { st: null, hist: [], raf: 0 };
+const r1 = v => Math.round(v * 10) / 10;
+const fmtP = v => (Math.round(v * 100) / 100).toString();
+/* 中点二次贝塞尔：闭合轮廓（钢笔）或开放折线（荧光笔） */
+function svgClosed(pts) {
+  const n = pts.length; if (n < 3) return '';
+  const avg = (a, b) => fmtP((a + b) / 2);
+  let d = `M${fmtP(pts[0][0])},${fmtP(pts[0][1])} Q${fmtP(pts[1][0])},${fmtP(pts[1][1])} ${avg(pts[1][0], pts[2][0])},${avg(pts[1][1], pts[2][1])} T`;
+  for (let i = 2; i < n - 1; i++) d += `${avg(pts[i][0], pts[i + 1][0])},${avg(pts[i][1], pts[i + 1][1])} `;
+  return d + 'Z';
+}
+function svgOpen(pts) {
+  const n = pts.length; if (!n) return '';
+  if (n === 1) return `M${fmtP(pts[0][0])},${fmtP(pts[0][1])}l.01,0`;
+  let d = `M${fmtP(pts[0][0])},${fmtP(pts[0][1])}`;
+  if (n === 2) return d + `L${fmtP(pts[1][0])},${fmtP(pts[1][1])}`;
+  d += `L${fmtP((pts[0][0] + pts[1][0]) / 2)},${fmtP((pts[0][1] + pts[1][1]) / 2)}`;
+  for (let i = 1; i < n - 1; i++) d += `Q${fmtP(pts[i][0])},${fmtP(pts[i][1])} ${fmtP((pts[i][0] + pts[i + 1][0]) / 2)},${fmtP((pts[i][1] + pts[i + 1][1]) / 2)}`;
+  return d + `L${fmtP(pts[n - 1][0])},${fmtP(pts[n - 1][1])}`;
+}
+const strokePts = st => { const P = [], p = st.p; for (let i = 0; i + 2 < p.length + 1; i += 3) P.push([p[i], p[i + 1], p[i + 2] == null ? .6 : p[i + 2]]); return P; };
+function circlePath(cx, cy, r) { const pts = []; for (let k = 0; k < 12; k++) { const a = k / 12 * PI * 2; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); } return svgClosed(pts); }
+/* 钢笔：变宽轮廓。半径 = 笔宽 × 压感，起笔 / 收笔各自渐细，两头补半圆端帽 */
+function strokePath(st) {
+  const P = strokePts(st), n = P.length, s = st.s;
+  if (st.h) return svgOpen(P);
+  if (!n) return '';
+  const L = [0]; for (let i = 1; i < n; i++) L.push(L[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
+  const total = L[n - 1];
+  if (n < 3 || total < s * .8) { const c = P[n - 1]; return circlePath((P[0][0] + c[0]) / 2, (P[0][1] + c[1]) / 2, s * .5 * (.65 + .5 * P[0][2]) + total / 2); }
+  const ts = Math.min(total * .3, s * 3.2), te = Math.min(total * .35, s * 6);
+  const ease = t => { t = clamp(t, 0, 1); return t * (2 - t); };
+  const R = P.map((p, i) => s / 2 * (.42 + .78 * p[2]) * Math.max(.16, Math.min(ease(L[i] / ts) * .75 + .25, ease((total - L[i]) / te) * .85 + .15)));
+  const left = [], right = [], N = [];
+  for (let i = 0; i < n; i++) {
+    const a = P[Math.max(0, i - 1)], b = P[Math.min(n - 1, i + 1)];
+    let dx = b[0] - a[0], dy = b[1] - a[1]; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l;
+    N.push([-dy, dx]);
+    left.push([P[i][0] - dy * R[i], P[i][1] + dx * R[i]]); right.push([P[i][0] + dy * R[i], P[i][1] - dx * R[i]]);
+  }
+  const cap = (i, from) => { const out = [], th = Math.atan2(N[i][1], N[i][0]) + from; for (let k = 1; k < 6; k++) { const a = th - k * PI / 6; out.push([P[i][0] + Math.cos(a) * R[i], P[i][1] + Math.sin(a) * R[i]]); } return out; };
+  return svgClosed([...left, ...cap(n - 1, 0), ...right.reverse(), ...cap(0, PI)]);
+}
+const inkList = k => S.draw[k] || [];
+function inkInner(k, live) {
+  const list = live ? inkList(k).concat([live]) : inkList(k);
+  if (!list.length) return '';
+  const hl = list.filter(st => st.h), pn = list.filter(st => !st.h);
+  return (hl.length ? `<g opacity="${INK_HL_ALPHA}" fill="none" stroke-linecap="round" stroke-linejoin="round">${hl.map(st => `<path d="${strokePath(st)}" stroke="${st.c}" stroke-width="${st.s}"/>`).join('')}</g>` : '')
+    + (pn.length ? `<g>${pn.map(st => `<path d="${strokePath(st)}" fill="${st.c}"/>`).join('')}</g>` : '');
+}
+const inkTag = idx => { const sd = sides[idx]; if (!sd) return ''; const k = sideKey(sd); return `<svg class="ink" data-ik="${esc(k)}" viewBox="0 0 ${PW} ${PH}" preserveAspectRatio="none" aria-hidden="true">${inkInner(k)}</svg>`; };
+const inkRepaint = k => $$(`svg.ink[data-ik="${CSS.escape(k)}"]`).forEach(svg => (svg.innerHTML = inkInner(k)));
+/* 导出：钢笔正片叠底，荧光笔先在离屏整层画满再按透明度叠，交叠处不会出深色疙瘩 */
+const INK_FLAT = /^(cover|endL|endR|back)(:|$)/; /* 精装板的两张 leaf：深色布面上正片叠底会吃掉墨色，与 DOM .leaf.board 一样走普通叠加 */
+function drawInk(x, k) {
+  const list = inkList(k); if (!list.length) return;
+  const hl = list.filter(st => st.h), pn = list.filter(st => !st.h);
+  x.save(); x.beginPath(); x.rect(0, 0, PW, PH); x.clip(); x.globalCompositeOperation = INK_FLAT.test(k) ? 'source-over' : 'multiply';
+  if (hl.length) {
+    const [oc, ox] = mkCanvas(PW, PH, devScale(x)); ox.lineCap = 'round'; ox.lineJoin = 'round';
+    hl.forEach(st => { ox.strokeStyle = st.c; ox.lineWidth = st.s; ox.stroke(new Path2D(strokePath(st))); });
+    x.globalAlpha = INK_HL_ALPHA; x.drawImage(oc, 0, 0, PW, PH); x.globalAlpha = 1;
+  }
+  pn.forEach(st => { x.fillStyle = st.c; x.fill(new Path2D(strokePath(st))); });
+  x.restore();
+}
+/* 笔的当前设定 */
+const penStyle = () => S.pen.nib === 'hl' ? { c: INK_HLS[S.pen.hi % INK_HLS.length][0], s: INK_NIB.hl, h: 1 } : { c: INK_PENS[S.pen.ci % INK_PENS.length][0], s: INK_NIB[S.pen.nib] || INK_NIB.fine };
+function syncPenClass() { document.body.classList.toggle('nib-hl', Tool.cur === 'pen' && S.pen.nib === 'hl'); document.body.classList.toggle('nib-er', Tool.cur === 'pen' && S.pen.nib === 'er'); }
+const sideIdxOf = k => sides.findIndex(sd => sideKey(sd) === k);
+const spreadOfSide = i => (i <= 0 ? 0 : Math.floor((i + 1) / 2));
+function inkCommit(k, act) {
+  Ink.hist.push(act); if (Ink.hist.length > 200) Ink.hist.shift();
+  if (S.draw[k] && !S.draw[k].length) delete S.draw[k];
+  save(); emit('draw'); renderToolPanel(true);
+}
+function inkUndo() {
+  const h = Ink.hist.pop();
+  if (!h) { toast('没有可以撤销的笔迹'); return false; }
+  const keys = h.t === 'clear' ? h.pages.map(p => p[0]) : [h.k];
+  if (h.t === 'add') { const a = S.draw[h.k]; if (a) { a.pop(); if (!a.length) delete S.draw[h.k]; } }
+  else if (h.t === 'erase') { const a = S.draw[h.k] || (S.draw[h.k] = []); h.items.slice().sort((p, q) => p[0] - q[0]).forEach(([i, st]) => a.splice(i, 0, st)); }
+  else if (h.t === 'clear') h.pages.forEach(([k, list]) => (S.draw[k] = list));
+  keys.forEach(inkRepaint); save(); emit('draw'); renderToolPanel(true); AU.sfx('tap', .7);
+  /* 撤的那一笔不在眼前：翻过去让人看见 */
+  const i = sideIdxOf(keys[0]); if (i >= 0 && !spreadSides(cur).includes(i)) goTo(spreadOfSide(i));
+  return true;
+}
+function inkClearSpread() {
+  const pages = spreadSides(cur).map(i => sideKey(sides[i])).filter(k => inkList(k).length).map(k => [k, S.draw[k]]);
+  if (!pages.length) { toast('这一页还没有笔迹'); return false; }
+  pages.forEach(([k]) => { delete S.draw[k]; inkRepaint(k); });
+  inkCommit(pages[0][0], { t: 'clear', pages }); AU.sfx('tapeOff', .5); toast('本页笔迹已擦净 · ⌘Z 可找回');
+  return true;
+}
+/* 橡皮：整笔擦，碰到哪笔擦哪笔（手账里最顺手的擦法，撤销也能整笔找回） */
+function inkEraseAt(k, x, y, rad, bag) {
+  const a = S.draw[k]; if (!a) return;
+  for (let i = a.length - 1; i >= 0; i--) {
+    const st = a[i], p = st.p, hit = rad + st.s / 2;
+    for (let j = 0; j < p.length; j += 3) if (Math.hypot(p[j] - x, p[j + 1] - y) <= hit) {
+      bag.push([bag.orig.indexOf(st), st]); a.splice(i, 1); break;
+    }
+  }
+}
+/* 落笔输入：只在拿起铅笔时接管 #leaves 的指针，并吞掉随后的 click，所以不会翻页、选字、拖贴纸、聚焦可编辑文字 */
+const facePt = (st, e) => { const r = st.rect; return [(e.clientX - r.left) / r.width * PW, (e.clientY - r.top) / r.height * PH]; };
+function inkStart(e) {
+  const face = e.target.closest && e.target.closest('.face'); if (!face || !leavesEl.contains(face)) return;
+  const leaf = face.parentElement; if (leaf.classList.contains('turn-f') || leaf.classList.contains('turn-b')) return;
+  const svg = face.querySelector(':scope>svg.ink'); if (!svg) return;
+  const k = svg.dataset.ik, rect = face.getBoundingClientRect();
+  if (document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur();
+  try { face.setPointerCapture(e.pointerId); } catch (err) {}
+  const st = Ink.st = { id: e.pointerId, k, svg, face, rect, er: S.pen.nib === 'er', t: performance.now(), pr: .55, last: null, len: 0, pen: e.pointerType === 'pen' };
+  const [x, y] = facePt(st, e);
+  if (st.er) { st.bag = []; st.bag.orig = inkList(k).slice(); inkEraseAt(k, x, y, 9, st.bag); st.shown = st.bag.length; if (st.bag.length) inkRepaint(k); AU.sfx('tap', .4); return; }
+  st.stroke = Object.assign(penStyle(), { p: [r1(x), r1(y), .55] }); st.last = [x, y];
+  st.path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  inkLive(); AU.sfx('nib', .8);
+}
+function inkMove(e) {
+  const st = Ink.st; if (!st || e.pointerId !== st.id) return;
+  const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+  (evs.length ? evs : [e]).forEach(ev => {
+    const [rx, ry] = facePt(st, ev);
+    if (st.er) { inkEraseAt(st.k, rx, ry, 9, st.bag); return; }
+    const [lx, ly] = st.last, s = st.stroke.s;
+    /* 拉线平滑：新点只朝指针走一段，抖动被吸收；荧光笔更稳 */
+    const sl = st.stroke.h ? .38 : .5, x = lx + (rx - lx) * sl, y = ly + (ry - ly) * sl, d = Math.hypot(x - lx, y - ly);
+    if (d < Math.max(1.1, s * .3)) return; /* 抽稀：约 1 逻辑单位一个点，曲线插值后依旧顺滑，几百笔也不撑爆 localStorage */
+    const now = ev.timeStamp || performance.now(), dt = Math.max(1, now - st.t), v = d / dt;
+    const target = st.pen && ev.pressure > 0 ? ev.pressure : clamp(1.12 - v * 1.1, .28, 1);
+    st.pr += (target - st.pr) * (st.pen ? .6 : .28);
+    st.stroke.p.push(r1(x), r1(y), Math.round(st.pr * 100) / 100); st.last = [x, y]; st.t = now; st.len += d;
+    st.v = v;
+  });
+  if (st.er) { if (st.bag.length !== st.shown) { st.shown = st.bag.length; inkRepaint(st.k); AU.sfx('tap', .3); } return; }
+  AU.scribble(clamp((st.v || 0) * 1.4, 0, 1));
+  if (!Ink.raf) Ink.raf = requestAnimationFrame(inkLive);
+}
+function inkLive() {
+  Ink.raf = 0; const st = Ink.st; if (!st || st.er) return;
+  if (!st.path.isConnected) {
+    st.svg.innerHTML = inkInner(st.k);
+    let g = st.svg.querySelector(st.stroke.h ? 'g[opacity]' : 'g:not([opacity])');
+    if (!g) { g = document.createElementNS('http://www.w3.org/2000/svg', 'g'); if (st.stroke.h) { g.setAttribute('opacity', INK_HL_ALPHA); g.setAttribute('fill', 'none'); g.setAttribute('stroke-linecap', 'round'); g.setAttribute('stroke-linejoin', 'round'); st.svg.insertBefore(g, st.svg.firstChild); } else st.svg.appendChild(g); }
+    if (st.stroke.h) { st.path.setAttribute('stroke', st.stroke.c); st.path.setAttribute('stroke-width', st.stroke.s); } else st.path.setAttribute('fill', st.stroke.c);
+    g.appendChild(st.path);
+  }
+  st.path.setAttribute('d', strokePath(st.stroke));
+}
+function inkEnd(e, abort) {
+  const st = Ink.st; if (!st || (e && e.pointerId !== st.id)) return;
+  Ink.st = null; cancelAnimationFrame(Ink.raf); Ink.raf = 0; AU.scribble(null);
+  try { st.face.releasePointerCapture(st.id); } catch (err) {}
+  if (st.er) { if (st.bag.length) inkCommit(st.k, { t: 'erase', k: st.k, items: st.bag.slice() }); return; }
+  if (!abort && e) { const [x, y] = facePt(st, e), p = st.stroke.p; if (Math.hypot(x - p[p.length - 3], y - p[p.length - 2]) > .8) p.push(r1(x), r1(y), p[p.length - 1]); }
+  (S.draw[st.k] || (S.draw[st.k] = [])).push(st.stroke);
+  inkRepaint(st.k); inkCommit(st.k, { t: 'add', k: st.k });
+}
+leavesEl.addEventListener('pointerdown', e => {
+  if (Tool.cur !== 'pen') return;
+  e.preventDefault(); e.stopPropagation();
+  if (e.button > 0 || Ink.st) return;
+  inkStart(e);
+}, true);
+leavesEl.addEventListener('mousedown', e => { if (Tool.cur === 'pen') { e.preventDefault(); e.stopPropagation(); } }, true);
+leavesEl.addEventListener('pointermove', e => { if (Ink.st) { e.stopPropagation(); inkMove(e); } }, true);
+['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => leavesEl.addEventListener(ev, e => { if (Ink.st && e.pointerId === Ink.st.id) { e.stopPropagation(); inkEnd(e, ev !== 'pointerup'); } }, true));
+/* 拿着笔时书页上的一切点击都不生效（含目录跳转、隐私图章、翻页），翻页改用底栏或方向键 */
+window.addEventListener('click', e => { if (Tool.cur === 'pen' && leavesEl.contains(e.target)) { e.stopPropagation(); e.preventDefault(); } }, true);
+leavesEl.addEventListener('dblclick', e => { if (Tool.cur === 'pen') { e.stopPropagation(); e.preventDefault(); } }, true);
+leavesEl.addEventListener('dragstart', e => { if (Tool.cur === 'pen') e.preventDefault(); }, true);
+
+/* 拿起文具后的小纸卡 */
+const NIB_ICON = {
+  fine: '<svg viewBox="0 0 28 12"><path d="M2 8c5-5 9 2 13-2s7-2 11-3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>',
+  bold: '<svg viewBox="0 0 28 12"><path d="M2 8c5-5 9 2 13-2s7-2 11-3" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+  hl: '<svg viewBox="0 0 28 12"><path d="M3 6.5h22" fill="none" stroke="#F2C24A" stroke-width="7" stroke-linecap="round" opacity=".75"/><path d="M5 6.5h18" stroke="currentColor" stroke-width="1" opacity=".5"/></svg>',
+  er: '<svg viewBox="0 0 28 12"><g transform="rotate(-14 14 6)"><rect x="6" y="2.5" width="16" height="7" rx="1.6" fill="#F1C9C3" stroke="currentColor" stroke-width="1"/><path d="M12 2.5v7" stroke="currentColor" stroke-width="1"/></g></svg>'
+};
+const NIB_NAME = { fine: '细笔', bold: '粗笔', hl: '荧光', er: '橡皮' };
+const tapeCount = () => Object.keys(S.tape).length;
+function renderToolPanel(soft) {
+  const el = $('#dtPanel'); if (!el) return;
+  if (!Tool.cur) { el.hidden = true; el.innerHTML = ''; el.dataset.t = ''; return; }
+  if (soft && el.dataset.t !== Tool.cur) return;
+  const keep = soft && el.contains(document.activeElement) ? document.activeElement.dataset.pk : null;
+  if (Tool.cur === 'tape') {
+    const pick = +S.tapePick || 0;
+    el.innerHTML = `<div class="dp-h"><i></i><b>贴胶布中</b></div><p class="dp-tip">点书页上的条目<br>贴上就遮住<br>再点一下揭下</p>
+      <div class="dp-k">花色</div><div class="dp-row" role="radiogroup" aria-label="胶带花色">${[0, 1, 2, 3, 4, 5].map(k => `<button class="dp-b dp-tk k${k}" role="radio" data-pk="tk${k}" data-tk="${k}" aria-checked="${pick === k}" title="${k ? TAPE_WORDS[k] : '随条目自动换款'}" aria-label="${k ? '花色 ' + k : '自动花色'}"><i></i></button>`).join('')}</div>
+      <div class="dp-cnt">已遮 <b>${tapeCount()}</b> 处</div><button class="dp-put" data-pk="put" data-put>放回胶带<small>Esc</small></button>`;
+  } else {
+    const hl = S.pen.nib === 'hl', er = S.pen.nib === 'er', sw = hl ? INK_HLS : INK_PENS, sel = hl ? S.pen.hi : S.pen.ci;
+    const keys = spreadSides(cur).map(i => sides[i] && sideKey(sides[i])), here = keys.some(k => k && inkList(k).length);
+    el.innerHTML = `<div class="dp-h"><i></i><b>涂鸦中</b></div><p class="dp-tip">在书页上直接画<br>翻页用 <kbd>←</kbd> <kbd>→</kbd></p>
+      <div class="dp-row" role="radiogroup" aria-label="${hl ? '荧光笔色' : '墨色'}">${sw.map(([c, n], i) => `<button class="dp-b dp-sw${hl ? ' hl' : ''}" role="radio" data-pk="sw${i}" data-sw="${i}" style="--c:${c}" aria-checked="${!er && sel === i}" title="${n}" aria-label="${n}"><i></i></button>`).join('')}</div>
+      <div class="dp-k">笔尖</div><div class="dp-row" role="radiogroup" aria-label="笔尖">${['fine', 'bold', 'hl', 'er'].map(n => `<button class="dp-b dp-nib" role="radio" data-pk="nib-${n}" data-nib="${n}" aria-checked="${S.pen.nib === n}" title="${NIB_NAME[n]}">${NIB_ICON[n]}<span>${NIB_NAME[n]}</span></button>`).join('')}</div>
+      <div class="dp-row" style="margin-top:6px"><button class="dp-b dp-act" data-pk="undo" data-ink="undo" title="撤销上一笔（⌘Z / Ctrl+Z）"${Ink.hist.length ? '' : ' disabled'}>撤销</button><button class="dp-b dp-act" data-pk="clear" data-ink="clear" title="擦掉眼前这两页的笔迹"${here ? '' : ' disabled'}>清本页</button></div>
+      <button class="dp-put" data-pk="put" data-put>放回铅笔<small>Esc</small></button>`;
+  }
+  el.dataset.t = Tool.cur; el.hidden = false;
+  if (keep) { const b = el.querySelector(`[data-pk="${keep}"]`); if (b && !b.disabled) b.focus({ preventScroll: true }); }
+}
+$('#dtPanel').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  e.stopPropagation();
+  if (b.dataset.put != null) return setTool(Tool.cur);
+  if (b.dataset.tk != null) { S.tapePick = +b.dataset.tk; save(); AU.sfx('tapeSwap'); return renderToolPanel(true); }
+  if (b.dataset.sw != null) { if (S.pen.nib === 'er') S.pen.nib = 'fine'; S.pen[S.pen.nib === 'hl' ? 'hi' : 'ci'] = +b.dataset.sw; }
+  else if (b.dataset.nib) S.pen.nib = b.dataset.nib;
+  else if (b.dataset.ink === 'undo') return inkUndo();
+  else if (b.dataset.ink === 'clear') return inkClearSpread();
+  save(); syncPenClass(); renderToolPanel(true); AU.sfx('tap', .6);
+});
+onChange(what => { if (Tool.cur && /^(tape|reset|filter|draw)$/.test(what)) renderToolPanel(true); });
 const tapeTarget = el => { const z = el.closest && el.closest('.tpz'); if (!z || !leavesEl.contains(z)) return null; const m = z.querySelector(':scope>.mtape'), b = z.querySelector(':scope>[data-tp-on]'); return m ? { k: m.dataset.tpOff, el: m, on: true } : b ? { k: b.dataset.tpOn, el: z, on: false } : null; };
 ['pointerdown', 'mousedown'].forEach(ev => leavesEl.addEventListener(ev, e => { if (Tool.cur === 'tape' && tapeTarget(e.target)) { e.preventDefault(); e.stopPropagation(); } }, true));
 leavesEl.addEventListener('click', e => {
@@ -3815,6 +4149,8 @@ leavesEl.addEventListener('keydown', e => {
 document.addEventListener('keydown', e => {
   const a = document.activeElement;
   if (e.key === 'Escape' && Tool.cur && !(a && a.isContentEditable)) { setTool(Tool.cur); return; }
+  /* ⌘Z / Ctrl+Z：焦点在可编辑文字里时交给原生撤销，其余时候撤销上一笔涂鸦 */
+  if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && (e.key === 'z' || e.key === 'Z') && !(a && (a.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(a.tagName))) && !$('#modal').classList.contains('open') && (Tool.cur === 'pen' || Ink.hist.length)) { e.preventDefault(); if (!Ink.st) inkUndo(); return; }
   if (e.key === 'Escape' && Pop.open) { Pop.hide(); return; }
   if (e.key === 'Escape' && $('#modal').classList.contains('open')) { closeModal(); return; }
   if ($('#modal').classList.contains('open')) return;
@@ -3935,8 +4271,8 @@ $('#popIndex').addEventListener('click', e => {
     return;
   }
   if (e.target.closest('#btnReset')) {
-    if (!confirm('清除本机保存的文字修改和贴纸位置，恢复成生成时的原稿？')) return;
-    S.edits = {}; S.stk = {}; S.tape = {}; save(); buildBook(); emit('reset'); Pop.hide(); toast('已恢复原稿');
+    if (!confirm('清除本机保存的文字修改、贴纸位置、胶布和涂鸦，恢复成生成时的原稿？')) return;
+    S.edits = {}; S.stk = {}; S.tape = {}; S.draw = {}; Ink.hist = []; save(); buildBook(); emit('reset'); Pop.hide(); toast('已恢复原稿');
     return;
   }
   const g = e.target.closest('[data-go]');
@@ -3970,7 +4306,7 @@ document.addEventListener('click', e => {
 }, true);
 /* 移动端：左右滑动翻页（不影响贴纸拖拽与文字编辑） */
 let swipe = null;
-stage.addEventListener('touchstart', e => { if (e.touches.length !== 1 || e.target.closest('.stk,[contenteditable="true"]')) { swipe = null; return; } const t = e.touches[0]; swipe = { x: t.clientX, y: t.clientY, t: Date.now() }; }, { passive: true });
+stage.addEventListener('touchstart', e => { if (e.touches.length !== 1 || Tool.cur === 'pen' || e.target.closest('.stk,[contenteditable="true"],.desk-tools')) { swipe = null; return; } const t = e.touches[0]; swipe = { x: t.clientX, y: t.clientY, t: Date.now() }; }, { passive: true });
 stage.addEventListener('touchend', e => {
   if (!swipe) return; const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y; const quick = Date.now() - swipe.t < 600; swipe = null;
   if (quick && Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.4) { swallowClick = true; setTimeout(() => (swallowClick = false), 400); goTo(cur + (dx < 0 ? 1 : -1)); }
@@ -4416,18 +4752,20 @@ function cvEndpaper(x, left) {
     x.fillStyle = 'rgba(180,73,59,.22)'; x.beginPath(); x.arc(xx + 36, yy + 36, 1.7, 0, PI * 2); x.fill();
   }
   fillPattern(x, grainTex(), 0, 0, PW, PH, .8);
-  const w = 300, h = 300, X = (PW - w) / 2, Yy = (PH - h) / 2;
+  /* 藏书票与 DOM .bookplate 同尺寸同位（332 宽、页心居中），书页上的涂鸦落在导出图里同一处 */
+  const w = left ? 332 : 300, h = left ? 178 + (D.author.privacy_label ? 22 : 0) : 300, X = (PW - w) / 2, Yy = (PH - h) / 2;
   x.save(); x.translate(PW / 2, PH / 2); x.rotate(rad(left ? -1.2 : .8)); x.translate(-PW / 2, -PH / 2);
   withShadow(x, 'rgba(60,40,20,.25)', 6, 0, 2, () => { x.fillStyle = '#FBF5E6'; x.fillRect(X, Yy, w, h); });
   paper(x, X, Yy, w, h, '#FBF5E6');
   x.strokeStyle = 'rgba(51,80,74,.45)'; x.lineWidth = 1; x.strokeRect(X + 8, Yy + 8, w - 16, h - 16);
   x.textAlign = 'center';
   if (left) {
-    setFont(x, 10, 'type'); x.fillStyle = '#567068'; letterText(x, `EX LIBRIS · ${Y}`, PW / 2, Yy + 44, 3.2, 'center');
-    setFont(x, 30, '"Snell Roundhand","Savoye LET","Apple Chancery",cursive'); x.fillStyle = '#33504A'; x.fillText('This journal belongs to', PW / 2, Yy + 96);
-    setFont(x, 22, 'hand'); x.fillStyle = '#3B2F2A'; x.fillText(P(T('author.name', D.author.display_name)), PW / 2, Yy + 140);
-    x.fillStyle = 'rgba(51,80,74,.35)'; x.fillRect(X + 40, Yy + 160, w - 80, 1);
-    drawText(x, (D.author.privacy_label ? D.author.privacy_label + '\n' : '') + '一年的对话，折成一本可以翻的手账', { x: X + 26, y: Yy + 178, w: w - 52, size: 12, fam: 'serif', lh: 1.9, align: 'center', color: '#6E5D52' });
+    setFont(x, 10, 'type'); x.fillStyle = '#567068'; letterText(x, `EX LIBRIS · ${Y}`, PW / 2, Yy + 36, 3.2, 'center');
+    const scr = '"Snell Roundhand","Savoye LET","Apple Chancery",cursive'; let fs = 28; setFont(x, fs, scr); while (x.measureText('This journal belongs to').width > w - 52 && fs > 18) setFont(x, --fs, scr);
+    x.fillStyle = '#33504A'; x.fillText('This journal belongs to', PW / 2, Yy + 70);
+    setFont(x, 22, 'hand'); x.fillStyle = '#3B2F2A'; x.fillText(P(T('author.name', D.author.display_name)), PW / 2, Yy + 105);
+    x.fillStyle = 'rgba(51,80,74,.35)'; x.fillRect(X + 56, Yy + 123, w - 112, 1);
+    drawText(x, (D.author.privacy_label ? D.author.privacy_label + '\n' : '') + '一年的对话，折成一本可以翻的手账', { x: X + 26, y: Yy + 131, w: w - 52, size: 12, fam: 'serif', lh: 1.85, align: 'center', color: '#6E5D52' });
   } else {
     setFont(x, 10.5, 'type'); x.fillStyle = '#567068'; letterText(x, 'COLOPHON · 版权页', PW / 2, Yy + 44, 3, 'center');
     let ry = Yy + 76;
@@ -4502,13 +4840,14 @@ function cvToc(x) {
     setFont(x, 10.5, 'sans'); x.fillStyle = '#6E5D52'; x.fillText(s[1], X + bw / 2, 162);
   });
   const rows = tocRows(), mx = Math.max(1, ...D.months.map(m => m.user_messages));
-  const step = Math.min(29, (PH - 40 - 192) / rows.length);
+  /* 行距与 DOM .toc li 一致（自 184 起每行 26），涂鸦圈某一章导出不错行 */
+  const step = Math.min(26, (PH - 40 - 184) / rows.length);
   rows.forEach((r, i) => {
-    const yy = 192 + i * step, base = yy + step / 2 + 5, m = r.m;
+    const yy = 184 + i * step, base = yy + step / 2 + 4.5, m = r.m;
     x.globalAlpha = m && m.status === 'quiet' ? .55 : 1;
     setFont(x, 13, 'en', 400, 'italic'); x.fillStyle = '#A08F82'; x.textAlign = 'left'; x.fillText(m ? pad2(m.month) : r.n, 44, base);
-    setFont(x, 12.5, 'serif', 700); x.fillStyle = '#3B2F2A'; x.fillText(m ? m.zh_name : r.z, 72, base);
-    x.fillStyle = '#6E5D52'; cvOneLine(x, m ? V.month(m).theme : r.t, 122, base, m ? 220 : 300, { size: 12.5, fam: 'serif', min: 9 });
+    setFont(x, 12.5, 'serif', 700); x.fillStyle = '#3B2F2A'; x.fillText(m ? m.zh_name : r.z, 74, base);
+    x.fillStyle = '#6E5D52'; cvOneLine(x, m ? V.month(m).theme : r.t, 126, base, m ? 216 : 296, { size: 12.5, fam: 'serif', min: 9 });
     if (m) {
       x.fillStyle = 'rgba(140,110,80,.15)'; rrect(x, PW - 34 - 74, base - 7, 74, 7, 4); x.fill();
       if (m.user_messages) { x.fillStyle = m.accent_color; rrect(x, PW - 34 - 74, base - 7, Math.max(6, Math.sqrt(m.user_messages / mx) * 100) * .74, 7, 4); x.fill(); }
@@ -4559,7 +4898,7 @@ function cvMonthL(x, m, no) {
     if (i < items.length - 1) { x.setLineDash([1.5, 3]); x.strokeStyle = 'rgba(140,110,80,.4)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(bx + 16, iy); x.lineTo(bx + bw - 16, iy); x.stroke(); x.setLineDash([]); }
   });
   const rows = Math.ceil((m.first_weekday + m.days_in_month) / 7);
-  const ch = 36, cal = 18 + rows * ch + 30, cy0 = Math.max(by + bh + 14, PH - 50 - cal);
+  const ch = 36, cal = 18 + rows * ch + 30, cy0 = Math.max(by + bh + 14, PH - 20 - cal); /* 与 DOM 月历同位：.cal 贴页底，格线落在 626 - 36×行数，涂鸦圈日期导出不偏 */
   const end = cvMiniCal(x, m, 34, cy0, 46, ch);
   setFont(x, 11, 'serif'); x.fillStyle = '#6E5D52'; x.textAlign = 'left';
   const pk = m.peak_day;
@@ -5366,6 +5705,7 @@ function renderPageCanvas(kind, m, no, scale = 1.5, extra) {
     case 'vo': cvVoice(x, no); break;
     case 'back': cvBack(x, extra == null ? 1 : extra); break;
   }
+  drawInk(x, kind + (m ? ':' + m.month : ''));
   return c;
 }
 
@@ -6438,7 +6778,7 @@ async function startRecording() {
 
 /* 状态变化 -> 刷新弹窗 */
 onChange(what => {
-  PV.ver++; PV.cache.clear();
+  PV.ver++; PV.cache.clear(); backCache.clear();
   if (!modal.classList.contains('open')) return;
   if (UI.tab === 'poster') { if (what === 'privacy') renderPosterTab(); else schedulePoster(); }
   else if (UI.tab === 'pages') { if (/^(privacy|reset|filter)$/.test(what)) renderPagesTab(); else syncPP(); }
@@ -6462,8 +6802,16 @@ if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
 window.__flipyear = {
   goTo: i => goTo(i), goId, meter: Meter, get cur() { return cur; }, get leaves() { return NL; }, spreadIds,
   poster: k => posterRender[k](), composePages, composeLong, zipStore, shareCurrent, pageName, sideKey, get pp() { return ppIdx(); }, setPages: list => { setPP(list); UI.ppEmpty = !list.length; syncPP(); }, get pagesCanvas() { return pagesCanvas; }, iconsReady: ICONS_READY, setTool, get tool() { return Tool.cur; }, setPrivacy, openModal, closeModal, audio: AU, tracks: TRACKS, get lastVideo() { return Rec.lastBlob; }, ui: UI,
-  videoPlan: o => buildPlan(o), drawVideoFrame, prerender, renderPageCanvas, state: S, cvTrunc: CV_TRUNC, fuzzText,
-  tape(k, on = true) { if (on) S.tape[k] = S.tape[k] || tapeDefault(k); else delete S.tape[k]; save(); buildBook(); emit('tape'); }
+  pageCanvas: (i, sc = 1) => { const sd = sides[i]; return sd ? renderPageCanvas(sd.t, sd.m, i - 1, sc, 1) : null; }, videoPlan: o => buildPlan(o), drawVideoFrame, prerender, renderPageCanvas, state: S, cvTrunc: CV_TRUNC, fuzzText,
+  tape(k, on = true) { if (on) S.tape[k] = S.tape[k] || tapeDefault(k); else delete S.tape[k]; save(); buildBook(); emit('tape'); },
+  /* 涂鸦钩子：pts 为 500×680 书页单位的 [[x,y(,压感 0..1)],...]；o = { c 颜色, s 笔宽, h 荧光笔 } */
+  ink: {
+    get data() { return JSON.parse(JSON.stringify(S.draw)); }, get history() { return Ink.hist.length; }, get drawing() { return !!Ink.st; },
+    get pen() { return Object.assign({}, S.pen); }, setPen(o) { Object.assign(S.pen, o || {}); save(); syncPenClass(); renderToolPanel(true); },
+    colors: { pen: INK_PENS.map(c => c[0]), hl: INK_HLS.map(c => c[0]) }, size: [PW, PH],
+    add(k, pts, o = {}) { const st = Object.assign(penStyle(), o, { p: pts.flatMap(q => [r1(q[0]), r1(q[1]), q[2] == null ? .7 : q[2]]) }); if (!st.h) delete st.h; (S.draw[k] || (S.draw[k] = [])).push(st); inkRepaint(k); inkCommit(k, { t: 'add', k }); return st; },
+    undo: () => inkUndo(), clearSpread: () => inkClearSpread(), path: st => strokePath(st)
+  }
 };
 
 })();
