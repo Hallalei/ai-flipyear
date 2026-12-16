@@ -538,6 +538,8 @@ class Aggregator:
         self.question_msgs = 0
         self.short_cmd_msgs = 0
         self.long_brief_msgs = 0
+        self.shortest_prompts: Counter = Counter()
+        self.longest_prompt: Optional[Tuple[int, str, str, str]] = None
 
         self.months: Dict[int, Dict[str, Any]] = {}
         for m in range(1, 13):
@@ -708,14 +710,23 @@ class Aggregator:
         elif tr["turns"] == 12 and not tr["mid"] and is_substantive_topic(red):
             tr["mid"] = red[:88]
 
-        # Track prompt style & length evolution
+        # Track prompt style & length evolution + shortest/longest extremes
         raw_clean_len = len(clean_dir) if clean_dir else len(red)
+        # Estimate true user-authored length (excluding fenced code blocks) before truncation
+        no_fence = re.sub(r"```[\s\S]*?```", "", raw_text or "")
+        true_len = len(re.sub(r"\s+", " ", no_fence).strip())
         self.msg_len_by_month[dt.month][0] += raw_clean_len
         self.msg_len_by_month[dt.month][1] += 1
         if raw_clean_len <= 12:
             self.short_cmd_msgs += 1
-        elif raw_clean_len >= 80:
+        elif true_len >= 80:
             self.long_brief_msgs += 1
+        if 1 <= len(clean_dir) <= 4 and not any(ch in clean_dir for ch in "/\\{}[]<>="):
+            if re.search(r"[\u4e00-\u9fffA-Za-z？?]", clean_dir):
+                self.shortest_prompts[clean_dir] += 1
+        if true_len >= 60 and is_substantive_topic(red):
+            if self.longest_prompt is None or true_len > self.longest_prompt[0]:
+                self.longest_prompt = (true_len, date_str, harness, red[:80])
         if RE_QUESTION.search(clean_dir or red):
             self.question_msgs += 1
 
@@ -1061,6 +1072,84 @@ class Aggregator:
             "pushback_samples": self.tone_samples["pushback"][:4],
         }
 
+        # Prompt extremes (shortest replies vs longest spec/brief)
+        prompt_extremes: Dict[str, Any] = {
+            "shortest_top": [
+                {"text": k, "count": v}
+                for k, v in self.shortest_prompts.most_common(5)
+                if v >= 2
+            ],
+            "longest": {
+                "chars": self.longest_prompt[0],
+                "date": self.longest_prompt[1],
+                "harness": HARNESS_LABELS.get(self.longest_prompt[2], self.longest_prompt[2]),
+                "preview": self.longest_prompt[3],
+            } if self.longest_prompt else None,
+        }
+
+        # Harness migration & multi-tool juggling days
+        monthly_leaders = []
+        switches = []
+        prev_lead = None
+        for mo in months_out:
+            if mo["user_messages"] < 5 or not mo["harnesses"]:
+                continue
+            top_h = mo["harnesses"][0]
+            tot_m = sum(h["messages"] for h in mo["harnesses"]) or 1
+            share = round(top_h["messages"] / tot_m * 100, 1)
+            monthly_leaders.append({"month": mo["month"], "harness": top_h["label"], "share_pct": share})
+            if prev_lead and prev_lead["harness"] != top_h["label"]:
+                switches.append({
+                    "from_month": prev_lead["month"],
+                    "from": prev_lead["harness"],
+                    "to_month": mo["month"],
+                    "to": top_h["label"],
+                })
+            prev_lead = {"month": mo["month"], "harness": top_h["label"]}
+        multi_days = [(d, hs) for d, hs in self.day_harnesses.items() if len(hs) >= 2]
+        peak_multi = max(multi_days, key=lambda x: (len(x[1]), sum(x[1].values()))) if multi_days else None
+        harness_migration = {
+            "monthly_leaders": monthly_leaders,
+            "switches": switches[:4],
+            "multi_tool_days": len(multi_days),
+            "peak_multi_tool_day": {
+                "date": peak_multi[0],
+                "harnesses": [HARNESS_LABELS.get(h, h) for h, _ in peak_multi[1].most_common(5)],
+                "messages": sum(peak_multi[1].values()),
+            } if peak_multi else None,
+        }
+
+        # Holiday & deep-night (02:00-04:59) check-ins
+        fixed_holidays = {
+            f"{self.year}-01-01": "元旦",
+            f"{self.year}-02-14": "情人节",
+            f"{self.year}-05-01": "劳动节",
+            f"{self.year}-10-01": "国庆节",
+            f"{self.year}-12-25": "圣诞节",
+            f"{self.year}-12-31": "跨年夜",
+        }
+        lunar_holidays = {
+            2025: {"2025-01-28": "除夕", "2025-01-29": "大年初一"},
+            2026: {"2026-02-16": "除夕", "2026-02-17": "大年初一"},
+            2027: {"2027-02-05": "除夕", "2027-02-06": "大年初一"},
+        }
+        fixed_holidays.update(lunar_holidays.get(self.year, {}))
+        holiday_list = []
+        for hdate, hname in sorted(fixed_holidays.items()):
+            cnt = self.day_counts.get(hdate, 0)
+            if cnt > 0:
+                holiday_list.append({
+                    "date": hdate,
+                    "holiday": hname,
+                    "messages": cnt,
+                    "hint": (self.day_snippets.get(hdate) or [""])[0][:60],
+                })
+        deep_night_days = len({ts[:10] for mins, ts, _, _ in self.night_events if mins >= 120})
+        holiday_hits = {
+            "holidays_active": holiday_list,
+            "deep_night_02_05_days": deep_night_days,
+        }
+
         untracked_harnesses = [
             h["label"] for h in harnesses_summary
             if h["tokens"] == 0 and (h["sessions"] >= 5 or h["user_messages"] >= 10)
@@ -1134,6 +1223,9 @@ class Aggregator:
                 "offbeat_samples": offbeat_samples,
                 "late_night_samples": late_night_samples,
                 "prompt_style": prompt_style,
+                "prompt_extremes": prompt_extremes,
+                "harness_migration": harness_migration,
+                "holiday_hits": holiday_hits,
             },
             "months": months_out,
         }

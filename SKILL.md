@@ -21,12 +21,12 @@ python3 <skill>/scripts/scan.py --year <YEAR> --out ai-flipyear-output/scan-dige
 
 **完成判据**：退出码为 0，`ai-flipyear-output/scan-digest.json` 已生成；向用户简报探测到的工具列表、总会话数、活跃天数、Token 量级与时间跨度。若目标年份未探测到记录，询问用户是否改扫上一年或提供自定义日志路径。
 
-### 2. 写洞察底稿（先完成并落盘再进入下一步）
+### 2. 写洞察底稿并脱周报味（先完成并落盘再进入下一步）
 读取 `ai-flipyear-output/scan-digest.json` 与 [`references/story-craft.md`](references/story-craft.md)，撰写脱敏洞察底稿 `ai-flipyear-output/story-notes.md`（仅以摘要为输入，保持原始日志未读）。
 
-按 `story-craft.md` 用 **`老友吐槽`** 口吻从摘要的 `marathon_sessions`、`tone_signals`、`offbeat_samples`、`late_night_samples`、`prompt_style` 及月度主题里挖出 4 组 **`反差`**、每个活跃月的 3 件具体战果与微发现、年度造物、常用技能（保留原名）与脱敏后的指挥暗号。
+按 `story-craft.md` 用 **`损友记账`** 视角，从摘要的 `marathon_sessions`、`tone_signals`、`offbeat_samples`、`late_night_samples`、`prompt_style`、`prompt_extremes`、`harness_migration`、`holiday_hits` 及月度主题里挑出真实命中的 2–3 组共鸣母题，写出 4 组核心反差、每个活跃月的 3 个 **`名场面`** 与微洞察、年度造物、常用技能（保留原名）与脱敏指挥暗号。落盘前对人格画像、月度大事、微洞察、搭档颁奖词与暗号 `quip` 做一轮「脱周报味抛光」，把抽象动作词换成现场画面，并在底稿末尾单列至少 5 句 **`截图金句`**。
 
-**完成判据**：`ai-flipyear-output/story-notes.md` 已落盘，4 组`反差`与每个活跃月均已覆盖，每条洞察自带至少一个来自摘要的真实 **`锚点`**（日期、物件、次数、字数对比或脱敏短语），且全篇无公司名、同事真名、内部代号、URL 或密钥残留。
+**完成判据**：`ai-flipyear-output/story-notes.md` 已落盘，覆盖 4 组反差与全部活跃月，已单列至少 5 句 `截图金句`，每条洞察自带至少一个来自摘要的真实 **`锚点`**，且全篇无公司名、同事真名、内部代号、URL 或密钥残留。
 
 ### 3. 压成故事 JSON 并过门禁
 读取 [`references/schema.md`](references/schema.md)，将 `story-notes.md` 按字数上限压缩为 `ai-flipyear-output/year-book.json`。只填故事字段，统计数字、日历、Token 拆解、月色板与空白月留白全部留空（轻量模型时间有限时，写出活跃月份与 `insights.archetype` 即可出完整手账）。
