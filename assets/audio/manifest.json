@@ -1,0 +1,39 @@
+{
+  "version": "1.0",
+  "engine": "Google Lyria 4",
+  "tracks": [
+    {
+      "id": "sunlit-desk",
+      "file": "sunlit-desk.mp3",
+      "title": "午后书桌",
+      "subtitle": "原声吉他与暖调钢琴",
+      "mood": "温暖怀旧",
+      "bpm": 82,
+      "duration_s": 41,
+      "source": "Lyria 4",
+      "mime": "audio/mpeg"
+    },
+    {
+      "id": "midnight-lofi",
+      "file": "midnight-lofi.mp3",
+      "title": "深夜灵感",
+      "subtitle": "治愈 Lo-Fi 与柔和微黑胶",
+      "mood": "深夜陪伴",
+      "bpm": 76,
+      "duration_s": 41,
+      "source": "Lyria 4",
+      "mime": "audio/mpeg"
+    },
+    {
+      "id": "year-end-waltz",
+      "file": "year-end-waltz.mp3",
+      "title": "年终序曲",
+      "subtitle": "轻盈八音盒与室内弦乐",
+      "mood": "岁末仪式",
+      "bpm": 88,
+      "duration_s": 41,
+      "source": "Lyria 4",
+      "mime": "audio/mpeg"
+    }
+  ]
+}
