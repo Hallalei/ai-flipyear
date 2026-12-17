@@ -18,7 +18,7 @@
 | `prompt_style.short_cmd_pct` 高或「可以/继续/改」高频 | **批奏折式指挥**：AI 跑断腿刷屏，人类靠两字掌控全局 |
 | `tone_signals` 夸奖极少而 `pushback_count` 高 | **零夸奖严师 / 嘴硬心软甲方**：一句「稳了」已是最高勋章 |
 | `marathon_sessions` 出现 18+ 轮或跨零点拉扯 | **30 秒变通宵拆弹**：本想随手改一行，最后陪 AI 死磕到凌晨 |
-| `harness_migration.switches` 或高 `multi_tool_days` | **移情别恋 / 端水大师**：上半年独宠旧爱、下半年新欢上位，或单日连切多家 |
+| `model_migration`（`switches`、`multi_vendor_days`、`flings`）、`harness_migration.switches` 或高 `multi_tool_days` | **模型迁移 / 端水大师 / 从一而终**：从开荒主力一路跨厂迁移或同门升代，单日多厂来回端水，只聊过两句的尝鲜模型；全年只认一家就写从一而终 |
 | `prompt_extremes`（极短 1–2 字 vs 数百上千字小作文） | **惜字如金 vs 深夜写圣旨**：平时两字打发，较真起来甩出整篇规格书 |
 | `token_breakdown.cache_hit_pct` 高或读写比悬殊 | **读破万卷才落一笔**：AI 动笔前先翻烂整个项目，比你还熟老代码 |
 | `offbeat_samples` 与白天工程形成反差 | **硬核工位里的烟火气**：上一秒修线上故障，下一秒凌晨认真问生活小事 |

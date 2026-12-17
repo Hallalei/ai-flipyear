@@ -30,7 +30,8 @@
     ],
     "top_catchphrases": [
       { "phrase": "可以", "count": 1867, "quip": "最高频的放行暗号（≤20字）" }
-    ]
+    ],
+    "model_migration": { "persona": "模型迁徙家（≤8字）", "verdict": "模型迁移判词（≤24字）" }
   },
   "insights": {
     "archetype": {
@@ -104,6 +105,7 @@
 | `overview.harnesses_journey` | 「工作台集邮册」左页 | `id` 直接沿用 `scan-digest.json` 里的 `harnesses_breakdown[].id`（无需另查图标清单）；脚本按 `id` 自动补齐数字并追加漏写工具；`tier` 省略时由模板按指令占比分档 |
 | `overview.models_journey` | 「模型图鉴」右页 | 最多 20 行，`name` 与 `vendor` 直接沿用 `scan-digest.json` 里的 `models_breakdown[]`；整段省略时自动补齐；`level` 省略时按会话数自动分档 |
 | `overview.token_breakdown.equiv` | 「算力收发回执」底部换算条（默认留空） | **默认不填**，由模板按真实纯产出自动精准换算《三体》/长篇小说/《小王子》/手写长信，避免手算丢零；仅当确需换算成《红楼梦》等其他作品时手写 `{text, note}` 并核对数量级 |
+| `overview.model_migration` | 「模型图鉴」右页「模型迁移」 | 只写 `persona`（人设章）与 `verdict`（判词），均可省略；月度领跑、迁移/升代/回迁标记与默认人设判词由 `build.py --digest` 从月度模型数据算好（无模型记录时按工作台迁移） |
 | `insights.top_skills` | 「算力水位」右页（前 3 麻绳木夹牛皮吊牌 + 第 4–8 借阅卡）与长图 | 最多 8 条，按 `sessions` 降序；`name` 直接沿用 `scan-digest.json` 的原始技能名，不需填 `icon`；`tag` 写法见 [`story-craft.md`](story-craft.md) |
 | `insights.voice` | 「我的指挥暗号」整页与长图 | `codes` 最多 6 条；提炼方法见 [`story-craft.md`](story-craft.md) |
 | `insights.creations` | 「年度造物清单」左页 | 6–9 张剪贴卡，按 `month` 升序 |

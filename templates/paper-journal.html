@@ -658,6 +658,19 @@ button{font:inherit;color:inherit}
 .aw3 .k{font-family:var(--f-type);font-size:9px;letter-spacing:.14em;color:var(--ink2);white-space:nowrap}
 .aw3 .w{display:flex;align-items:center;gap:5px;margin:5px 0 4px;font:700 12.5px/16px var(--f-sans);color:var(--ink);white-space:nowrap}
 .aw3 .r{font-size:10.5px;line-height:1.45;color:#5b4c42}
+/* v8 换心月历 */
+.mig{position:absolute;left:0;top:0;width:0;height:0}
+.mig>*{position:absolute;white-space:nowrap}
+.mig .ib{position:absolute}
+.mig-seg{border-radius:3px;box-shadow:0 1px 1px rgba(60,40,20,.14);background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.3) 0 4px,transparent 4px 8px)}
+.mig-q{border:1px dashed rgba(122,94,58,.32);border-radius:3px;box-sizing:border-box;font:10px/1 var(--f-type);color:var(--ink3);display:flex;align-items:center;justify-content:center}
+.mig-t{font-family:var(--f-sans);font-weight:700;color:var(--ink)}
+.mig-mk{overflow:visible;pointer-events:none}
+.mig-stamp{border:1.8px solid #B5432F;border-radius:3px;box-sizing:border-box;color:#B5432F;text-align:center;opacity:.9;transform:rotate(-5deg);box-shadow:inset 0 0 0 2.2px #FBF7EC,inset 0 0 0 3px rgba(181,67,47,.85)}
+.mig-v{font-family:var(--f-hand);color:var(--ink)}
+.mig-card{background:#FFFDF6;border-radius:4px;box-shadow:0 1px 2px rgba(80,55,25,.16),0 0 0 1px rgba(160,130,90,.1)}
+.mig-card:after{content:"";position:absolute;inset:5px;border:1px dashed rgba(181,67,47,.28);border-radius:2px}
+.mig-role{border-radius:9px;font:11px/18px var(--f-hand);color:#FFFDF6;text-align:center}
 
 /* ---------- v2 · 造物清单（剪贴卡）+ 进化弧线 + 人间梗换算 ---------- */
 .clip-card{position:absolute;background:#FFFEFA;border-radius:2px;box-shadow:0 1px 1px rgba(0,0,0,.1),0 5px 10px -4px rgba(70,45,20,.3)}
@@ -2029,6 +2042,26 @@ function normalize(raw) {
     o.level = clamp(Math.round(+o.level || (o.sessions >= 500 ? 5 : o.sessions >= 200 ? 4 : o.sessions >= 80 ? 3 : o.sessions >= 40 ? 2 : 1)), 1, 5);
     return o;
   });
+  /* v8：换心月历（build.py --digest 从月度模型/工作台数据确定性推导）；缺 months 时为 null，模板退回厂商版图 */
+  ov.model_migration = (() => {
+    const g = ov.model_migration;
+    if (!g || typeof g !== 'object' || !Array.isArray(g.months)) return null;
+    const hb = g.basis === 'harness', kOf = (k, name) => (hb ? hid(k) : vendorOf(name, k));
+    const months = Array.from({ length: 12 }, (_, i) => {
+      const r = g.months.find(z => z && +z.month === i + 1) || {};
+      const key = r.key ? kOf(r.key, r.leader) : '';
+      return { month: i + 1, key, leader: key ? String(r.leader || r.key) : '', status: key ? (r.status === 'carry' ? 'carry' : 'lead') : (r.status === 'none' ? 'none' : 'quiet'),
+        mix: key ? (r.mix || []).filter(z => z && z.key && +z.pct > 0).map(z => ({ key: kOf(z.key), pct: +z.pct })) : [] };
+    });
+    if (!months.some(m => m.key)) return null;
+    return {
+      basis: hb ? 'harness' : 'model', months,
+      switches: (g.switches || []).filter(s => s && +s.month).map(s => ({ month: +s.month, kind: ['vendor', 'return', 'upgrade'].includes(s.kind) ? s.kind : 'vendor', from: String(s.from || ''), to: String(s.to || '') })),
+      vendor_switches: +g.vendor_switches || 0, upgrades: +g.upgrades || 0, returns: +g.returns || 0,
+      flings: (g.flings || []).filter(Boolean).map(String), multi_vendor_days: +g.multi_vendor_days || 0,
+      persona: String(g.persona || ''), persona_en: String(g.persona_en || ''), verdict: String(g.verdict || '')
+    };
+  })();
   ov.action_stats = ov.action_stats || {};
   ov.hourly_distribution = ov.hourly_distribution || {};
   ov.top_catchphrases = (ov.top_catchphrases || []).filter(c => c && (typeof c === 'string' || c.phrase)).map(c => (typeof c === 'string' ? { phrase: c, count: 0, quip: '' } : Object.assign({ count: 0, quip: '' }, c, { phrase: String(c.phrase) })));
@@ -2621,6 +2654,115 @@ function vendorShares() {
   const tot = Math.max(1, [...by.values()].reduce((a, b) => a + b, 0));
   return [...by.entries()].map(([v, n]) => ({ v, n, pct: n / tot * 100 })).filter(x => x.n > 0);
 }
+/* v8 换心月历：DOM 与 Canvas 共用一份坐标与文案；文字宽度用同一套字体实测，两边换行/缩字完全一致 */
+const MIG_HEART = 'M12 21.4C5.2 16.4 2 12.7 2 8.7 2 5.5 4.5 3 7.5 3c2 0 3.6 1.1 4.5 2.8C12.9 4.1 14.5 3 16.5 3 19.5 3 22 5.5 22 8.7c0 4-3.2 7.7-10 12.7Z';
+const MIG_CRACK = 'M12.4 5.4 10.2 9.6 13.7 12.3 10.8 15.8 12.3 19.6';
+const MIG_ARROW = 'M12 5.2 18.2 11.8H14.3V18.6H9.7V11.8H5.8Z';
+const MIG_ROLE = { first: ['起步', '#C98A7C'], now: ['主力', '#B5432F'], ex: ['曾用', '#9A8C80'], only: ['唯一', '#B5432F'] };
+const measW = (t, size, fam = 'sans', wt = 400) => { const mc = MEAS(); setFont(mc, size, fam, wt); return mc.measureText(String(t)).width; };
+const fitSize = (t, maxW, size, min, fam, wt) => { let s = size; while (s > min && measW(t, s, fam, wt) > maxW) s -= .5; return s; };
+const hColor = id => (D.overview.harnesses_journey.find(h => h.id === id) || {}).color || (iconOf('h', id) || {}).color || '#9A8C80';
+const domTop = (baseline, fs, lh) => baseline - lh / 2 - .35 * fs;
+/* 按实测宽度断行：英文数字词不拆开，中文逐字断；clipLine 放不下时尾部加省略号 */
+function migWrap(t, maxW, size, fam, wt) {
+  const toks = String(t).match(/[A-Za-z0-9.\-+]+|\s+|[^\sA-Za-z0-9.\-+]/gu) || [], out = []; let cur = '';
+  toks.forEach(k => { if (cur && measW(cur + k, size, fam, wt) > maxW) { out.push(cur.trimEnd()); cur = /^\s+$/.test(k) ? '' : k; } else cur += k; });
+  if (cur.trim()) out.push(cur.trimEnd());
+  return out.length ? out : [''];
+}
+function clipLine(t, maxW, size, fam, wt) {
+  if (measW(t, size, fam, wt) <= maxW) return t;
+  const ch = Array.from(t); while (ch.length && measW(ch.join('') + '…', size, fam, wt) > maxW) ch.pop();
+  return ch.join('') + '…';
+}
+function migLayout(top, bottom) {
+  const G = D.overview.model_migration; if (!G) return null;
+  const X0 = 42, W = 424, gap = 3, cw = (W - gap * 11) / 12, roomy = bottom - top >= 230;
+  const kind = G.basis === 'harness' ? 'h' : 'm', col = k => (kind === 'm' ? vColor(k) : hColor(k));
+  /* 宽裕版按剩余留白把纵向节奏整体放大（grow 0..1），轻量用户的页面不会只占上半截 */
+  const nLead = new Set(G.months.filter(m => m.key).map(m => m.key + '|' + m.leader)).size;
+  const grow = roomy ? clamp((bottom - top - (220 + Math.min(6, nLead) * 30)) / 200, 0, 1) : 0;
+  const RH = roomy ? Math.round(50 + 12 * grow) : 26, isz = roomy ? 28 + Math.round(4 * grow) : 17, fs = roomy ? 14 + grow : 10.5;
+  const cx = i => X0 + i * (cw + gap), ribY = top + (roomy ? 26 : 22), barY = ribY + RH + 4, numY = barY + 3 + 11;
+  const segs = []; let cur = null;
+  G.months.forEach((m, i) => {
+    if (!m.key) { cur = null; return; }
+    if (cur && cur.key === m.key && cur.leader === m.leader && cur.end === i - 1) { cur.end = i; cur.months.push(m.month); return; }
+    cur = { key: m.key, leader: m.leader, start: i, end: i, months: [m.month] }; segs.push(cur);
+  });
+  segs.forEach((s, j) => {
+    s.x = cx(s.start); s.w = cx(s.end) + cw - s.x; s.color = col(s.key);
+    const room = s.w - 10, tw = t => measW(t, fs, 'sans', 700), short = s.leader.replace(/^(Claude|Gemini|Grok|Kimi|DeepSeek|Qwen)\s+/i, '');
+    /* 标签优先级：图标+全名 → 图标+短名 → 只写全名（全名自带厂牌）→ 只留图标；不出现丢了厂牌的裸短名 */
+    s.icon = true; s.text = ''; s.short = short;
+    if (room >= isz + 4 + tw(s.leader)) s.text = s.leader;
+    else if (short !== s.leader && room >= isz + 4 + tw(short)) s.text = short;
+    else if (room >= tw(s.leader)) { s.icon = false; s.text = s.leader; }
+  });
+  /* 同一型号的多段统一成同一种写法（有一段用了短名，其余也用短名） */
+  segs.forEach(s => { if (s.icon && s.text === s.leader && segs.some(o => o.leader === s.leader && o.text === o.short && o.short !== o.leader)) s.text = s.short; });
+  segs.forEach((s, j) => {
+    const tw = t => measW(t, fs, 'sans', 700);
+    const total = (s.icon ? isz : 0) + (s.icon && s.text ? 4 : 0) + (s.text ? tw(s.text) : 0);
+    s.ix = s.x + (s.w - total) / 2; s.tx = s.ix + (s.icon ? isz + 4 : 0);
+    const sw = j ? G.switches.find(z => z.month === s.months[0]) : null;
+    s.mark = sw ? { kind: sw.kind, cx: s.x - gap / 2, cy: ribY, size: roomy ? 20 : 16 } : null;
+  });
+  const cells = G.months.map((m, i) => ({ m, x: cx(i), w: cw, bars: (() => { const t = m.mix.reduce((a, z) => a + z.pct, 0) || 1; let a = 0; return m.mix.map(z => { const b = { x: cx(i) + a / t * cw, w: z.pct / t * cw, c: col(z.key) }; a += z.pct; return b; }); })() }));
+  /* 页眉：标题 + 右侧战绩（数字过 P() 以便隐私模式模糊） */
+  const actN = G.months.filter(m => m.key).length, hb = kind === 'h';
+  const stats = hb ? [G.vendor_switches ? `迁移 ${G.vendor_switches} 次` : `专一 ${actN} 个月`]
+    : [G.vendor_switches ? `迁移 ${G.vendor_switches} 次` : '', G.upgrades ? `升代 ${G.upgrades} 次` : '', G.returns ? `回迁 ${G.returns} 次` : '',
+      G.multi_vendor_days ? `端水 ${G.multi_vendor_days} 天` : '', G.flings.length ? `尝鲜 ${G.flings.length} 个` : '', !G.vendor_switches && !G.upgrades ? `专一 ${actN} 个月` : ''].filter(Boolean);
+  const title = hb ? '工作台迁移' : '模型迁移', en = hb ? 'HARNESS MIGRATION' : 'MODEL MIGRATION';
+  const tW = measW(title, 15, 'hand') + 10 + measW(en, 9, 'type') + en.length * 1.6 + 14;
+  const st = P(stats.join(' · ')), stFs = fitSize(st, W - tW, 10, 8, 'sans');
+  /* 判词 + 人设章：紧凑版一行判词配小章；宽裕版写在「情书」卡片上，最多两行 */
+  const persona = P(G.persona || ''), verdict = P(G.verdict), sw = roomy ? 140 : 108, sh = roomy ? 54 : 36;
+  const pFs = fitSize(persona, sw - 18, roomy ? 19 : 13.5, 9, 'serif', 900);
+  let card = null, stamp = null, vLines = [], vFs, vTrunc = false, bot;
+  if (roomy) {
+    card = { x: X0, y: numY + 16 + Math.round(14 * grow), w: W, h: Math.round(96 + 30 * grow) };
+    if (persona) stamp = { x: X0 + W - 16 - sw, y: card.y + (card.h - sh) / 2, w: sw, h: sh };
+    const vMax = W - 36 - (stamp ? sw + 14 : 0);
+    vFs = 21; let ls = migWrap(verdict, vMax, vFs, 'hand');
+    while (ls.length > 2 && vFs > 14) { vFs -= .5; ls = migWrap(verdict, vMax, vFs, 'hand'); }
+    if (ls.length > 2) { vTrunc = true; ls = [ls[0], clipLine(ls.slice(1).join(''), vMax, vFs, 'hand')]; }
+    const lh = vFs * 1.45, y0 = card.y + card.h / 2 - (ls.length - 1) * lh / 2 + vFs * .35;
+    vLines = ls.map((t, i) => ({ t, x: card.x + 20, y: y0 + i * lh }));
+    bot = card.y + card.h;
+  } else {
+    const vY = numY + 26, vMax = W - (persona ? sw + 14 : 0);
+    if (persona) stamp = { x: X0 + W - sw, y: vY - 2 - sh / 2, w: sw, h: sh };
+    vFs = fitSize(verdict, vMax, 14, 11, 'hand');
+    const t = clipLine(verdict, vMax, vFs, 'hand'); vTrunc = t !== verdict;
+    vLines = [{ t, x: X0, y: vY }];
+    bot = vY + 16;
+  }
+  if (stamp) Object.assign(stamp, { pFs, persona, en: G.persona_en, enFs: roomy ? 8.5 : 7 });
+  /* 恋爱履历（只在留白充足时出现）：初恋 / 前任 / 现任，按首次上位排序 */
+  let rows = [];
+  if (roomy) {
+    const by = new Map();
+    G.months.forEach(m => { if (!m.key) return; const k = m.key + '|' + m.leader; if (!by.has(k)) by.set(k, { key: m.key, leader: m.leader, months: [] }); by.get(k).months.push(m.month); });
+    const L = [...by.values()], lastK = (() => { const k = G.months.filter(m => m.key).pop(); return k.key + '|' + k.leader; })();
+    L.forEach((r, i) => { r.role = L.length === 1 ? 'only' : (r.key + '|' + r.leader) === lastK ? 'now' : i === 0 ? 'first' : 'ex'; });
+    const y0 = bot + 14 + Math.round(12 * grow), rh = Math.round(30 + 10 * grow), cap = Math.max(0, Math.min(6, Math.floor((bottom - y0) / rh)));
+    const pick = L.length > cap ? [...L.slice(0, cap - 1).filter(r => r.role !== 'now'), L.find(r => r.role === 'now')].slice(0, cap) : L;
+    rows = pick.map((r, i) => ({ ...r, y: y0 + i * rh, h: rh, c: (rh - 2) / 2, span: P(`${monthsSpan(r.months)} · ${r.months.length} 个月`), color: col(r.key) }));
+    if (rows.length) bot = rows[rows.length - 1].y + rh;
+  }
+  return { G, kind, X0, W, top, roomy, RH, isz, fs, ribY, barY, numY, segs, cells, title, en, st, stFs, card, vLines, vFs, vTrunc, verdict, stamp, rows, bottom: bot };
+}
+/* 模型图鉴右页的纵向预算：图鉴行 → 换心月历 → 颁奖卡（三者都可能缺席） */
+function rosRPlan() {
+  const G = D.overview.model_migration, M = D.overview.models_journey, aws = D.insights.model_awards.length ? 80 + 10 : 0;
+  if (!M.length) return { A: null, mig: G ? migLayout(118, 632) : null };
+  const A = atlasLayout(42, 424, 112, G ? Math.min(446, 632 - aws - 120) : 446);
+  if (!G) return { A, mig: null, vy: A.bottom + 14, ay: A.bottom + 14 + 64 };
+  const mig = migLayout(A.bottom + 12, 632 - aws);
+  return { A, mig, ay: mig.bottom + 10 };
+}
 /* 造物清单：3 列剪贴卡 */
 const MAKE_ROT = [-1.6, 1.2, -.8, 1.5, -1.2, .9, -1.4, 1, -.6];
 function makeLayout(X0 = 34, W = 424, y0 = 118) {
@@ -2908,11 +3050,46 @@ function renderRosL(pageNo) {
     ${labels}${stamps}<div class="folio">${pageNo}</div></div>`
   };
 }
+/* ---- 换心月历（DOM）：坐标全部来自 migLayout ---- */
+const MIG_MK_SVG = (k, c) => (k === 'upgrade'
+  ? `<circle cx="12" cy="12" r="10.5" fill="#FFFDF6" stroke="${c}" stroke-width="2"/><path d="${MIG_ARROW}" fill="${c}"/>`
+  : `<path d="${MIG_HEART}" fill="${k === 'return' ? '#D9738A' : '#C0473A'}" stroke="#FBF7EC" stroke-width="2.4" stroke-linejoin="round"/>${k === 'return' ? '' : `<path d="${MIG_CRACK}" fill="none" stroke="#FBF7EC" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`}`);
+const MIG_MK_TIP = { vendor: '跨厂迁移', return: '回迁旧厂', upgrade: '同门升代' };
+function migHTML(L) {
+  if (!L) return '';
+  const { G, kind, X0, W, top, RH, isz, fs } = L, o = [];
+  o.push(`<div style="left:${X0}px;top:${top}px;font:15px/18px var(--f-hand);color:var(--ink)">${esc(L.title)}<small style="font-family:var(--f-type);font-size:9px;letter-spacing:1.6px;color:var(--ink3);margin-left:10px">${L.en}</small></div>`);
+  o.push(`<div style="left:${X0}px;width:${W}px;text-align:right;top:${domTop(top + 13, L.stFs, 14)}px;font:${L.stFs}px/14px var(--f-sans);color:var(--ink2)">${esc(L.st)}</div>`);
+  L.cells.forEach(c => {
+    if (!c.m.key) o.push(`<div class="mig-q" style="left:${c.x}px;top:${L.ribY}px;width:${c.w}px;height:${RH}px">${c.m.status === 'none' ? '?' : ''}</div>`);
+    c.bars.forEach(b => o.push(`<i style="left:${b.x}px;top:${L.barY}px;width:${b.w}px;height:3px;background:${b.c};opacity:.75"></i>`));
+    o.push(`<div style="left:${c.x}px;top:${domTop(L.numY, 8.5, 11)}px;width:${c.w}px;text-align:center;font:8.5px/11px var(--f-type);color:${c.m.key ? 'var(--ink2)' : '#C4B6A6'}">${c.m.month}</div>`);
+  });
+  L.segs.forEach(sg => {
+    o.push(`<div class="mig-seg" style="left:${sg.x}px;top:${L.ribY}px;width:${sg.w}px;height:${RH}px;background-color:${mix(sg.color, '#FFFDF6', .6)}" title="${esc(sg.leader + ' · ' + monthsSpan(sg.months))}"></div>`);
+    if (sg.icon) o.push(iconBadge(kind, sg.key, isz, { label: sg.leader, style: `left:${sg.ix}px;top:${L.ribY + (RH - isz) / 2}px` }));
+    if (sg.text) o.push(`<div class="mig-t" style="left:${sg.tx}px;top:${domTop(L.ribY + RH / 2 + fs * .36, fs, fs * 1.3)}px;font-size:${fs}px;line-height:${fs * 1.3}px">${esc(sg.text)}</div>`);
+  });
+  L.segs.forEach(sg => { const k = sg.mark; if (k) o.push(`<svg class="mig-mk" viewBox="0 0 24 24" style="left:${k.cx - k.size / 2}px;top:${k.cy - k.size / 2}px;width:${k.size}px;height:${k.size}px"><title>${MIG_MK_TIP[k.kind]}</title>${MIG_MK_SVG(k.kind, sg.color)}</svg>`); });
+  if (L.card) o.push(`<div class="mig-card" style="left:${L.card.x}px;top:${L.card.y}px;width:${L.card.w}px;height:${L.card.h}px"></div>`);
+  L.vLines.forEach(v => o.push(`<div class="mig-v" style="left:${v.x}px;top:${domTop(v.y, L.vFs, L.vFs * 1.3)}px;font-size:${L.vFs}px;line-height:${L.vFs * 1.3}px">${esc(v.t)}</div>`));
+  const sp = L.stamp;
+  if (sp) o.push(`<div class="mig-stamp" style="left:${sp.x}px;top:${sp.y}px;width:${sp.w}px;height:${sp.h}px"><div style="position:absolute;left:0;right:0;top:${domTop(sp.h * .52, sp.pFs, sp.pFs * 1.2)}px;font:900 ${sp.pFs}px/${sp.pFs * 1.2}px var(--f-serif)">${esc(sp.persona)}</div><div style="position:absolute;left:0;right:0;top:${domTop(sp.h - 6, sp.enFs, sp.enFs * 1.3)}px;font:${sp.enFs}px/${sp.enFs * 1.3}px var(--f-type);letter-spacing:1.2px">${esc(sp.en)}</div></div>`);
+  L.rows.forEach(r => {
+    const [rn, rc] = MIG_ROLE[r.role], nm = Math.min(170, measW(r.leader, 13, 'sans', 700));
+    o.push(`<i style="left:${X0}px;top:${r.y + r.h - 1}px;width:${W}px;border-top:1px dotted rgba(140,110,80,.38)"></i>`);
+    o.push(iconBadge(kind, r.key, 20, { label: r.leader, style: `left:${X0 + 2}px;top:${r.y + r.c - 10}px` }));
+    o.push(`<div class="mig-t" style="left:${X0 + 30}px;top:${domTop(r.y + r.c + 5, 13, 17)}px;font-size:13px;line-height:17px;max-width:170px;overflow:hidden;text-overflow:ellipsis">${esc(r.leader)}</div>`);
+    o.push(`<div style="left:${X0 + 30 + nm + 10}px;top:${domTop(r.y + r.c + 5, 11.5, 15)}px;font:11.5px/15px var(--f-sans);color:var(--ink2)">${esc(r.span)}</div>`);
+    o.push(`<div class="mig-role" style="left:${X0 + W - 44}px;top:${r.y + r.c - 9}px;width:42px;height:18px;background:${rc}">${rn}</div>`);
+  });
+  return `<div class="mig">${o.join('')}</div>`;
+}
 /* ---- 搭档通讯录 · 右：模型图鉴 ---- */
 function renderRosR(pageNo) {
-  const M = D.overview.models_journey;
-  if (!M.length) return { cls: 'page', html: `<div class="pg">${headHTML('MODEL ATLAS · 模型图鉴', '模型图鉴', '这一年的扫描里没有记录到具体模型型号', false)}<div class="folio">${pageNo}</div></div>` };
-  const A = atlasLayout();
+  const M = D.overview.models_journey, PL = rosRPlan();
+  if (!M.length) return { cls: 'page', html: `<div class="pg">${headHTML('MODEL ATLAS · 模型图鉴', '模型图鉴', PL.mig ? '没记下具体模型型号，就看看工作台怎么迁移' : '这一年的扫描里没有记录到具体模型型号', false)}${migHTML(PL.mig)}<div class="folio">${pageNo}</div></div>` };
+  const A = PL.A;
   const rows = A.rows.map(r => {
     const m = r.m, vc = vColor(m.vendor), hs = m.harnesses.slice(0, 3);
     return `<div class="mrow" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;--vc:${vc}" title="${esc(m.name + (m.quip ? ' · ' + P(m.quip) : '') + (hs.length ? ' · 常搭 ' + hs.map(hName).join(' / ') : ''))}">
@@ -2921,17 +3098,18 @@ function renderRosR(pageNo) {
       <div class="mn2">${N(m.sessions)} 会话${m.tokens ? ' · ' + esc(P(bigZh(m.tokens))) : ''}</div>
       <div class="hs">${hs.map(h => iconBadge('h', h, 14, { label: hName(h) })).join('')}</div></div>`;
   }).join('');
-  const vy = A.bottom + 14, sh = vendorShares(), W = 424;
-  let acc = 0;
-  const strip = `<div class="vstrip" style="left:42px;top:${vy + 20}px;width:${W}px">${sh.map(x => `<i style="width:${x.pct}%;background-color:${vColor(x.v)}"></i>`).join('')}</div>`;
-  const labs = sh.map(x => { const l = 42 + acc / 100 * W; acc += x.pct; return x.pct * W / 100 < 44 ? '' : `<div class="vlab" style="left:${l}px;top:${vy + 40}px">${iconBadge('m', x.v, 13)}${S.privacy ? '' : Math.round(x.pct) + '%'}</div>`; }).join('');
-  const aws = D.insights.model_awards, ay = vy + 64, aw = (W - 24) / 3;
+  const vy = PL.vy, sh = vendorShares(), W = 424;
+  let acc = 0, strip = '', labs = '';
+  if (!PL.mig) {
+    strip = `<div class="abs" style="left:42px;top:${vy}px;font-family:var(--f-hand);font-size:14px">厂商版图 <small style="font-family:var(--f-type);font-size:9px;letter-spacing:.18em;color:var(--ink3);margin-left:6px">SHARE OF SESSIONS</small></div><div class="vstrip" style="left:42px;top:${vy + 20}px;width:${W}px">${sh.map(x => `<i style="width:${x.pct}%;background-color:${vColor(x.v)}"></i>`).join('')}</div>`;
+    labs = sh.map(x => { const l = 42 + acc / 100 * W; acc += x.pct; return x.pct * W / 100 < 44 ? '' : `<div class="vlab" style="left:${l}px;top:${vy + 40}px">${iconBadge('m', x.v, 13)}${S.privacy ? '' : Math.round(x.pct) + '%'}</div>`; }).join('');
+  }
+  const aws = D.insights.model_awards, ay = PL.ay, aw = (W - 24) / 3;
   const awHTML = aws.map((a, i) => `<div class="aw3" style="left:${42 + i * (aw + 12)}px;top:${ay}px;width:${aw}px;height:${Math.min(84, 632 - ay)}px"><div class="k">${esc(P(a.award))}</div><div class="w">${iconBadge('m', a.vendor, 16)}${esc(a.winner)}</div><div class="r">${esc(P(a.reason))}</div></div>`).join('');
   return {
     cls: 'page', html: `<div class="pg"><div class="runhead">MODEL ATLAS · ${Y}</div>
     ${headHTML('MODEL · 搭档通讯录', '模型图鉴', esc(P(`${M.length} 个具体型号 · ${new Set(M.map(m => m.vendor)).size} 家厂商`)) + ' · ●越多陪得越久', false)}
-    ${rows}
-    <div class="abs" style="left:42px;top:${vy}px;font-family:var(--f-hand);font-size:14px">厂商版图 <small style="font-family:var(--f-type);font-size:9px;letter-spacing:.18em;color:var(--ink3);margin-left:6px">SHARE OF SESSIONS</small></div>
+    ${rows}${migHTML(PL.mig)}
     ${strip}${labs}${awHTML}<div class="folio">${pageNo}</div></div>`
   };
 }
@@ -5172,14 +5350,75 @@ function cvRosL(x, no) {
   });
   cvGutter(x, true); cvFolio(x, no, true);
 }
+/* ---- 换心月历（Canvas）：与 migHTML 同一份 migLayout ---- */
+function cvMig(x, L) {
+  if (!L) return;
+  const { G, kind, X0, W, top, RH, isz, fs } = L;
+  setFont(x, 15, 'hand'); x.fillStyle = '#3B2F2A'; x.textAlign = 'left'; x.fillText(L.title, X0, top + 14);
+  const tw = x.measureText(L.title).width; setFont(x, 9, 'type'); x.fillStyle = '#A08F82'; letterText(x, L.en, X0 + tw + 10, top + 13, 1.6);
+  setFont(x, L.stFs, 'sans'); x.fillStyle = '#6E5D52'; x.textAlign = 'right'; x.fillText(L.st, X0 + W, top + 13); x.textAlign = 'left';
+  L.cells.forEach(c => {
+    if (!c.m.key) {
+      x.save(); x.setLineDash([3, 2]); x.strokeStyle = 'rgba(122,94,58,.32)'; x.lineWidth = 1; rrect(x, c.x + .5, L.ribY + .5, c.w - 1, RH - 1, 3); x.stroke(); x.restore();
+      if (c.m.status === 'none') { setFont(x, 10, 'type'); x.fillStyle = '#A08F82'; x.textAlign = 'center'; x.fillText('?', c.x + c.w / 2, L.ribY + RH / 2 + 3.5); }
+    }
+    x.save(); x.globalAlpha = .75; c.bars.forEach(b => { x.fillStyle = b.c; x.fillRect(b.x, L.barY, b.w, 3); }); x.restore();
+    setFont(x, 8.5, 'type'); x.fillStyle = c.m.key ? '#6E5D52' : '#C4B6A6'; x.textAlign = 'center'; x.fillText(String(c.m.month), c.x + c.w / 2, L.numY);
+  });
+  L.segs.forEach(sg => {
+    withShadow(x, 'rgba(60,40,20,.14)', 1, 0, 1, () => { x.fillStyle = mix(sg.color, '#FFFDF6', .6); rrect(x, sg.x, L.ribY, sg.w, RH, 3); x.fill(); });
+    x.save(); rrect(x, sg.x, L.ribY, sg.w, RH, 3); x.clip(); x.fillStyle = 'rgba(255,255,255,.3)';
+    for (let i = -RH; i < sg.w + RH; i += 8) { x.beginPath(); x.moveTo(sg.x + i, L.ribY + RH); x.lineTo(sg.x + i + 4, L.ribY + RH); x.lineTo(sg.x + i + 4 + RH, L.ribY); x.lineTo(sg.x + i + RH, L.ribY); x.closePath(); x.fill(); }
+    x.restore();
+    if (sg.icon) cvIcon(x, kind, sg.key, sg.ix + isz / 2, L.ribY + RH / 2, isz, sg.leader);
+    if (sg.text) { setFont(x, fs, 'sans', 700); x.fillStyle = '#3B2F2A'; x.textAlign = 'left'; x.fillText(sg.text, sg.tx, L.ribY + RH / 2 + fs * .36); }
+  });
+  L.segs.forEach(sg => {
+    const k = sg.mark; if (!k) return;
+    x.save(); x.translate(k.cx - k.size / 2, k.cy - k.size / 2); x.scale(k.size / 24, k.size / 24); x.lineJoin = 'round'; x.lineCap = 'round';
+    if (k.kind === 'upgrade') {
+      x.beginPath(); x.arc(12, 12, 10.5, 0, PI * 2); x.fillStyle = '#FFFDF6'; x.fill(); x.strokeStyle = sg.color; x.lineWidth = 2; x.stroke();
+      x.fillStyle = sg.color; x.fill(p2d(MIG_ARROW));
+    } else {
+      const hp = p2d(MIG_HEART); x.strokeStyle = '#FBF7EC'; x.lineWidth = 2.4; x.stroke(hp); x.fillStyle = k.kind === 'return' ? '#D9738A' : '#C0473A'; x.fill(hp);
+      if (k.kind !== 'return') { x.strokeStyle = '#FBF7EC'; x.lineWidth = 1.8; x.stroke(p2d(MIG_CRACK)); }
+    }
+    x.restore();
+  });
+  if (L.card) {
+    const c = L.card;
+    withShadow(x, 'rgba(80,55,25,.16)', 2, 0, 1, () => { x.fillStyle = '#FFFDF6'; rrect(x, c.x, c.y, c.w, c.h, 4); x.fill(); });
+    x.save(); x.setLineDash([3, 2]); x.strokeStyle = 'rgba(181,67,47,.28)'; x.lineWidth = 1; rrect(x, c.x + 5.5, c.y + 5.5, c.w - 11, c.h - 11, 2); x.stroke(); x.restore();
+  }
+  if (L.vTrunc) CV_TRUNC.push(L.verdict);
+  setFont(x, L.vFs, 'hand'); x.fillStyle = '#3B2F2A'; x.textAlign = 'left'; L.vLines.forEach(v => x.fillText(v.t, v.x, v.y));
+  const sp = L.stamp;
+  if (sp) {
+    x.save(); x.globalAlpha = .9; x.translate(sp.x + sp.w / 2, sp.y + sp.h / 2); x.rotate(rad(-5)); x.translate(-sp.w / 2, -sp.h / 2);
+    x.strokeStyle = '#B5432F'; x.lineWidth = 1.8; rrect(x, .9, .9, sp.w - 1.8, sp.h - 1.8, 3); x.stroke();
+    x.globalAlpha = .9 * .85; x.lineWidth = .8; rrect(x, 4.2, 4.2, sp.w - 8.4, sp.h - 8.4, 1.5); x.stroke(); x.globalAlpha = .9;
+    setFont(x, sp.pFs, 'serif', 900); x.fillStyle = '#B5432F'; x.textAlign = 'center'; x.fillText(sp.persona, sp.w / 2, sp.h * .52);
+    setFont(x, sp.enFs, 'type'); letterText(x, sp.en, sp.w / 2, sp.h - 6, 1.2, 'center');
+    x.restore();
+  }
+  L.rows.forEach(r => {
+    const [rn, rc] = MIG_ROLE[r.role], nm = Math.min(170, measW(r.leader, 13, 'sans', 700));
+    x.save(); x.setLineDash([1, 2]); x.strokeStyle = 'rgba(140,110,80,.38)'; x.lineWidth = 1; x.beginPath(); x.moveTo(X0, r.y + r.h - .5); x.lineTo(X0 + W, r.y + r.h - .5); x.stroke(); x.restore();
+    cvIcon(x, kind, r.key, X0 + 12, r.y + r.c, 20, r.leader);
+    x.fillStyle = '#3B2F2A'; cvOneLine(x, r.leader, X0 + 30, r.y + r.c + 5, 170, { size: 13, min: 13, weight: 700 });
+    setFont(x, 11.5, 'sans'); x.fillStyle = '#6E5D52'; x.textAlign = 'left'; x.fillText(r.span, X0 + 30 + nm + 10, r.y + r.c + 5);
+    x.fillStyle = rc; rrect(x, X0 + W - 44, r.y + r.c - 9, 42, 18, 9); x.fill();
+    setFont(x, 11, 'hand'); x.fillStyle = '#FFFDF6'; x.textAlign = 'center'; x.fillText(rn, X0 + W - 23, r.y + r.c + 4); x.textAlign = 'left';
+  });
+}
 /* ---- 搭档通讯录 · 右：模型图鉴 ---- */
 function cvRosR(x, no) {
   paper(x, 0, 0, PW, PH);
   cvRunhead(x, `MODEL ATLAS · ${Y}`, false);
-  const M = D.overview.models_journey;
-  if (!M.length) { cvHead(x, 'MODEL ATLAS · 模型图鉴', '模型图鉴', '这一年的扫描里没有记录到具体模型型号', false); cvGutter(x, false); cvFolio(x, no, false); return; }
+  const M = D.overview.models_journey, PL = rosRPlan();
+  if (!M.length) { cvHead(x, 'MODEL ATLAS · 模型图鉴', '模型图鉴', PL.mig ? '没记下具体模型型号，就看看工作台怎么迁移' : '这一年的扫描里没有记录到具体模型型号', false); cvMig(x, PL.mig); cvGutter(x, false); cvFolio(x, no, false); return; }
   cvHead(x, 'MODEL · 搭档通讯录', '模型图鉴', P(`${M.length} 个具体型号 · ${new Set(M.map(m => m.vendor)).size} 家厂商`) + ' · ●越多陪得越久', false);
-  const A = atlasLayout();
+  const A = PL.A;
   A.rows.forEach(r => {
     const m = r.m, vc = vColor(m.vendor), hs = m.harnesses.slice(0, 3);
     x.setLineDash([1, 2]); x.strokeStyle = 'rgba(140,110,80,.38)'; x.lineWidth = 1; x.beginPath(); x.moveTo(r.x, r.y + r.h - .5); x.lineTo(r.x + r.w, r.y + r.h - .5); x.stroke(); x.setLineDash([]);
@@ -5189,7 +5428,9 @@ function cvRosR(x, no) {
     x.fillStyle = '#6E5D52'; cvOneLine(x, `${N(m.sessions)} 会话${m.tokens ? ' · ' + P(bigZh(m.tokens)) : ''}`, r.x + 28, r.y + 19 + 10.5, r.w - 28 - 50, { size: 10, min: 8.5 });
     hs.slice().reverse().forEach((hid, k) => cvIcon(x, 'h', hid, r.x + r.w - 7 - k * 11, r.y + 18 + 7, 14, hName(hid)));
   });
-  const vy = A.bottom + 14, sh = vendorShares(), W = 424;
+  const vy = PL.vy, sh = vendorShares(), W = 424;
+  cvMig(x, PL.mig);
+  if (!PL.mig) {
   setFont(x, 14, 'hand'); x.fillStyle = '#3B2F2A'; x.textAlign = 'left'; x.fillText('厂商版图', 42, vy + 14);
   const hw = x.measureText('厂商版图').width; setFont(x, 9, 'type'); x.fillStyle = '#A08F82'; letterText(x, 'SHARE OF SESSIONS', 42 + hw + 10, vy + 13, 1.6);
   let acc = 0;
@@ -5199,7 +5440,8 @@ function cvRosR(x, no) {
   x.restore();
   acc = 0;
   sh.forEach(s => { const l = 42 + acc / 100 * W; acc += s.pct; if (s.pct * W / 100 < 44) return; cvIcon(x, 'm', s.v, l + 6.5, vy + 47, 13); if (!S.privacy) { setFont(x, 10, 'sans'); x.fillStyle = '#6E5D52'; x.textAlign = 'left'; x.fillText(Math.round(s.pct) + '%', l + 16, vy + 51); } });
-  const aws = D.insights.model_awards, ay = vy + 64, aw = (W - 24) / 3, ah = Math.min(84, 632 - ay);
+  }
+  const aws = D.insights.model_awards, ay = PL.ay, aw = (W - 24) / 3, ah = Math.min(84, 632 - ay);
   aws.slice(0, 3).forEach((a, i) => {
     const X = 42 + i * (aw + 12);
     withShadow(x, 'rgba(80,55,25,.16)', 2, 0, 1, () => { x.fillStyle = '#FFFDF6'; rrect(x, X, ay, aw, ah, 4); x.fill(); });

@@ -26,6 +26,9 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from scan import derive_model_migration  # noqa: E402  (one migration rule for scan + build)
+
 
 DATA_PLACEHOLDER = "/*__AI_FLIPYEAR_DATA__*/"
 ICONS_PLACEHOLDER = "/*__AI_FLIPYEAR_ICONS__*/"
@@ -84,6 +87,8 @@ LENGTH_LIMITS = [
     ("overview.harnesses_journey[].quip", 20),
     ("overview.models_journey[].quip", 20),
     ("overview.top_catchphrases[].quip", 20),
+    ("overview.model_migration.persona", 8),
+    ("overview.model_migration.verdict", 24),
     ("insights.archetype.summary", 70),
     ("insights.fun_facts[].title", 8),
     ("insights.fun_facts[].value", 12),
@@ -412,6 +417,24 @@ def hydrate_and_normalize(data: Dict[str, Any], digest: Optional[Dict[str, Any]]
                 }
             )
         ov["models_journey"] = mj
+
+    # Model migration (换心月历): always re-derived from digest months so legacy digests
+    # (months[].top_models only) and new ones (months[].model_mix) share one rule.
+    # Authored persona / verdict win over the computed defaults.
+    authored_mig = ov.get("model_migration") if isinstance(ov.get("model_migration"), dict) else {}
+    d_mig = d_ov.get("model_migration") if isinstance(d_ov.get("model_migration"), dict) else {}
+    if d_months_list:
+        mig = derive_model_migration(
+            d_months_list,
+            d_ov.get("models_breakdown"),
+            multi_vendor_days=d_mig.get("multi_vendor_days"),
+            peak_multi_vendor_day=d_mig.get("peak_multi_vendor_day"),
+        )
+        if mig:
+            for k in ("persona", "verdict"):
+                if isinstance(authored_mig.get(k), str) and authored_mig[k].strip():
+                    mig[k] = authored_mig[k].strip()
+            ov["model_migration"] = mig
 
     # Cover defaults
     cover = data.setdefault("cover", {})

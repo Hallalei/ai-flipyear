@@ -302,6 +302,151 @@ def canonical_model_group(model: str) -> str:
 
 
 # ---------------------------------------------------------------------------
+# Model migration (模型迁移): shared by scan.py and build.py --digest
+# ---------------------------------------------------------------------------
+
+VENDOR_FAMILY = {
+    "anthropic": "Claude", "openai": "GPT", "google": "Gemini", "xai": "Grok", "moonshot": "Kimi",
+    "deepseek": "DeepSeek", "qwen": "Qwen", "zhipu": "GLM", "minimax": "MiniMax",
+}
+
+
+def derive_model_migration(
+    months: List[Dict[str, Any]],
+    models_breakdown: Optional[List[Dict[str, Any]]] = None,
+    multi_vendor_days: Optional[int] = None,
+    peak_multi_vendor_day: Optional[Dict[str, Any]] = None,
+) -> Optional[Dict[str, Any]]:
+    """Monthly leading vendor (or harness when no model was logged), switches and a persona.
+
+    Reads `months[].model_mix` (sessions + turns, every model) when present, otherwise the
+    legacy `months[].top_models` (turns, top 5). Turn counts are only compared within a month
+    because harnesses log turns differently (Codex ~1 per session, Claude Code per reply).
+    Ties and months under 5 messages keep last month's leader so noise never fakes a switch.
+    """
+    by_m = {int(m.get("month") or 0): m for m in months or [] if isinstance(m, dict)}
+
+    def model_rows(mo: Dict[str, Any]) -> List[Tuple[str, str, float]]:
+        mix = [r for r in (mo.get("model_mix") or []) if isinstance(r, dict) and r.get("name")]
+        if mix:
+            ts = sum(float(r.get("sessions") or 0) for r in mix) or 1.0
+            tt = sum(float(r.get("turns") or 0) for r in mix) or 1.0
+            return [(r["name"], r.get("vendor") or classify_model_vendor(r["name"]),
+                     float(r.get("sessions") or 0) / ts + float(r.get("turns") or 0) / tt) for r in mix]
+        # Legacy digests only carry turns: estimate sessions with each model's yearly sessions/turns
+        # ratio so the blend matches the model_mix path (Codex logs ~1 turn per session).
+        top = [r for r in (mo.get("top_models") or []) if isinstance(r, dict) and r.get("name")]
+        est = [float(r.get("turns") or 1) * ratio.get(r["name"], 1.0) for r in top]
+        ts, tt = sum(est) or 1.0, sum(float(r.get("turns") or 1) for r in top) or 1.0
+        return [(r["name"], r.get("vendor") or classify_model_vendor(r["name"]), e / ts + float(r.get("turns") or 1) / tt) for r, e in zip(top, est)]
+
+    ratio = {m["name"]: max(1, int(m.get("sessions") or 0)) / max(1, int(m.get("turns") or 0))
+             for m in models_breakdown or [] if isinstance(m, dict) and m.get("name") and m.get("turns")}
+
+    def version(name: str) -> float:
+        v = re.search(r"(\d+(?:\.\d+)?)", name.replace("-", " ").replace("V", " "))
+        return float(v.group(1)) if v else 0.0
+
+    basis = "model" if any(model_rows(m) for m in by_m.values()) else "harness"
+
+    def rows_of(mo: Dict[str, Any]) -> List[Tuple[str, str, float]]:
+        if basis == "model":
+            return model_rows(mo)
+        return [(h.get("label") or h["id"], h["id"], float(h.get("messages") or 0) + float(h.get("sessions") or 0))
+                for h in (mo.get("harnesses") or []) if isinstance(h, dict) and h.get("id")]
+
+    out_months: List[Dict[str, Any]] = []
+    prev: Optional[Dict[str, Any]] = None
+    for mn in range(1, 13):
+        mo = by_m.get(mn, {})
+        um = int(mo.get("user_messages") or 0)
+        rows = [r for r in rows_of(mo) if r[2] > 0]
+        if not rows:
+            out_months.append({"month": mn, "status": "quiet" if um == 0 and not mo.get("sessions") else "none"})
+            continue
+        tot = sum(r[2] for r in rows)
+        keys: Dict[str, float] = defaultdict(float)
+        best_model: Dict[str, Tuple[str, float]] = {}
+        for name, key, sc in rows:
+            keys[key] += sc
+            if key not in best_model or sc > best_model[key][1]:
+                best_model[key] = (name, sc)
+        ranked = sorted(keys.items(), key=lambda kv: kv[1], reverse=True)
+        top_key, top_sc = ranked[0]
+        status = "lead"
+        if prev and prev["key"] != top_key and (um < 5 or keys.get(prev["key"], 0) >= top_sc):
+            top_key, status = prev["key"], "carry"
+        leader = best_model[top_key][0] if top_key in best_model else prev["leader"]
+        entry = {
+            "month": mn, "status": status, "key": top_key, "leader": leader,
+            "share_pct": round(keys.get(top_key, 0) / tot * 100),
+            "mix": [{"key": k, "pct": round(v / tot * 100, 1)} for k, v in ranked[:4]],
+        }
+        out_months.append(entry)
+        prev = entry
+
+    keyed = [m for m in out_months if m.get("key")]
+    if not keyed:
+        return None
+    switches = []
+    seen = {keyed[0]["key"]}
+    for a, b in zip(keyed, keyed[1:]):
+        if a["key"] != b["key"]:
+            kind = "return" if b["key"] in seen else "vendor"
+        elif basis == "model" and version(b["leader"]) > version(a["leader"]):
+            kind = "upgrade"  # same vendor, newer version (GPT-5.4 -> 5.5); Opus <-> Sonnet is no switch
+        else:
+            continue
+        seen.add(b["key"])
+        switches.append({"month": b["month"], "from": a["leader"], "to": b["leader"], "from_key": a["key"], "to_key": b["key"], "kind": kind})
+
+    v_sw = sum(1 for s in switches if s["kind"] in ("vendor", "return"))
+    ups = sum(1 for s in switches if s["kind"] == "upgrade")
+    returns = sum(1 for s in switches if s["kind"] == "return")
+    flings = [m["name"] for m in (models_breakdown or []) if isinstance(m, dict) and 0 < int(m.get("sessions") or 0) <= 2 and int(m.get("turns") or 0) <= 10] if basis == "model" else []
+    active_days = sum(int(m.get("active_days") or 0) for m in by_m.values())
+    mvd = int(multi_vendor_days or 0)
+
+    fam = (lambda k: VENDOR_FAMILY.get(k, k)) if basis == "model" else (lambda k: next((m["leader"] for m in keyed if m["key"] == k), k))
+    first, last = keyed[0], keyed[-1]
+    if basis == "model" and v_sw <= 1 and mvd >= 10 and active_days and mvd / active_days >= 0.4:
+        persona, persona_en = "端水大师", "BALANCE MASTER"
+        n_v = len((peak_multi_vendor_day or {}).get("vendors") or []) or 2
+        verdict = f"{mvd} 天同开 {n_v} 家模型，这碗水端得比谁都平"
+    elif v_sw == 0 and ups == 0:
+        persona, persona_en = "从一而终派", "ONE AND ONLY"
+        span = f"{first['month']}–{last['month']} 月" if first["month"] != last["month"] else f"整个 {first['month']} 月"
+        only = first["leader"] if len({m["leader"] for m in keyed}) == 1 else f"{fam(first['key'])} 一家"
+        verdict = f"{span}只认 {only}，从没动摇"
+    elif v_sw == 0:
+        persona, persona_en = "同门升代派", "LOYAL UPGRADER"
+        verdict = f"型号换了 {ups} 代，从没出过 {fam(first['key'])} 家门"
+    elif v_sw == 1:
+        persona, persona_en = "半路换阵派", "ONE BIG SWITCH"
+        sw = next(s for s in switches if s["kind"] in ("vendor", "return"))
+        verdict = f"{sw['from']} 陪到 {sw['month'] - 1} 月，{sw['to']} 接班"
+    else:
+        persona, persona_en = "模型迁徙家", "SERIAL SWITCHER"
+        route = [fam(keyed[0]["key"])] + [fam(s["to_key"]) for s in switches if s["kind"] in ("vendor", "return")]
+        verdict = f"全年迁移 {v_sw} 次：{' → '.join(route)}"
+
+    return {
+        "basis": basis,
+        "months": out_months,
+        "switches": switches,
+        "vendor_switches": v_sw,
+        "upgrades": ups,
+        "returns": returns,
+        "flings": flings[:6],
+        "multi_vendor_days": multi_vendor_days,
+        "peak_multi_vendor_day": peak_multi_vendor_day,
+        "persona": persona,
+        "persona_en": persona_en,
+        "verdict": verdict,
+    }
+
+
+# ---------------------------------------------------------------------------
 # Timestamp & Content Helpers
 # ---------------------------------------------------------------------------
 
@@ -508,6 +653,7 @@ class Aggregator:
         self.weekday: Counter = Counter()
         self.day_counts: Counter = Counter()
         self.day_harnesses: Dict[str, Counter] = defaultdict(Counter)
+        self.day_vendors: Dict[str, set] = defaultdict(set)
         self.day_snippets: Dict[str, List[str]] = defaultdict(list)
         self.action_tools: Counter = Counter()
         self.action_buckets: Counter = Counter()
@@ -554,6 +700,7 @@ class Aggregator:
                 "harnesses": Counter(),
                 "harness_sessions": defaultdict(set),
                 "models": Counter(),
+                "model_sessions": defaultdict(set),
                 "night_sessions": set(),
                 "night_events": [],
                 "catchphrases": Counter(),
@@ -595,6 +742,9 @@ class Aggregator:
 
         self.harness_stats[harness]["models"][group] += 1
         self.months[dt.month]["models"][group] += 1
+        self.months[dt.month]["model_sessions"][group].add(sid)
+        if vendor != "other":
+            self.day_vendors[dt.strftime("%Y-%m-%d")].add(vendor)
 
     def add_session_meta(
         self,
@@ -966,6 +1116,10 @@ class Aggregator:
                     "daily_counts": {str(d): c for d, c in sorted(m["daily_counts"].items())},
                     "harnesses": m_harnesses[:6],
                     "top_models": [{"name": k, "vendor": classify_model_vendor(k), "turns": v} for k, v in m["models"].most_common(5)],
+                    "model_mix": [
+                        {"name": k, "vendor": classify_model_vendor(k), "sessions": len(m["model_sessions"][k]), "turns": v}
+                        for k, v in m["models"].most_common(12)
+                    ],
                     "top_catchphrases": [{"phrase": k, "count": v} for k, v in m["catchphrases"].most_common(5)],
                     "sample_topics": sampled_topics,
                 }
@@ -1119,6 +1273,16 @@ class Aggregator:
             } if peak_multi else None,
         }
 
+        # Model migration: monthly leading vendor, switches, and same-day multi-vendor juggling
+        mv_days = [(d, vs) for d, vs in self.day_vendors.items() if len(vs) >= 2]
+        peak_mv = max(mv_days, key=lambda x: (len(x[1]), self.day_counts.get(x[0], 0))) if mv_days else None
+        model_migration = derive_model_migration(
+            months_out,
+            models_summary,
+            multi_vendor_days=len(mv_days),
+            peak_multi_vendor_day={"date": peak_mv[0], "vendors": sorted(peak_mv[1])} if peak_mv else None,
+        )
+
         # Holiday & deep-night (02:00-04:59) check-ins
         fixed_holidays = {
             f"{self.year}-01-01": "元旦",
@@ -1225,6 +1389,7 @@ class Aggregator:
                 "prompt_style": prompt_style,
                 "prompt_extremes": prompt_extremes,
                 "harness_migration": harness_migration,
+                "model_migration": model_migration,
                 "holiday_hits": holiday_hits,
             },
             "months": months_out,
