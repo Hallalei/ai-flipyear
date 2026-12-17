@@ -1093,6 +1093,19 @@ button{font:inherit;color:inherit}
 .dk-go.done{background:#4E6F5F}
 .dk-go.rec{background:#B4493B;border-color:#7E2F25;box-shadow:0 2px 0 #7E2F25}
 .sh-dock .tg:disabled,.sh-dock .seg button:disabled{opacity:.5;cursor:default}
+.vid-stage{width:100%;height:100%;min-height:0;display:flex;flex-direction:column;gap:10px}
+.vid-stage .prev-wrap{flex:1;height:auto;min-height:0;position:relative;cursor:pointer}
+.vid-stage.rec .prev-wrap{cursor:default}
+.vid-stage .prev-wrap:after{content:"";position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(40,25,12,.55) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5v14l11-7z' fill='%23FFF8E8'/%3E%3C/svg%3E") center/26px no-repeat;opacity:0;transform:scale(.85);transition:opacity .2s,transform .2s;pointer-events:none}
+.vid-stage.paused:not(.rec) .prev-wrap:after{opacity:1;transform:none}
+/* 章节轨：每段宽度 = 该章节在片中的时长，点哪段从哪段播；「跳过月份」时月份段直接不在轨上 */
+.vrail{flex:none;display:flex;gap:3px;width:100%;max-width:620px;margin:0 auto}
+.vrail button{flex:var(--d) 1 0;min-width:30px;position:relative;border:0;background:transparent;padding:8px 1px 0;font:11px/1.2 var(--f-sans);color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:clip;cursor:pointer;text-align:center}
+.vrail button:before,.vrail button i{content:"";position:absolute;left:0;top:0;height:3px;border-radius:2px}
+.vrail button:before{right:0;background:rgba(140,110,80,.22)}
+.vrail button i{width:0;background:#B4493B}
+.vrail button.on{color:var(--ink);font-weight:600}
+.vrail button:disabled{cursor:default}
 .dk-prog{position:absolute;left:0;right:0;top:-1px;height:3px;border-radius:0;background:transparent;opacity:0;transition:opacity .2s}.dk-prog.on{opacity:1}
 .lnk{border:0;background:transparent;padding:0;cursor:pointer;font:inherit;color:#B4493B;font-weight:700;letter-spacing:inherit;text-decoration:underline;text-underline-offset:2px}
 .lnk[hidden]{display:none}
@@ -1144,9 +1157,17 @@ button{font:inherit;color:inherit}
   .sh-top{padding:10px 10px 8px 12px}
   .sh-top h3{display:none}
   .sh-tp summary span{display:none}
+  /* 窄屏贴了胶布时顶栏多一枚「已藏 N 处」，收紧间距，别把关闭按钮挤出屏 */
+  .sh-top{gap:6px}.sh-top .x{flex:none}.tabs{min-width:0;flex:0 1 auto}.tabs button{padding:5px 8px}
+  .sh-tp summary{padding:4px 4px 4px 2px;gap:4px}.sh-tp summary::after{display:none}
   .modal{padding:8px}
   .sh-dock{padding:10px 12px calc(12px + env(safe-area-inset-bottom));gap:8px 10px}
   .dk-note{flex-basis:100%;order:2}.dk-opt{order:1}.dk-act{order:3;width:100%}.dk-go{flex:1}
+  #modal[data-tab="video"] .dk-opt{width:100%;flex-wrap:nowrap}
+  #modal[data-tab="video"] .dk-opt .seg{flex:1}#modal[data-tab="video"] .dk-opt .seg button{flex:1;padding:6px 4px}
+  #modal[data-tab="video"] .dk-act .dk-go{min-width:0;padding:9px 12px}
+  .tg .tl{display:none}
+  .vrail button{font-size:10px}
   .snap{bottom:calc(66px + env(safe-area-inset-bottom))}
 }
 @media (max-width:380px){ .brand-t b{font-size:14px} .brand-t i{display:none} }
@@ -2287,7 +2308,8 @@ function fuzzText(s) {
   s = s.replace(/(^|[^\d.])([1-9]|[12]\d|3[01])\s*(日|号)(?!均|常|志|记|本)/g, '$1某日');
   return s.replace(/\uE000(\d+)\uE001/g, (m, i) => keep[+i]);
 }
-const P = s => scrub(S.privacy ? fuzzText(s) : String(s == null ? '' : s));
+/* 先按胶布遮精确值、再模糊、再遮一次：隐私模式下被贴住的数字不会以「200+ 天」这类近似写法漏出来 */
+const P = s => scrub(S.privacy ? fuzzText(scrub(s)) : String(s == null ? '' : s));
 const N = n => (S.privacy ? fuzzyNum(n) : fmt(n));
 /* v3：Token 专用格式化。精确值写成「708.9 亿 / 70.9B」，隐私模式退化为档位词「百亿级 / 10B+」 */
 const TOK_TIERS = [[1e12, '万亿级', '1T+'], [1e11, '千亿级', '100B+'], [1e10, '百亿级', '10B+'], [1e9, '十亿级', '1B+'], [1e8, '亿级', '100M+'], [1e7, '千万级', '10M+'], [1e6, '百万级', '1M+'], [1e4, '万级', '10K+'], [1, '少量', '<10K']];
@@ -2344,8 +2366,16 @@ function tokenEquiv() {
     r.text = r.pre + r.num + r.post; r.note = cu.note; r.short = r.text.replace(/^纯产出\s*/, ''); r.cap = r.text.replace(/^纯产出\s*≈?\s*/, '');
   } else {
     if (!(out > 0)) return null;
+    const partial = tb.total_tokens > 0 && tb.unsplit_tokens > tb.total_tokens * .5;
     const b = BOOK_LADDER.find(b => out >= b.min), n = Math.max(1, Math.round(out / b.unit)), ns = S.privacy ? fuzzyNum(n) : fmt(n);
-    r = { pre: '纯产出 ≈ 亲手写出 ', num: ns, post: ` ${b.q}${b.book}`, note: `${b.note}，按 1 字 ≈ 1 Token 估算`, short: `≈ ${ns} ${b.q}${b.sh}`, cap: `亲手写出 ${ns} ${b.q}${b.sh}` };
+    r = {
+      pre: partial ? '已拆产出 ≈ 亲手写出 ' : '纯产出 ≈ 亲手写出 ',
+      num: ns,
+      post: ` ${b.q}${b.book}`,
+      note: `${partial ? '仅计已拆读写部分，' : ''}${b.note}，按 1 字 ≈ 1 Token 估算`,
+      short: `≈ ${ns} ${b.q}${b.sh}`,
+      cap: `${partial ? '已拆产出' : '亲手写出'} ${ns} ${b.q}${b.sh}`,
+    };
     r.text = r.pre + r.num + r.post;
   }
   r.taped = TP('eq');
@@ -2504,7 +2534,9 @@ const rxEsc = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const TOK_RX = /(?<![\d.,])(\d[\d,]*(?:\.\d+)?)\s*(亿|万|[KMBT](?![A-Za-z]))/g;
 const TOK_MUL = { '亿': 1e8, '万': 1e4, K: 1e3, M: 1e6, B: 1e9, T: 1e12 };
 /* 千以上的计数也按 ±1.5% 认同值（AI 写的文案常把 13,568 写成「13,485 条指令」），但必须带计数单位 */
-const CNT_RX = /(?<![\d.,])(\d{1,3}(?:,\d{3})+|\d{4,})(?=\s*(?:句|条|次|个会话|会话|个?(?:活跃)?天))/g;
+const CNT_RX = /(?<![\d.,])(\d{1,3}(?:,\d{3})+|\d{2,})(?![\d,]|\.\d)(?=\s*(句|条|次|个会话|会话|个?(?:活跃)?天))/g;
+/* 文中单位归一到事实单位：条 → 句，会话 → 次，活跃天 → 天 */
+const cntUnit = w => (/天/.test(w) ? '天' : /句|条/.test(w) ? '句' : '次');
 let SCR = { ver: -1 };
 function scrubTable() {
   if (SCR.ver === tapeVer) return SCR;
@@ -2516,7 +2548,9 @@ function scrubTable() {
       if (u === 'tok') { tok.push(n); g.push(`(?<![\\d.,])${rxEsc(fmt(n))}(?![\\d])`); return; }
       /* 个位数太常见（「1 个字」「2 次」），只靠自己的槽位遮，不做文中同值遮挡 */
       if (n < 10 && u !== '%') return;
-      if (n >= 1000 && !m && '句次天'.includes(u)) cnt.push(n);
+      if (n >= 1000 && !m && '句次天'.includes(u)) cnt.push([n, '']);
+      /* 两三位数的全年计数同样按 ±1.5% 认同值（实际 72 天，AI 文案写成「71 天不断电」）；n < 67 时容差不足 1，等同精确匹配 */
+      if (n >= 67 && n < 1000 && !m && '句次天'.includes(u)) cnt.push([n, u]);
       const nums = [...new Set([fmt(n), String(n)])].map(rxEsc).join('|');
       let pat;
       if (u === '比') pat = `(?:(?<=1\\s*:\\s*)(?:${nums})(?![\\d])|(?<![\\d.,])(?:${nums})(?=${UNIT_RX[u]}))`;
@@ -2534,7 +2568,8 @@ function scrub(s, month) {
   if (!NUM_READY || !s) return s;
   const T0 = scrubTable(); if (!T0.any) return s;
   if (T0.tok.length) s = s.replace(TOK_RX, (m, a, u) => { const v = +a.replace(/,/g, '') * TOK_MUL[u]; return T0.tok.some(n => Math.abs(v - n) <= n * .015) ? veil(m) : m; });
-  if (T0.cnt.length) s = s.replace(CNT_RX, m => { const v = +m.replace(/,/g, ''); return T0.cnt.some(n => Math.abs(v - n) <= n * .015) ? veil(m) : m; });
+  /* 千以上不看单位（AI 文案常混用「条 / 次」）；三位数以内必须单位一致才认同值 */
+  if (T0.cnt.length) s = s.replace(CNT_RX, (m, a, w) => { const v = +a.replace(/,/g, ''), cu = cntUnit(w); return T0.cnt.some(([n, u]) => Math.abs(v - n) <= n * .015 && (!u || u === cu)) ? veil(m) : m; });
   if (T0.g) s = s.replace(T0.g, m => veil(m));
   if (month && T0.mo[month]) s = s.replace(T0.mo[month], m => veil(m));
   return s;
@@ -2578,7 +2613,8 @@ function ticketStat(m, k, h) {
 const V = {
   cover: () => ({ title: P(T('cover.title', D.cover.title)), subtitle: P(T('cover.subtitle', D.cover.subtitle)), tagline: P(T('cover.tagline', D.cover.tagline)), badge: P(D.cover.badge), stamp: D.cover.stamp_text }),
   month: m => {
-    const k = 'm' + m.month, h = m.highlight_card, Q = s => scrub(P(s), m.month);
+    /* 月份口径的同值遮挡要在模糊之前做一次，隐私模式下才不会以「30+ 天」这类近似写法漏出来 */
+    const k = 'm' + m.month, h = m.highlight_card, Q = s => scrub(P(scrub(s, m.month)), m.month);
     const ts = ticketStat(m, k, h);
     return {
       theme: Q(T(k + '.theme', m.theme_title)),
@@ -3413,7 +3449,7 @@ function renderMakeR(pageNo) {
 /* ---- 洞察 · 左：人格 + 颁奖礼 ---- */
 function renderInsL(pageNo) {
   const a = V.arch();
-  const traits = a.traits.slice(0, 4).map((t, i) => `<span class="trait" style="--tc:${['#F3D6C9', '#D3E4DA', '#F2E1B5', '#DDD6EA', '#D5E1EC'][i % 5]};--r:${[-2, 1.5, -1, 2, -1.5][i % 5]}deg">${esc(t)}</span>`).join('');
+  const traits = a.traits.slice(0, 4).map((t, i) => `<span class="trait" style="--tc:${['#F3D6C9', '#D3E4DA', '#F2E1B5', '#DDD6EA', '#D5E1EC'][i % 5]};--r:${[-2, 1.5, -1, 2, -1.5][i % 5]}deg">${escv(t)}</span>`).join('');
   const aw = awFeatMode() ? awardCardsHTML(334) : V.awards(6).map((w, i) => `<div class="awr tpz" style="left:34px;top:${334 + i * 46}px;width:424px">${medalSVG(i)}${seen(w.winner) ? iconBadge('h', w.hid, 26, { label: w.winner }) : iconBadge('h', '', 26, { label: '', title: '', color: '#B9AA98' })}<div style="min-width:0"><div class="a1"><b>${esc(w.award)}</b>${esc(w.winner)}</div><div class="a2">${ed(`aw${i}.r`, D.insights.tool_awards[i].reason, { tp: 'aw' + i })}</div></div>${tpz('aw' + i, TAPE_COLORS[i % 6])}</div>`).join('');
   return {
     cls: 'page', html: `<div class="pg"><div class="runhead">ANNUAL INSIGHTS · ${Y}</div>
@@ -3460,7 +3496,7 @@ function renderInsR(pageNo) {
   const wk = hasWeek(), cw = wk ? 290 : 400;
   const ws = D.overview.weekend_share_pct;
   const kw = kwMode();
-  const bub = bubbleLayout(42, 424, 474, 620).map(b => `<div class="bub" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px${kw ? ';border-style:dashed;background:#FFFBEF' : ''}" title="${esc(P(b.c.quip || ''))}"><b style="font-size:${b.fs}px${kw ? ';font-family:var(--f-hand);font-weight:700' : ''}">${esc(bubbleText(b.c))}</b>${b.cnt ? `<small style="font-size:10.5px">${b.cnt}</small>` : ''}</div>`).join('');
+  const bub = bubbleLayout(42, 424, 474, 620).map(b => `<div class="bub" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px${kw ? ';border-style:dashed;background:#FFFBEF' : ''}" title="${esc(P(b.c.quip || ''))}"><b style="font-size:${b.fs}px${kw ? ';font-family:var(--f-hand);font-weight:700' : ''}">${escv(bubbleText(b.c))}</b>${b.cnt ? `<small style="font-size:10.5px">${b.cnt}</small>` : ''}</div>`).join('');
   return {
     cls: 'page', html: `<div class="pg"><div class="runhead">BIO CLOCK · ${Y}</div>
     <div class="abs" style="left:42px;right:34px;top:34px"><div class="ins-k">CHAPTER 05 · 生物钟与狂飙</div><div class="ins-h">生物钟与狂飙纪录</div></div>
@@ -3603,7 +3639,7 @@ function renderVoice(pageNo) {
       return `<div class="vc tpz" style="left:${34 + col * 218}px;top:${262 + row * 106}px;--vc:${vc};transform:rotate(${[-.8, .7, .6, -.7, -.5, .8][i]}deg)">${c.icon ? artSVG(artLayers(c.icon), { diecut: true, cls: 'ic' }) : ''}<div class="mk">${esc(c.meaning)}</div><div class="ph2"><b>「${esc(c.phrase)}」</b>${c.count ? `<small>× ${esc(N(c.count))}</small>` : ''}</div><div class="q">${ed(`vo.q${i}`, D.insights.voice.codes[i].quip, { tag: 'span', tp: 'vo' + i })}</div>${tpz('vo' + i, tpBase(vc, .45), 2)}</div>`;
     }).join('');
   }
-  const words = vo.auto ? D.insights.year_keywords.map(k => `<span>#${esc(P(k))}</span>`) : D.overview.top_catchphrases.slice(0, 10).map(c => `<span>${esc(c.phrase)}${c.count && !S.privacy ? `<em>×${fmt(c.count)}</em>` : ''}</span>`);
+  const words = vo.auto ? D.insights.year_keywords.map(k => `<span>#${escv(P(k))}</span>`) : D.overview.top_catchphrases.slice(0, 10).map(c => `<span>${esc(c.phrase)}${c.count && !S.privacy ? `<em>×${fmt(c.count)}</em>` : ''}</span>`);
   const lv = lenView();
   if (lv) html += lenRulerHTML(lv, lenTop(codes.length));
   if (words.length && (!lv || lenKeepsWords(codes.length))) html += `<div class="vo-w" style="${codes.length ? '' : 'top:120px'}"><div class="k">${vo.auto ? 'KEYWORDS · 年度关键词' : 'HIGH-FREQUENCY WORDS · 高频词条'}</div><div class="ws">${words.join('')}</div></div>`;
@@ -5346,7 +5382,8 @@ function cvLines(x, text, X, Yy, w, o) {
   return lines.length * f.lh;
 }
 
-function cvToc(x) {
+/* summary：「跳过月份」视频专用目录。十二个月的主题与用量条收成一行灰字，只列视频里真会翻到的章节 */
+function cvToc(x, summary) {
   paper(x, 0, 0, PW, PH);
   cvRunhead(x, 'Contents', false);
   setFont(x, 40, 'en', 400, 'italic'); x.fillStyle = '#33504A'; x.textAlign = 'left'; x.fillText('Contents', 42, 72);
@@ -5360,12 +5397,14 @@ function cvToc(x) {
     setFont(x, 10.5, 'sans'); x.fillStyle = '#6E5D52'; x.fillText(s[1], X + bw / 2, 162);
     if (TP(s[2])) cvMask(x, s[2], X - 3, 120, bw + 6, 28, '#E8C9A0');
   });
-  const rows = tocRows(), mx = Math.max(1, ...D.months.map(m => m.user_messages));
-  /* 行距与 DOM .toc li 一致（自 184 起每行 26），涂鸦圈某一章导出不错行 */
-  const step = Math.min(26, (PH - 40 - 184) / rows.length);
+  let rows = tocRows();
+  if (summary) { const k = rows.findIndex(r => r.m); rows = rows.filter(r => !r.m); if (k >= 0) rows.splice(k, 0, { n: '··', z: '月度', t: `${D.months[0].month}–${D.months[D.months.length - 1].month} 月的手账留在本子里`, skip: 1 }); }
+  const mx = Math.max(1, ...D.months.map(m => m.user_messages));
+  /* 行距与 DOM .toc li 一致（自 184 起每行 26），涂鸦圈某一章导出不错行；摘要目录行少，放宽到 40 */
+  const step = summary ? 40 : Math.min(26, (PH - 40 - 184) / rows.length);
   rows.forEach((r, i) => {
     const yy = 184 + i * step, base = yy + step / 2 + 4.5, m = r.m;
-    x.globalAlpha = m && m.status === 'quiet' ? .55 : 1;
+    x.globalAlpha = (m && m.status === 'quiet') || r.skip ? .5 : 1;
     setFont(x, 13, 'en', 400, 'italic'); x.fillStyle = '#A08F82'; x.textAlign = 'left'; x.fillText(m ? pad2(m.month) : r.n, 44, base);
     setFont(x, 12.5, 'serif', 700); x.fillStyle = '#3B2F2A'; x.fillText(m ? m.zh_name : r.z, 74, base);
     x.fillStyle = '#6E5D52'; cvOneLine(x, m ? V.month(m).theme : r.t, 126, base, m ? 216 : 296, { size: 12.5, fam: 'serif', min: 9 });
@@ -5944,7 +5983,7 @@ function cvInsL(x, no) {
     x.save(); x.translate(tx + w / 2, ty + 12); x.rotate(rad([-2, 1.5, -1, 2, -1.5][i % 5]));
     withShadow(x, 'rgba(0,0,0,.14)', 2, 0, 1, () => { x.fillStyle = ['#F3D6C9', '#D3E4DA', '#F2E1B5', '#DDD6EA', '#D5E1EC'][i % 5]; x.beginPath(); x.moveTo(-w / 2, -12); x.lineTo(w / 2, -12); x.lineTo(w / 2 - 5, 0); x.lineTo(w / 2, 12); x.lineTo(-w / 2, 12); x.closePath(); x.fill(); });
     x.fillStyle = '#FFFDF6'; x.beginPath(); x.arc(-w / 2 + 10, 0, 3, 0, PI * 2); x.fill();
-    x.fillStyle = '#3B2F2A'; x.textAlign = 'left'; x.fillText(t, -w / 2 + 20, 4.2); x.restore();
+    x.fillStyle = '#3B2F2A'; x.textAlign = 'left'; vText(x, t, -w / 2 + 20, 4.2); x.restore();
     tx += w + 8;
   });
   const hy = Math.max(306, ty + 34);
@@ -6028,7 +6067,7 @@ function cvInsR(x, no) {
     setFont(x, b.fs, bf, bwt); const tw = x.measureText(bubbleText(b.c)).width;
     setFont(x, 10.5, 'en'); const cw3 = b.cnt ? x.measureText(b.cnt).width + 5 : 0;
     let bx = b.x + (b.w - tw - cw3) / 2; const by = b.y + b.h / 2 + b.fs * .36;
-    setFont(x, b.fs, bf, bwt); x.fillStyle = '#3B2F2A'; x.textAlign = 'left'; x.fillText(bubbleText(b.c), bx, by);
+    setFont(x, b.fs, bf, bwt); x.fillStyle = '#3B2F2A'; x.textAlign = 'left'; vText(x, bubbleText(b.c), bx, by);
     if (b.cnt) { setFont(x, 10.5, 'en'); x.fillStyle = '#6E5D52'; x.fillText(b.cnt, bx + tw + 5, by - 1); }
     x.restore();
   });
@@ -6301,7 +6340,7 @@ function cvVoice(x, no) {
       setFont(x, 12, 'hand'); const ww = x.measureText(w).width + 16;
       if (wx + ww > 458) { wx = 34; wy += 24; if (wy > top + 16 + 24) break; }
       x.fillStyle = '#FFFDF6'; x.strokeStyle = 'rgba(59,47,42,.28)'; x.lineWidth = 1; rrect(x, wx, wy, ww, 19, 9.5); x.fill(); x.stroke();
-      x.fillStyle = '#3B2F2A'; x.textAlign = 'left'; x.fillText(w, wx + 8, wy + 14); wx += ww + 6;
+      x.fillStyle = '#3B2F2A'; x.textAlign = 'left'; vText(x, w, wx + 8, wy + 14); wx += ww + 6;
     }
   }
   cvGutter(x, true); cvFolio(x, no, true);
@@ -6339,7 +6378,7 @@ function renderPageCanvas(kind, m, no, scale = 1.5, extra) {
     case 'cover': cvCover(x); break;
     case 'endL': cvEndpaper(x, true); break;
     case 'endR': cvEndpaper(x, false); break;
-    case 'toc': cvToc(x); break;
+    case 'toc': cvToc(x, extra === 'summary'); break;
     case 'mL': cvMonthL(x, m, no); break;
     case 'mR': cvMonthR(x, m, no); break;
     case 'rosL': cvRosL(x, no); break;
@@ -6353,7 +6392,8 @@ function renderPageCanvas(kind, m, no, scale = 1.5, extra) {
     case 'vo': cvVoice(x, no); break;
     case 'back': cvBack(x, extra == null ? 1 : extra); break;
   }
-  drawInk(x, kind + (m ? ':' + m.month : ''));
+  /* 摘要目录版面与书页不同，涂鸦会错位（也可能圈着某个月），不叠 */
+  if (!(kind === 'toc' && extra === 'summary')) drawInk(x, kind + (m ? ':' + m.month : ''));
   return c;
 }
 
@@ -6415,7 +6455,7 @@ function posterPortrait() {
     setFont(x, tfs, 'sans', 600); const w = x.measureText(t).width + 50;
     x.save(); x.translate(tx + w / 2, ty + 20); x.rotate(rad([-2, 1.5, -1, 2][i]));
     x.fillStyle = ['#F3D6C9', '#D3E4DA', '#F2E1B5', '#DDD6EA'][i]; x.beginPath(); x.moveTo(-w / 2, -20); x.lineTo(w / 2, -20); x.lineTo(w / 2 - 8, 0); x.lineTo(w / 2, 20); x.lineTo(-w / 2, 20); x.closePath(); x.fill();
-    x.fillStyle = '#3B2F2A'; x.textAlign = 'left'; x.fillText(t, -w / 2 + 18, 8); x.restore();
+    x.fillStyle = '#3B2F2A'; x.textAlign = 'left'; vText(x, t, -w / 2 + 18, 8); x.restore();
     tx += w + 14;
   });
   statTickets(x, 100, 516, W - 170, 128);
@@ -6882,6 +6922,7 @@ function openModal(tab) {
 function closeModal() {
   if (Rec.running) { if (!confirm('视频还在录制，确定取消录制并关闭？')) return; Rec.cancel(); }
   modal.classList.remove('open'); modal.setAttribute('aria-hidden', 'true');
+  VP.stop(); VP.plan = null;
 }
 $('#modalClose').addEventListener('click', closeModal);
 modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
@@ -6893,9 +6934,9 @@ shBody.addEventListener('click', e => {
 });
 const segHTML = (key, list, on) => `<div class="seg" data-seg="${key}" role="group">${list.map(([k, l]) => `<button data-v="${k}" class="${on === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
 /* 底部操作条：左边是这一种成品唯一的规格开关与一句说明，右边隐私 + 主按钮 */
-function dockHTML(opts, note, btn) {
+function dockHTML(opts, note, btn, act = '') {
   return `<div class="sh-dock"><div class="prog dk-prog" id="dkProg"><i></i></div><div class="dk-opt">${opts}</div><div class="dk-note" id="dkNote">${note}</div>
-    <div class="dk-act"><button class="tg ${S.privacy ? 'on' : ''}" data-act="privacy" aria-pressed="${S.privacy}" title="隐私模式：把数字与时刻模糊成大致区间"><span class="sw"></span><span>隐私</span></button>
+    <div class="dk-act">${act}<button class="tg ${S.privacy ? 'on' : ''}" data-act="privacy" aria-pressed="${S.privacy}" title="隐私模式：把数字与时刻模糊成大致区间"><span class="sw"></span><span>隐私</span></button>
     <button class="btn primary dk-go" id="dkGo">${btn}</button></div></div>`;
 }
 /* 发图前核对清单：只报「藏在哪」，不复述被藏的内容；数字与文字条目一起算 */
@@ -6908,6 +6949,7 @@ function renderTapeCheck() {
     <div class="sh-tpl"><h5>已贴胶布 · 所有成品同步遮住</h5><dl>${rows.map(r => `<dt>${esc(r.g)}</dt><dd>${esc(r.t)}${r.num ? '<em>数字</em>' : ''}</dd>`).join('')}</dl><p>回到书页点胶布即可揭下</p></div></details>`;
 }
 function renderTab() {
+  VP.stop();
   renderTapeCheck();
   $$('#tabs button').forEach(b => { const on = b.dataset.tab === UI.tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
   ({ page: renderPageTab, poster: renderPosterTab, video: renderVideoTab, pages: renderPagesTab })[UI.tab]();
@@ -7001,12 +7043,46 @@ const VIDEO = { portrait: { w: 720, h: 960, name: '竖版 3:4', hint: '720×960 
 function pickMime(withAudio) {
   if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return '';
   const list = withAudio
-    ? ['video/mp4;codecs=avc3.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,opus', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
-    : ['video/mp4;codecs=avc3.42E01E', 'video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+    ? ['video/mp4;codecs=avc1.42001f,mp4a.40.2', 'video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc3.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,opus', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
+    : ['video/mp4;codecs=avc1.42001f', 'video/mp4;codecs=avc1.640028', 'video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4;codecs=avc3.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
   return list.find(t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } }) || '';
 }
 const easeIO = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const easeTurn = t => { const e = easeIO(t); return e; };
+/* 字幕卡的文字胶布护栏：被贴住条目的原文（含改写后的版本）若在别处文案里重现（如洞察 traits 里的「71 天不断电」、
+   封面标语里的造物名、含暗号的句子），字幕卡不复述它——整段换成同章节的中性说法，宁缺不漏 */
+function tapedTexts() {
+  const I = D.insights, out = [], add = (...a) => a.forEach(v => { v = String(v == null ? '' : v).trim(); if (v.length > 1) out.push(v); });
+  const ed = k => (Object.prototype.hasOwnProperty.call(S.edits, k) ? S.edits[k] : '');
+  tapedKeys().forEach(k => {
+    let r;
+    if ((r = /^m(\d+)\.(t|n|head|body)(\d?)$/.exec(k))) {
+      const m = D.months.find(x => x.month === +r[1]); if (!m) return;
+      const i = +r[3], h = m.highlight_card || {};
+      if (r[2] === 't' && m.top_three[i]) add(m.top_three[i].title, m.top_three[i].detail, ed(k), ed(`m${m.month}.d${i}`));
+      else if (r[2] === 'n' && m.notes[i]) add(m.notes[i].label, m.notes[i].value, m.notes[i].detail, ed(k));
+      else if (r[2] === 'head') add(h.headline, ed(k)); else if (r[2] === 'body') add(h.body, ed(k));
+    }
+    else if ((r = /^cr(\d+)$/.exec(k)) && I.creations[+r[1]]) add(I.creations[+r[1]].title, I.creations[+r[1]].detail, ed(k + '.t'), ed(k + '.d'));
+    else if ((r = /^aw(\d+)$/.exec(k)) && I.tool_awards[+r[1]]) add(I.tool_awards[+r[1]].award, I.tool_awards[+r[1]].reason, ed(k + '.r'));
+    else if ((r = /^fact(\d+)$/.exec(k)) && I.fun_facts[+r[1]]) { const f = I.fun_facts[+r[1]]; add(f.value, f.detail, ed(k + '.d')); }
+    else if ((r = /^sk(\d+)$/.exec(k)) && I.top_skills[+r[1]]) add(I.top_skills[+r[1]].name, I.top_skills[+r[1]].tag, ed(k + '.n'), ed(k + '.g'));
+    else if ((r = /^vo(\d+)$/.exec(k)) && I.voice.codes[+r[1]]) { const c = I.voice.codes[+r[1]]; add(c.phrase, c.meaning, c.quip, ed(`vo.q${r[1]}`)); }
+    else if ((r = /^ma(\d+)$/.exec(k)) && I.model_awards[+r[1]]) add(I.model_awards[+r[1]].award, I.model_awards[+r[1]].reason);
+    else if ((r = /^sh(\d+)$/.exec(k)) && I.evolution && I.evolution.shifts[+r[1]]) add(I.evolution.shifts[+r[1]].label);
+    else if ((r = /^qv(\d+)$/.exec(k)) && I.conversions[+r[1]]) add(I.conversions[+r[1]].value, I.conversions[+r[1]].equals);
+    else if (k === 'vo.title') add(I.voice.title, ed(k)); else if (k === 'vo.sum') add(I.voice.summary, ed(k));
+  });
+  return out;
+}
+/* 字幕里一段话是否碰到被贴住的原文：去掉空白与引号后互相包含即算 */
+const capNorm = s => String(s == null ? '' : s).replace(/[\s\u3000「」『』“”"'·，。、]/g, '');
+function capGuard(list) {
+  const hid = list.map(capNorm).filter(t => t.length > 1);
+  /* 工作台与模型名是通讯录上的公开条目，不因别处文案提到它而被藏 */
+  const pub = new Set(D.overview.harnesses_journey.map(h => h.name).concat(D.overview.models_journey.map(m => m.name)).map(capNorm));
+  return s => { const n = capNorm(s); return !n || pub.has(n) || !hid.some(t => n.includes(t) || (n.length > 1 && t.includes(n))); };
+}
 function buildPlan(orient, scope = UI.vScope) {
   const cfg = VIDEO[orient], W = cfg.w, H = cfg.h;
   const ms = scope === 'summary' ? [] : (activeMonths().length ? activeMonths() : D.months.slice(0, 1));
@@ -7016,12 +7092,13 @@ function buildPlan(orient, scope = UI.vScope) {
   if (orient === 'landscape') { ph = 586; pw = ph * PW / PH; top = 40; }
   else { pw = 318; ph = pw * PH / PW; top = 222; }
   /* 字幕与停留时长按跨页内容决定（跨页 s = 左页 sides[2s-1] + 右页 sides[2s]） */
-  const ov = D.overview, caps = [], holds = [];
+  const ov = D.overview, caps = [], holds = [], ok = capGuard(tapedTexts());
   for (let s = 0; s <= K; s++) {
     const kind = s === 0 ? 'cover' : s === K ? 'back' : sides[2 * s][0], m = s > 0 && s < K ? sides[2 * s][1] : null;
     let c, h = 2.1;
-    if (kind === 'cover') { c = { k: `AI FLIPYEAR · ${Y}`, t: V.cover().title, s: V.cover().subtitle }; h = 1.7; }
-    else if (kind === 'toc') { const tt = [TP('ov.msg') ? '' : `${N(ov.total_user_messages)} 条指令`, TP('ov.days') ? '' : `${N(ov.total_active_days)} 个活跃天`].filter(Boolean).join(' · '); c = { k: 'CONTENTS', t: scrub(tt || `我和 AI 的 ${Y}`), s: '一年的对话，折成一本手账' }; h = 1.4; }
+    /* 竖版顶部常驻书名与副标，封面字幕卡改说封面上的一句话，免得同一句在画面里出现三遍 */
+    if (kind === 'cover') { const cv = V.cover(); c = orient === 'portrait' ? { k: `AI FLIPYEAR · ${Y}`, t: seen(cv.tagline) ? cv.tagline : `翻开我的 ${Y}`, s: '一年的对话，折成一本手账' } : { k: `AI FLIPYEAR · ${Y}`, t: cv.title, s: cv.subtitle }; h = 1.7; }
+    else if (kind === 'toc') { const tt = [TP('ov.msg') ? '' : `${N(ov.total_user_messages)} 条指令`, TP('ov.days') ? '' : `${N(ov.total_active_days)} 个活跃天`].filter(Boolean).join(' · '); c = { k: 'CONTENTS', t: scrub(tt || `我和 AI 的 ${Y}`), s: scope === 'summary' ? '月度手账留在本子里，这支视频只翻年度总览' : '一年的对话，折成一本手账' }; h = scope === 'summary' ? 2.2 : 1.4; }
     else if (kind === 'rosR') { c = { k: 'CREW DIRECTORY', t: P(`${ov.harnesses_journey.length} 家工作台 × ${ov.models_journey.length} 个模型`), s: ov.harnesses_journey.slice(0, 3).map(x => x.name).join(' · ') }; h = 2.6; }
     else if (kind === 'mR') { const v = V.month(m); c = { k: `${m.en_name.toUpperCase()} · NO.${pad2(m.month)}`, t: seen(v.head) ? v.head : v.theme, s: v.top.find(seen) || v.mood || '', c: m.accent_color }; }
     else if (kind === 'creR') { const cr = V.creations(); c = { k: 'MADE WITH AI', t: cr.length ? `和 AI 一起做出的 ${cr.length} 件东西` : '协作进化弧线', s: cr.map(x => x.title).filter(seen).slice(0, 3).join(' · ') }; h = 2.6; }
@@ -7029,6 +7106,10 @@ function buildPlan(orient, scope = UI.vScope) {
     else if (kind === 'fuelR') { const tb = ov.token_breakdown, st = tokenStory(); c = hasTokens() ? { k: 'TOKEN RECEIPT', t: TP('ov.tok') ? (TP('ov.badge') ? '一整年的算力回执' : `全年算力段位 · ${tokenBadge().zh}`) : `全年吞吐 ${TK(tb.total_tokens)} Token`, s: scrub([TP('ov.badge') || TP('ov.tok') ? '' : tokenBadge().zh, st.hit && !TP('ov.hit') ? P(`缓存命中 ${st.hit}%`) : '', (tokenEquiv() || {}).cap || ''].filter(Boolean).join(' · ')) } : { k: 'TOP SKILLS', t: '最常召唤的技能', s: skillList().items.filter(x => !x.tp).slice(0, 3).map(x => x.name).join(' · ') }; h = 2.8; }
     else if (kind === 'endR') { const vt = V.voTitle(); c = { k: 'MY VOICE', t: seen(vt) ? vt : '我的指挥暗号', s: V.codes().filter(x => !x.taped).slice(0, 3).map(x => `「${x.phrase}」`).join(' ') }; h = 2.6; }
     else { c = { k: `AI FLIPYEAR · ${Y}`, t: '翻开你的 ' + Y, s: '一年的对话，折成一本手账' }; h = 2.8; }
+    /* 主句碰到被贴住的原文就换成本章中性说法；副句按「 · 」逐段过滤 */
+    const FALL = { cover: `翻开我的 ${Y}`, toc: `我和 AI 的 ${Y}`, mR: m ? `${m.zh_name}的手账` : '', creR: '和 AI 一起做出的东西', insR: '年度洞察', endR: '我的指挥暗号', fuelR: '一整年的算力回执', rosR: '我的 AI 搭档们' };
+    if (!ok(c.t)) c.t = FALL[kind] || '';
+    if (c.s && !ok(c.s)) c.s = c.s.split(/\s+·\s+|\s+(?=「)/).filter(ok).join(kind === 'endR' ? ' ' : ' · ');
     caps[s] = c; holds[s] = h;
   }
   const segs = []; let t = 0;
@@ -7037,18 +7118,20 @@ function buildPlan(orient, scope = UI.vScope) {
   for (let s = 0; s < K; s++) { push({ type: 'flip', s, dur: s === 0 || s === K - 1 ? 1.35 : 1.05 }); push({ type: 'hold', s: s + 1, dur: holds[s + 1] }); }
   return { orient, scope, W, H, pw, ph, top, sides, K, segs, total: t, caps, imgs: [], bg: null };
 }
-async function prerender(plan, onProg) {
+async function prerender(plan, onProg, alive) {
   await ICONS_READY;
   const scale = Math.min(2, (plan.pw / PW) * 1.6);
   plan.imgs = [];
   for (let i = 0; i < plan.sides.length; i++) {
+    if (alive && !alive()) return false;
     const [kind, m] = plan.sides[i];
-    plan.imgs.push(renderPageCanvas(kind, m, i - 1, scale, kind === 'back' ? 0 : undefined));
+    plan.imgs.push(renderPageCanvas(kind, m, i - 1, scale, kind === 'back' ? 0 : kind === 'toc' && plan.scope === 'summary' ? 'summary' : undefined));
     if (onProg) onProg((i + 1) / plan.sides.length);
     if (i % 3 === 2) await nextFrame();
   }
   plan.backScale = scale;
   plan.bg = woodDesk(plan.W, plan.H);
+  return true;
 }
 const backCache = new Map();
 function backWithStamp(plan, e) {
@@ -7141,7 +7224,7 @@ function drawCaption(x, plan, s, alpha) {
     setFont(x, fs, 'hand');
     const tw = Math.min(W - 40, x.measureText(line).width + 60), ty = plan.top + plan.ph + 20;
     withShadow(x, 'rgba(40,20,5,.35)', 10, 0, 4, () => { x.fillStyle = '#FBF7EC'; rrect(x, W / 2 - tw / 2, ty, tw, 46, 4); x.fill(); });
-    x.fillStyle = '#3B2F2A'; x.textAlign = 'center'; x.fillText(line, W / 2, ty + 31);
+    x.fillStyle = '#3B2F2A'; x.textAlign = 'center'; vText(x, line, W / 2, ty + 31, !allVeil(line));
     setFont(x, 12, 'type'); x.fillStyle = 'rgba(255,244,222,.85)'; x.textAlign = 'left'; letterText(x, c.k, 28, 30, 2.4);
   }
   x.restore();
@@ -7181,7 +7264,8 @@ function syncRecUI() {
   const go = $('#dkGo'); if (!go || UI.tab !== 'video') return;
   go.textContent = Rec.running ? '取消录制' : Rec.ready ? '分享视频' : '开始录制';
   go.classList.toggle('rec', Rec.running);
-  shBody.querySelectorAll('[data-seg] button,[data-vsound],[data-act="privacy"]').forEach(b => (b.disabled = Rec.running));
+  shBody.querySelectorAll('[data-seg] button,[data-vsound],[data-act="privacy"],#vidRail button').forEach(b => (b.disabled = Rec.running));
+  const st = $('#vidStage'); if (st) st.classList.toggle('rec', Rec.running);
 }
 /* --- 成品 4：挑几页（多图轮播）---
    已选页按「页面键」存（t + 月份），书页因「只看活跃月」重建时不会错位；每页一张木桌精装 PNG，按点选顺序编号 */
@@ -7430,30 +7514,84 @@ $('#snap').addEventListener('click', async e => {
 const vAudio = () => { const t = TRACKS.length ? trackById(S.track) : null; return { track: UI.vSound && t ? t.id : '', sfx: UI.vSound && !!S.sound, t }; };
 /* --- 成品 3：翻页视频 ---
    声音只有一个开关：开 = 唱片架里选中的那张唱片 + 翻书声（与正在听的一致），关 = 静音 */
-/* 触屏录好的视频存在 Rec.ready 里，切走再切回仍可发送；改了比例 / 声音 / 隐私或重新录制才作废 */
+/* 触屏录好的视频存在 Rec.ready 里，切走再切回仍可发送；改了比例 / 范围 / 声音 / 隐私或重新录制才作废 */
+/* 预览即成片：与录制吃同一份 buildPlan 和预渲染书页，静音循环播放；点画面暂停，点章节轨跳到该章。
+   预渲染按「比例 | 范围 | 版本号」缓存，点「开始录制」时直接复用，不再重排一遍 */
+const VP = {
+  gen: 0, raf: 0, plan: null, key: '', t: 0, playing: true,
+  stop() { this.gen++; cancelAnimationFrame(this.raf); this.raf = 0; }
+};
+const vpKey = () => `${UI.orient}|${UI.vScope}|${PV.ver}`;
+const CHAP_NAME = { toc: '目录', rosR: '通讯录', creR: '造物', fuelR: '算力', insR: '洞察', endR: '暗号' };
+/* 章节：按跨页切段，连续的月份并成一段；每段从翻进它的那一刻算起 */
+function vidChapters(plan) {
+  const out = [];
+  plan.segs.forEach(sg => {
+    const s = sg.type === 'flip' ? sg.s + 1 : sg.s, sd = s === 0 ? ['cover'] : s === plan.K ? ['back'] : plan.sides[2 * s];
+    const name = sd[0] === 'cover' ? '封面' : sd[0] === 'back' ? '封底' : sd[1] ? '月' : CHAP_NAME[sd[0]] || '';
+    const last = out[out.length - 1];
+    if (last && last.name === name) { last.dur += sg.dur; if (sd[1]) last.m2 = sd[1].month; return; }
+    out.push({ name, t0: sg.t0, dur: sg.dur, m1: sd[1] && sd[1].month, m2: sd[1] && sd[1].month });
+  });
+  out.forEach(c => { if (c.name === '月') c.name = c.m1 === c.m2 ? `${c.m1} 月` : `${c.m1}–${c.m2} 月`; });
+  return out;
+}
+/* 章节轨进度：预览与录制共用 */
+function railSync(plan, t) {
+  const rail = $('#vidRail'); if (!rail) return;
+  const ch = plan.chaps || (plan.chaps = vidChapters(plan));
+  [...rail.children].forEach((b, i) => { const c = ch[i]; if (!c) return; b.firstChild.style.width = (clamp((t - c.t0) / c.dur, 0, 1) * 100).toFixed(1) + '%'; b.classList.toggle('on', t >= c.t0 && t < c.t0 + c.dur); });
+}
 function renderVideoTab() {
-  const a = vAudio(), mime = pickMime(!!(a.track || a.sfx)), plan0 = buildPlan(UI.orient, UI.vScope), secs = Math.round(plan0.total);
-  const snd = `<button class="tg ${UI.vSound ? 'on' : ''}" data-vsound aria-pressed="${UI.vSound}" title="${a.t ? '配乐跟随右上角唱片架里选中的唱片，并带翻书声' : '翻书声'}"><span class="sw"></span><span>${a.t ? '配乐 · ' + esc(a.t.title) : '翻书声'}</span></button>`;
-  const scopeNote = UI.vScope === 'summary' ? '仅前后摘要页（不含 1–12 月）' : VIDEO[UI.orient].hint.split(' · ').pop();
-  shBody.innerHTML = `<div class="sh-main"><div class="prev-wrap fit" id="vidWrap"></div></div>`
-    + dockHTML(segHTML('orient', [['portrait', '竖版 3:4'], ['landscape', '横版 16:9']], UI.orient) + segHTML('vScope', [['full', '全本'], ['summary', '仅摘要']], UI.vScope) + snd,
-      Rec.ready ? `已录好 · ${(Rec.ready.blob.size / 1048576).toFixed(1)} MB，点「分享视频」发送；改规格或声音会重新录` : mime ? `约 ${secs} 秒 · ${scopeNote}` : '这个浏览器录不了视频，建议用最新版 Chrome / Edge / Safari', '开始录制');
+  VP.stop();
+  const a = vAudio(), mime = pickMime(!!(a.track || a.sfx)), key = vpKey();
+  if (VP.key !== key) { VP.plan = null; VP.t = 0; VP.playing = true; }
+  const plan = VP.plan || buildPlan(UI.orient, UI.vScope), secs = Math.round(plan.total), chaps = vidChapters(plan);
+  const nm = plan.sides.filter(sd => sd[0] === 'mL').length;
+  const snd = `<button class="tg ${UI.vSound ? 'on' : ''}" data-vsound aria-pressed="${UI.vSound}" title="${a.t ? '配乐跟随右上角唱片架里选中的唱片，并带翻书声' : '翻书声'}"><span class="sw"></span><span>${a.t ? `配乐<span class="tl"> · ${esc(a.t.title)}</span>` : '翻书声'}</span></button>`;
+  const what = UI.vScope === 'summary' ? '只翻年度总览，月度手账留在本子里' : `整本 · 含 ${nm} 个月的手账`;
+  shBody.innerHTML = `<div class="sh-main"><div class="vid-stage" id="vidStage"><div class="prev-wrap fit" id="vidWrap" title="点画面暂停 / 继续"></div>
+      <div class="vrail" id="vidRail" role="group" aria-label="章节">${chaps.map(c => `<button data-t="${c.t0.toFixed(2)}" style="--d:${c.dur.toFixed(2)}" title="${esc(c.name)} · 从这里播"><i></i>${esc(c.name)}</button>`).join('')}</div></div></div>`
+    + dockHTML(segHTML('orient', [['portrait', '竖版 3:4'], ['landscape', '横版 16:9']], UI.orient) + segHTML('vScope', [['full', '整本'], ['summary', '跳过月份']], UI.vScope),
+      Rec.ready ? `已录好 · ${(Rec.ready.blob.size / 1048576).toFixed(1)} MB，点「分享视频」发送；改规格或声音会重新录` : mime ? `约 ${secs} 秒 · ${what}` : '这个浏览器录不了视频，建议用最新版 Chrome / Edge / Safari', '开始录制', snd);
   shBody.querySelector('[data-vsound]').addEventListener('click', () => { if (Rec.running) return; UI.vSound = !UI.vSound; Rec.ready = null; AU.sfx('toggle', 1, UI.vSound); renderVideoTab(); });
   $('#dkGo').addEventListener('click', async () => {
-    if (Rec.running) { Rec.cancel(); $('#dkNote').textContent = '已取消录制'; dkProg(null); }
+    if (Rec.running) { Rec.cancel(); renderVideoTab(); $('#dkNote').textContent = '已取消录制，预览继续播放'; }
     else if (Rec.ready) { const r = await deliver([Rec.ready]); if (r === 'shared' || r === 'saved') AU.sfx('done'); }
     else startRecording();
   });
+  const rail = $('#vidRail'), stage = $('#vidStage');
+  rail.addEventListener('click', e => { const b = e.target.closest('button'); if (!b || Rec.running) return; VP.t = +b.dataset.t + .01; VP.playing = true; stage.classList.remove('paused'); AU.sfx('tap'); });
   if (Rec.running && Rec.canvas) { $('#vidWrap').appendChild(Rec.canvas); syncRecUI(); return; }
-  const plan = plan0;
   const [c, x] = mkCanvas(plan.W, plan.H, 1);
   c.className = 'fitc';
   $('#vidWrap').appendChild(c);
+  $('#vidWrap').addEventListener('click', () => { if (Rec.running || !VP.plan) return; VP.playing = !VP.playing; stage.classList.toggle('paused', !VP.playing); });
+  stage.classList.toggle('paused', !VP.playing);
+  const gen = VP.gen;
+  const paint = t => { drawVideoFrame(x, plan, Math.min(t, plan.total - .001)); railSync(plan, t); };
   (async () => {
-    const tmp = Object.assign({}, plan, { sides: plan.sides.slice(0, 3) });
-    tmp.imgs = [renderPageCanvas('cover', null, 0, Math.min(2, plan.pw / PW * 1.6))];
-    tmp.bg = woodDesk(plan.W, plan.H);
-    drawVideoFrame(x, tmp, .5);
+    if (!plan.bg) {
+      /* 先出封面帧，再在后台排好每一页 */
+      const tmp = Object.assign({}, plan, { imgs: [renderPageCanvas('cover', null, 0, Math.min(2, plan.pw / PW * 1.6))], bg: woodDesk(plan.W, plan.H) });
+      drawVideoFrame(x, tmp, .5);
+      /* 与录制同一口径：字体就绪后再排版，录制直接复用这批书页 */
+      await (document.fonts ? document.fonts.ready : Promise.resolve());
+      /* 来回切比例 / 范围时，过期的预渲染中途退出，不在后台并发堆积 */
+      if (!(await prerender(plan, null, () => gen === VP.gen)) || gen !== VP.gen) return;
+      VP.plan = plan; VP.key = key;
+    }
+    let last = performance.now(), drawn = 0;
+    paint(VP.t);
+    const tick = now => {
+      if (gen !== VP.gen || !c.isConnected) return;
+      const dt = Math.min(.1, (now - last) / 1000); last = now;
+      if (VP.playing) { VP.t += dt; if (VP.t > plan.total + 1.2) VP.t = 0; }
+      /* 预览 30 帧足够，省一半电 */
+      if (now - drawn >= 31) { drawn = now; paint(VP.t); }
+      VP.raf = requestAnimationFrame(tick);
+    };
+    VP.raf = requestAnimationFrame(tick);
   })().catch(err => console.error(err));
   syncRecUI();
 }
@@ -7463,11 +7601,15 @@ async function startRecording() {
   const probe = document.createElement('canvas');
   if (!window.MediaRecorder || !probe.captureStream) { toast('当前浏览器不支持录制视频，建议用最新版 Chrome / Edge / Safari'); return; }
   const msg = $('#dkNote'), bar = $('#dkProg').firstChild;
+  const cached = VP.key === vpKey() && VP.plan && VP.plan.bg ? VP.plan : null;
+  VP.stop(); VP.playing = true; VP.t = 0; const st = $('#vidStage'); if (st) st.classList.remove('paused');
   $('#dkProg').classList.add('on'); Rec.ready = null; Rec.running = true; Rec.cancelled = false; syncRecUI();
-  const plan = buildPlan(UI.orient, UI.vScope);
-  msg.textContent = '正在排版每一页…';
-  await (document.fonts ? document.fonts.ready : Promise.resolve());
-  await prerender(plan, p => { bar.style.width = (p * 12).toFixed(1) + '%'; });
+  const plan = cached || buildPlan(UI.orient, UI.vScope);
+  if (!cached) {
+    msg.textContent = '正在排版每一页…';
+    await (document.fonts ? document.fonts.ready : Promise.resolve());
+    await prerender(plan, p => { bar.style.width = (p * 12).toFixed(1) + '%'; });
+  }
   if (Rec.cancelled) return;
   const [c, x] = mkCanvas(plan.W, plan.H, 1);
   c.className = 'fitc';
@@ -7502,11 +7644,13 @@ async function startRecording() {
     if (!blob.size) { msg.textContent = '录制失败：没有采集到画面数据，请重试'; return; }
     const name = `ai-flipyear-${Y}-${plan.orient === 'portrait' ? 'vertical' : 'landscape'}${plan.scope === 'summary' ? '-summary' : ''}${fileTail()}.${ext}`, mb = (blob.size / 1048576).toFixed(1);
     bar.style.width = '100%';
-    if (TOUCH_SHARE) { Rec.ready = { name, blob }; syncRecUI(); msg.textContent = `录好啦：${ext.toUpperCase()} · ${mb} MB，点「分享视频」发给朋友或存进相册`; AU.sfx('done'); return; }
+    if (TOUCH_SHARE) { Rec.ready = { name, blob }; syncRecUI(); msg.textContent = `录好啦：${ext.toUpperCase()} · ${mb} MB，点「分享视频」发给朋友或存进相册`; AU.sfx('done'); backToPreview(); return; }
     download(blob, name);
     msg.innerHTML = `录好啦：${ext.toUpperCase()} · ${mb} MB，已保存。${ext === 'webm' ? '小红书如不支持 WebM，可用剪映转成 MP4。' : ''}`;
-    AU.sfx('done');
+    AU.sfx('done'); backToPreview();
   };
+  /* 录完回到可点可拖的预览，保留「录好啦」那句说明 */
+  const backToPreview = () => { if (UI.tab !== 'video' || !modal.classList.contains('open')) return; const keep = $('#dkNote').innerHTML; renderVideoTab(); $('#dkNote').innerHTML = keep; };
   rec.start(500);
   const flips = plan.segs.filter(sg => sg.type === 'flip');
   let fi = 0, faded = false;
@@ -7516,7 +7660,7 @@ async function startRecording() {
     const t = (performance.now() - t0) / 1000;
     while (fi < flips.length && t >= flips[fi].t0) { if (dest) AU.recFlip(flips[fi].s, flips[fi].s + 1, plan.K); fi++; }
     if (!faded && dest && t >= plan.total - 1.5) { faded = true; AU.recFadeOut(1.6); }
-    drawVideoFrame(x, plan, Math.min(t, plan.total - .001));
+    drawVideoFrame(x, plan, Math.min(t, plan.total - .001)); railSync(plan, t);
     bar.style.width = (12 + 88 * Math.min(1, t / plan.total)).toFixed(1) + '%';
     msg.textContent = `录制中 ${Math.min(plan.total, t).toFixed(1)} / ${plan.total.toFixed(1)} 秒…`;
     if (t >= plan.total + .4) { Rec.stop(); return false; }
@@ -7531,9 +7675,11 @@ async function startRecording() {
 /* 状态变化 -> 刷新分享台：版本号 +1 让缓存与备好的文件全部作废，预览实时跟上改字 / 贴纸 / 胶布 / 涂鸦 / 隐私 */
 onChange(what => {
   PV.ver++; PV.cache.clear(); backCache.clear(); Ready.files = null; Snap.hide();
+  /* 已录好的视频是旧内容：弹窗关着时改了胶布 / 隐私 / 文字也要作废，回来只能重录 */
+  if (!Rec.running) Rec.ready = null;
   if (!modal.classList.contains('open')) return;
   if (UI.tab === 'pages') { if (/^(privacy|reset|filter)$/.test(what)) renderPagesTab(); else syncPP(); }
-  else if (UI.tab === 'video') { if (!Rec.running && what === 'privacy') { Rec.ready = null; renderVideoTab(); } }
+  else if (UI.tab === 'video') { if (!Rec.running && /^(privacy|reset|filter)$/.test(what)) { Rec.ready = null; renderVideoTab(); } }
   else if (/^(privacy|reset|filter)$/.test(what)) renderTab();
   else if (UI.tab === 'poster') schedulePoster(); else schedulePage();
 });

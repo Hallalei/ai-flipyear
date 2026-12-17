@@ -23,10 +23,13 @@ import json
 import os
 import platform
 import re
+import shutil
 import sqlite3
+import subprocess
 import sys
 import urllib.parse
 from collections import Counter, defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -90,6 +93,13 @@ AUTOMATED_PREFIXES = (
     "<wake ",
     "<user_info>",
     "<agent_identity",
+    "<recommended_plugins>",
+    "<environment_context>",
+    "<permissions instructions>",
+    "<collaboration_mode>",
+    "<INSTRUCTIONS>",
+    "# AGENTS.md instructions",
+    "<turn_aborted>",
     "New message received:",
     "New messages received:",
     "The user sent a message while you were working:",
@@ -1573,14 +1583,53 @@ def scan_claude_code(agg: Aggregator, home: Path):
     if not base.exists():
         return
     project_files = glob.glob(str(base / "projects" / "*" / "*.jsonl"))
+    subagent_files = glob.glob(str(base / "projects" / "*" / "*" / "subagents" / "*.jsonl"))
     hist_file = base / "history.jsonl"
-    sources = len(project_files) + (1 if hist_file.exists() else 0)
+    sources = len(project_files) + len(subagent_files) + (1 if hist_file.exists() else 0)
     if sources == 0:
         return
     agg.mark_harness_detected("claude-code", sources)
 
+    # Sort oldest-first so original sessions claim canonical message/user IDs before any forked copies
+    try:
+        project_files.sort(key=lambda p: os.path.getmtime(p))
+    except OSError:
+        pass
+
     seen_sessions = set()
+    seen_user_uuids: set = set()
+    # Cross-file global dedup by Anthropic message.id prevents forked/rewound Claude Code sessions from double-counting
+    # AND cleanly merges subagent assistant turns without duplicating shared messages.
+    global_asst_by_id: Dict[str, Tuple[str, datetime, Optional[str], int, int, int, int, int, List[str]]] = {}
     year_str = f'"{agg.year}-'
+
+    def _record_asst(target_sid: str, obj: Dict[str, Any], msg: Dict[str, Any], dt: datetime):
+        raw_mid = msg.get("id")
+        mid = str(raw_mid) if raw_mid else f"{target_sid}:{obj.get('uuid') or id(obj)}"
+        model = msg.get("model")
+        usage = msg.get("usage") if isinstance(msg.get("usage"), dict) else {}
+        in_t = int(usage.get("input_tokens", 0) or 0)
+        out_t = int(usage.get("output_tokens", 0) or 0)
+        cr_t = int(usage.get("cache_read_input_tokens", 0) or 0)
+        cw_t = int(usage.get("cache_creation_input_tokens", 0) or 0)
+        tokens = in_t + out_t + cr_t + cw_t
+        tcs = []
+        content = msg.get("content")
+        if isinstance(content, list):
+            for b in content:
+                if isinstance(b, dict) and b.get("type") == "tool_use" and b.get("name"):
+                    tcs.append(b["name"])
+        prev = global_asst_by_id.get(mid)
+        if prev is None:
+            global_asst_by_id[mid] = (target_sid, dt, model, tokens, in_t, cr_t, cw_t, out_t, tcs)
+        else:
+            p_sid, p_dt, p_mod, p_tok, p_in, p_cr, p_cw, p_out, p_tcs = prev
+            # Same-session streaming chunks accumulate tool_calls & take max tokens; cross-file forks skip duplicating tool_calls
+            merged_tcs = (p_tcs + tcs) if p_sid == target_sid else p_tcs
+            if tokens > p_tok:
+                global_asst_by_id[mid] = (p_sid, p_dt, model or p_mod, tokens, in_t, cr_t, cw_t, out_t, merged_tcs)
+            else:
+                global_asst_by_id[mid] = (p_sid, p_dt, model or p_mod, p_tok, p_in, p_cr, p_cw, p_out, merged_tcs)
 
     for fp in project_files:
         try:
@@ -1591,7 +1640,6 @@ def scan_claude_code(agg: Aggregator, home: Path):
 
         sid = Path(fp).stem
         seen_sessions.add(sid)
-        assistant_by_id: Dict[str, Tuple[datetime, Optional[str], int, List[str]]] = {}
         try:
             with open(fp, "r", encoding="utf-8", errors="ignore") as f:
                 for line in f:
@@ -1635,6 +1683,11 @@ def scan_claude_code(agg: Aggregator, home: Path):
                             continue
                         if obj.get("promptSource") in AUTOMATED_PROMPT_SOURCES:
                             continue
+                        uid = obj.get("uuid")
+                        if uid:
+                            if uid in seen_user_uuids:
+                                continue
+                            seen_user_uuids.add(uid)
                         content = msg.get("content")
                         if isinstance(content, list) and content and all(
                             isinstance(b, dict) and b.get("type") == "tool_result" for b in content
@@ -1644,37 +1697,53 @@ def scan_claude_code(agg: Aggregator, home: Path):
                         if txt.strip():
                             agg.add_user_message("claude-code", sid, dt, txt, cwd=obj.get("cwd"))
                     elif etype == "assistant":
-                        mid = str(msg.get("id") or obj.get("uuid") or id(obj))
-                        model = msg.get("model")
-                        usage = msg.get("usage") if isinstance(msg.get("usage"), dict) else {}
-                        in_t = int(usage.get("input_tokens", 0) or 0)
-                        out_t = int(usage.get("output_tokens", 0) or 0)
-                        cr_t = int(usage.get("cache_read_input_tokens", 0) or 0)
-                        cw_t = int(usage.get("cache_creation_input_tokens", 0) or 0)
-                        tokens = in_t + out_t + cr_t + cw_t
-                        tcs = []
-                        content = msg.get("content")
-                        if isinstance(content, list):
-                            for b in content:
-                                if isinstance(b, dict) and b.get("type") == "tool_use" and b.get("name"):
-                                    tcs.append(b["name"])
-                        prev = assistant_by_id.get(mid)
-                        if prev is None:
-                            assistant_by_id[mid] = (dt, model, tokens, in_t, cr_t, cw_t, out_t, tcs)
-                        else:
-                            p_dt, p_mod, p_tok, p_in, p_cr, p_cw, p_out, p_tcs = prev
-                            if tokens >= p_tok:
-                                assistant_by_id[mid] = (p_dt, model or p_mod, tokens, in_t, cr_t, cw_t, out_t, p_tcs + tcs)
-                            else:
-                                assistant_by_id[mid] = (p_dt, model or p_mod, p_tok, p_in, p_cr, p_cw, p_out, p_tcs + tcs)
-            for dt, model, tokens, in_t, cr_t, cw_t, out_t, tcs in assistant_by_id.values():
-                agg.add_assistant_message(
-                    "claude-code", sid, dt, model=model, tokens=tokens,
-                    input_tokens=in_t, cache_read_tokens=cr_t, cache_write_tokens=cw_t, output_tokens=out_t,
-                    tool_calls=tcs,
-                )
+                        _record_asst(sid, obj, msg, dt)
         except OSError:
             continue
+
+    # Subagent transcripts: capture real assistant token burn, model, tool_calls & skills under parent session
+    # (never count subagent prompts as human user messages or inflate session counts).
+    for sfp in subagent_files:
+        try:
+            if datetime.fromtimestamp(os.path.getmtime(sfp)).year < agg.year:
+                continue
+        except OSError:
+            continue
+        parent_sid = Path(sfp).parents[1].name
+        try:
+            with open(sfp, "r", encoding="utf-8", errors="ignore") as f:
+                for line in f:
+                    if "SKILL.md" in line and year_str in line:
+                        for sk in RE_SKILL_MD.findall(line):
+                            agg.add_skill_use("claude-code", parent_sid, sk)
+                    if '"Skill"' in line and year_str in line:
+                        for sk in RE_SKILL_TOOL.findall(line):
+                            agg.add_skill_use("claude-code", parent_sid, sk)
+                    if '"type":"assistant"' not in line and '"type": "assistant"' not in line:
+                        continue
+                    if year_str not in line:
+                        continue
+                    try:
+                        obj = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    if obj.get("type") != "assistant" or obj.get("isMeta"):
+                        continue
+                    dt = parse_ts(obj.get("timestamp") or obj.get("sentAtMs"))
+                    if not dt or dt.year != agg.year:
+                        continue
+                    msg = obj.get("message")
+                    if isinstance(msg, dict):
+                        _record_asst(parent_sid, obj, msg, dt)
+        except OSError:
+            continue
+
+    for target_sid, dt, model, tokens, in_t, cr_t, cw_t, out_t, tcs in global_asst_by_id.values():
+        agg.add_assistant_message(
+            "claude-code", target_sid, dt, model=model, tokens=tokens,
+            input_tokens=in_t, cache_read_tokens=cr_t, cache_write_tokens=cw_t, output_tokens=out_t,
+            tool_calls=tcs,
+        )
 
     if hist_file.exists():
         try:
@@ -1725,26 +1794,177 @@ def scan_claude_desktop(agg: Aggregator, home: Path):
             continue
 
 
+def _read_codex_rollout_bytes(fp: str, zstd_bin: Optional[str]) -> Optional[bytes]:
+    if fp.endswith(".zst"):
+        try:
+            import compression.zstd as _cz  # Python 3.14+ stdlib
+            with open(fp, "rb") as f:
+                return _cz.decompress(f.read())
+        except Exception:
+            pass
+        try:
+            import zstandard as _zs  # optional third-party
+            with open(fp, "rb") as f:
+                return _zs.ZstdDecompressor().stream_reader(f).read()
+        except Exception:
+            pass
+        if not zstd_bin:
+            return None
+        try:
+            return subprocess.check_output([zstd_bin, "-dc", fp], stderr=subprocess.DEVNULL, timeout=15)
+        except Exception:
+            return None
+    try:
+        return Path(fp).read_bytes()
+    except OSError:
+        return None
+
+
+def _parse_codex_rollout(fp: str, year_bytes: bytes, zstd_bin: Optional[str]) -> Optional[Dict[str, Any]]:
+    raw = _read_codex_rollout_bytes(fp, zstd_bin)
+    if not raw:
+        return None
+    tid = None
+    m_uuid = RE_UUID.search(os.path.basename(fp))
+    if m_uuid:
+        tid = m_uuid.group(0)
+    first_tot = first_last = final_tot = None
+    last_dt: Optional[datetime] = None
+    model: Optional[str] = None
+    tools: List[str] = []
+    user_msgs: List[Tuple[datetime, str]] = []
+    for line in raw.splitlines():
+        has_tc = b'"token_count"' in line
+        has_fn = b'"function_call"' in line or b'"custom_tool_call"' in line
+        has_um = (b'"role":"user"' in line or b'"role": "user"' in line) and year_bytes in line
+        has_meta = (tid is None and b'"session_meta"' in line) or (model is None and b'"turn_context"' in line)
+        if not (has_tc or has_fn or has_um or has_meta):
+            continue
+        if has_um and not has_tc and not has_fn and len(line) > 300_000:
+            continue
+        try:
+            obj = json.loads(line)
+        except Exception:
+            continue
+        if not isinstance(obj, dict):
+            continue
+        ts_raw = obj.get("timestamp")
+        p = obj.get("payload")
+        if not isinstance(p, dict):
+            continue
+        if has_meta:
+            if obj.get("type") == "session_meta" and p.get("id"):
+                tid = str(p["id"])
+            elif obj.get("type") == "turn_context" and p.get("model"):
+                model = str(p["model"])
+        if has_fn and p.get("name") and len(tools) < 80:
+            if year_bytes in line:
+                tools.append(str(p["name"]))
+        if has_um and obj.get("type") == "response_item" and p.get("type") == "message" and p.get("role") == "user":
+            u_dt = parse_ts(ts_raw)
+            if u_dt:
+                txt = extract_text_from_content(p.get("content"))
+                if txt and not is_automated_user_text(txt):
+                    user_msgs.append((u_dt, txt))
+        if has_tc:
+            info = p.get("info")
+            if isinstance(info, dict):
+                tu = info.get("total_token_usage")
+                lu = info.get("last_token_usage")
+                if isinstance(tu, dict):
+                    if first_tot is None:
+                        first_tot = tu
+                        first_last = lu if isinstance(lu, dict) else {}
+                    final_tot = tu
+                    dt = parse_ts(ts_raw)
+                    if dt:
+                        last_dt = dt
+    if not tid:
+        tid = Path(fp).stem
+    net = None
+    if final_tot:
+        # Codex thread_spawn / forked subagents copy parent's cumulative total_token_usage as starting baseline.
+        # Strip any inherited baseline when first_total substantially exceeds first_last.
+        base_in = base_cr = base_cw = base_out = 0
+        if first_tot and first_last:
+            ft = int(first_tot.get("total_tokens") or 0)
+            lt = int(first_last.get("total_tokens") or 0)
+            if lt > 0 and ft > lt * 1.05:
+                base_in = max(0, int(first_tot.get("input_tokens") or 0) - int(first_last.get("input_tokens") or 0))
+                base_cr = max(0, int(first_tot.get("cached_input_tokens") or 0) - int(first_last.get("cached_input_tokens") or 0))
+                base_cw = max(0, int(first_tot.get("cache_write_input_tokens") or 0) - int(first_last.get("cache_write_input_tokens") or 0))
+                base_out = max(0, int(first_tot.get("output_tokens") or 0) - int(first_last.get("output_tokens") or 0))
+        net_in_all = max(0, int(final_tot.get("input_tokens") or 0) - base_in)
+        net_cr = max(0, int(final_tot.get("cached_input_tokens") or 0) - base_cr)
+        net_cw = max(0, int(final_tot.get("cache_write_input_tokens") or 0) - base_cw)
+        net_out = max(0, int(final_tot.get("output_tokens") or 0) - base_out)
+        # OpenAI input_tokens includes cached_input_tokens; subtract cached to avoid double counting
+        net_fresh = max(0, net_in_all - net_cr - net_cw)
+        net_tot = net_fresh + net_cr + net_cw + net_out
+        if net_tot > 0:
+            net = (net_tot, net_fresh, net_cr, net_cw, net_out)
+    return {"tid": tid, "net": net, "dt": last_dt, "model": model, "tools": tools, "user_msgs": user_msgs}
+
+
 def scan_codex(agg: Aggregator, home: Path):
     base = home / ".codex"
     if not base.exists():
         return
     state_dbs = sorted(glob.glob(str(base / "state*.sqlite")), key=os.path.getmtime, reverse=True)
     hist_file = base / "history.jsonl"
-    plain_sessions = []
+    rollout_files = []
     for sub in ("sessions", "archived_sessions"):
         sub_dir = base / sub
         if sub_dir.exists():
             for root, _, files in os.walk(sub_dir):
                 for fn in files:
-                    if fn.endswith(".jsonl"):
-                        plain_sessions.append(os.path.join(root, fn))
+                    if fn.endswith(".jsonl") or fn.endswith(".jsonl.zst"):
+                        rollout_files.append(os.path.join(root, fn))
 
-    sources = len(state_dbs) + (1 if hist_file.exists() else 0) + len(plain_sessions)
+    sources = len(state_dbs) + (1 if hist_file.exists() else 0) + len(rollout_files)
     if sources == 0:
         return
     agg.mark_harness_detected("codex", sources)
 
+    # Check Codex external_agent_session_imports.json to avoid double-counting sessions imported from Claude Code / etc.
+    imported_skip_tids: set = set()
+    imp_file = base / "external_agent_session_imports.json"
+    if agg.dedup_enabled and imp_file.exists():
+        try:
+            imp_obj = json.loads(imp_file.read_text(encoding="utf-8", errors="ignore"))
+            recs = imp_obj.get("records") if isinstance(imp_obj, dict) else (imp_obj if isinstance(imp_obj, list) else [])
+            for r in recs or []:
+                if not isinstance(r, dict):
+                    continue
+                tid = str(r.get("imported_thread_id") or "").strip()
+                sp = str(r.get("source_path") or "")
+                if not tid or not sp:
+                    continue
+                src_sid = Path(sp).stem
+                if (".claude" in sp and ("claude-code", src_sid) in agg.ingested_native_sids) or os.path.exists(sp):
+                    imported_skip_tids.add(tid)
+                    agg.dedup_stats["cross_harness_sessions_deduped"] += 1
+                    agg.dedup_stats["pairs"]["codex ~= claude-code (external_import)"] += 1
+        except Exception:
+            pass
+
+    # Parse rollout JSONL / JSONL.ZST files in parallel to recover full read/write token splits & strip subagent baselines
+    zstd_bin = shutil.which("zstd")
+    year_bytes = f'"{agg.year}-'.encode("ascii")
+    rollout_by_tid: Dict[str, Dict[str, Any]] = {}
+    if rollout_files:
+        readable = [fp for fp in rollout_files if not fp.endswith(".zst") or zstd_bin is not None]
+        if not readable and rollout_files:
+            # Try Python 3.14 stdlib / zstandard even without CLI binary
+            readable = rollout_files
+        if readable:
+            with ThreadPoolExecutor(max_workers=6) as ex:
+                for res in ex.map(lambda p: _parse_codex_rollout(p, year_bytes, zstd_bin), readable):
+                    if res and res.get("tid"):
+                        rollout_by_tid[res["tid"]] = res
+
+    subagent_tids: set = set()
+    sqlite_seen_tids: set = set()
     if state_dbs:
         con = open_sqlite_ro(state_dbs[0])
         if con:
@@ -1752,7 +1972,7 @@ def scan_codex(agg: Aggregator, home: Path):
                 cols = {r[1] for r in con.execute("PRAGMA table_info(threads)").fetchall()}
                 if "id" in cols and "created_at" in cols:
                     sel_cols = [
-                        c for c in ("id", "created_at", "tokens_used", "model", "cwd", "title", "first_user_message", "preview")
+                        c for c in ("id", "created_at", "tokens_used", "model", "cwd", "title", "first_user_message", "preview", "source")
                         if c in cols
                     ]
                     for row in con.execute(f"SELECT {', '.join(sel_cols)} FROM threads").fetchall():
@@ -1761,20 +1981,67 @@ def scan_codex(agg: Aggregator, home: Path):
                         if not dt or dt.year != agg.year:
                             continue
                         sid = str(rec.get("id"))
-                        title = rec.get("title") or rec.get("first_user_message") or rec.get("preview") or ""
-                        agg.add_session_meta(
-                            "codex",
-                            sid,
-                            dt,
-                            tokens=int(rec.get("tokens_used") or 0),
-                            model=rec.get("model"),
-                            cwd=rec.get("cwd"),
-                            title=title,
-                        )
+                        sqlite_seen_tids.add(sid)
+                        if sid in imported_skip_tids:
+                            continue
+                        src_str = str(rec.get("source") or "")
+                        is_subagent = "subagent" in src_str
+                        parent_tid = None
+                        if is_subagent:
+                            subagent_tids.add(sid)
+                            try:
+                                so = json.loads(src_str)
+                                parent_tid = ((so.get("subagent") or {}).get("thread_spawn") or {}).get("parent_thread_id")
+                            except Exception:
+                                pass
+
+                        ro = rollout_by_tid.get(sid)
+                        eff_model = rec.get("model") or (ro.get("model") if ro else None)
+                        if ro and ro.get("net"):
+                            net_tot, net_fresh, net_cr, net_cw, net_out = ro["net"]
+                            # For subagents, attribute real net delta to parent thread (or self) without inflating session count
+                            target_sid = str(parent_tid) if (is_subagent and parent_tid) else sid
+                            if not is_subagent:
+                                title = rec.get("title") or rec.get("first_user_message") or rec.get("preview") or ""
+                                agg.add_session_meta("codex", sid, dt, tokens=0, model=eff_model, cwd=rec.get("cwd"), title=title)
+                            agg.add_assistant_message(
+                                "codex", target_sid, dt, model=eff_model, tokens=net_tot,
+                                input_tokens=net_fresh, cache_read_tokens=net_cr, cache_write_tokens=net_cw,
+                                output_tokens=net_out, tool_calls=ro.get("tools") or None,
+                            )
+                        elif not is_subagent:
+                            # Fallback to SQLite total only for genuine non-subagent threads (never count inherited subagent totals!)
+                            title = rec.get("title") or rec.get("first_user_message") or rec.get("preview") or ""
+                            agg.add_session_meta(
+                                "codex",
+                                sid,
+                                dt,
+                                tokens=int(rec.get("tokens_used") or 0),
+                                model=eff_model,
+                                cwd=rec.get("cwd"),
+                                title=title,
+                            )
+                            if ro and ro.get("tools"):
+                                agg.add_assistant_message("codex", sid, dt, model=eff_model, tool_calls=ro["tools"])
             except Exception:
                 pass
             finally:
                 con.close()
+
+    # Ingest any rollout JSONLs not present in SQLite (e.g. if state.sqlite was missing)
+    for tid, ro in rollout_by_tid.items():
+        if tid in sqlite_seen_tids or tid in imported_skip_tids:
+            continue
+        dt = ro.get("dt")
+        if not dt or dt.year != agg.year:
+            continue
+        if ro.get("net"):
+            net_tot, net_fresh, net_cr, net_cw, net_out = ro["net"]
+            agg.add_assistant_message(
+                "codex", tid, dt, model=ro.get("model"), tokens=net_tot,
+                input_tokens=net_fresh, cache_read_tokens=net_cr, cache_write_tokens=net_cw,
+                output_tokens=net_out, tool_calls=ro.get("tools") or None,
+            )
 
     history_sessions_counted = set()
     if hist_file.exists():
@@ -1789,6 +2056,8 @@ def scan_codex(agg: Aggregator, home: Path):
                     if not dt or dt.year != agg.year:
                         continue
                     sid = str(obj.get("session_id") or "hist")
+                    if sid in imported_skip_tids or sid in subagent_tids:
+                        continue
                     txt = str(obj.get("text") or "")
                     if txt.strip():
                         agg.add_user_message("codex", sid, dt, txt)
@@ -1808,35 +2077,24 @@ def scan_codex(agg: Aggregator, home: Path):
                         q = f"SELECT id, created_at, {msg_col}" + (f", {cwd_col}" if cwd_col else "") + " FROM threads"
                         for row in con.execute(q).fetchall():
                             sid = str(row[0])
-                            if sid in history_sessions_counted:
+                            if sid in history_sessions_counted or sid in imported_skip_tids or sid in subagent_tids:
+                                continue
+                            cwd = row[3] if cwd_col else None
+                            ro = rollout_by_tid.get(sid)
+                            ro_msgs = ro.get("user_msgs") if ro else None
+                            if ro_msgs:
+                                for u_dt, u_txt in ro_msgs:
+                                    if u_dt.year == agg.year and u_txt.strip():
+                                        agg.add_user_message("codex", sid, u_dt, u_txt, cwd=cwd)
                                 continue
                             dt = parse_ts(row[1])
                             txt = str(row[2] or "")
-                            cwd = row[3] if cwd_col else None
                             if dt and dt.year == agg.year and txt.strip():
                                 agg.add_user_message("codex", sid, dt, txt, cwd=cwd)
             except Exception:
                 pass
             finally:
                 con.close()
-
-    for fp in plain_sessions[:300]:
-        sid = Path(fp).stem
-        try:
-            with open(fp, "r", encoding="utf-8", errors="ignore") as f:
-                for line in f:
-                    if '"function_call"' not in line and '"custom_tool_call"' not in line:
-                        continue
-                    try:
-                        obj = json.loads(line)
-                    except json.JSONDecodeError:
-                        continue
-                    dt = parse_ts(obj.get("timestamp"))
-                    p = obj.get("payload")
-                    if dt and dt.year == agg.year and isinstance(p, dict) and p.get("name"):
-                        agg.add_assistant_message("codex", sid, dt, tool_calls=[p["name"]])
-        except OSError:
-            continue
 
 
 def scan_antigravity(agg: Aggregator, home: Path):
@@ -2673,11 +2931,18 @@ def scan_gemini_cli(agg: Aggregator, home: Path):
                     if txt.strip():
                         agg.add_user_message("gemini-cli", sid, dt, txt)
                 elif mtype in ("gemini", "assistant", "model"):
-                    toks = 0
+                    toks = in_t = cr_t = out_t = 0
                     tinfo = m.get("tokens")
                     if isinstance(tinfo, dict):
-                        toks = int(tinfo.get("total") or (tinfo.get("input", 0) + tinfo.get("output", 0)))
-                    agg.add_assistant_message("gemini-cli", sid, dt, model=m.get("model"), tokens=toks)
+                        raw_in = int(tinfo.get("input") or 0)
+                        cr_t = int(tinfo.get("cached") or 0)
+                        in_t = max(0, raw_in - cr_t)
+                        out_t = int(tinfo.get("output") or 0) + int(tinfo.get("thoughts") or 0)
+                        toks = int(tinfo.get("total") or (in_t + cr_t + out_t))
+                    agg.add_assistant_message(
+                        "gemini-cli", sid, dt, model=m.get("model"), tokens=toks,
+                        input_tokens=in_t, cache_read_tokens=cr_t, output_tokens=out_t,
+                    )
         except Exception:
             continue
 
@@ -2692,12 +2957,100 @@ def scan_opencode(agg: Aggregator, home: Path):
         return
     agg.mark_harness_detected("opencode", (1 if db.exists() else 0) + len(sess_files))
 
+    db_seen_sids: set = set()
+    if db.exists():
+        con = open_sqlite_ro(str(db))
+        if con:
+            try:
+                tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+                sess_meta: Dict[str, Dict[str, Any]] = {}
+                if "session" in tables:
+                    scols = {r[1] for r in con.execute("PRAGMA table_info(session)").fetchall()}
+                    if "id" in scols and "time_created" in scols:
+                        sel = [c for c in ("id", "parent_id", "directory", "title", "time_created", "model") if c in scols]
+                        for row in con.execute(f"SELECT {', '.join(sel)} FROM session").fetchall():
+                            rec = dict(zip(sel, row))
+                            sid = str(rec["id"])
+                            db_seen_sids.add(sid)
+                            sess_meta[sid] = rec
+                            dt = parse_ts(rec.get("time_created"))
+                            if dt and dt.year == agg.year and not rec.get("parent_id"):
+                                agg.add_session_meta("opencode", sid, dt, model=rec.get("model"), cwd=rec.get("directory"), title=rec.get("title") or "")
+
+                # Collect user prompt text from part table if present
+                part_text_by_mid: Dict[str, List[str]] = defaultdict(list)
+                if "part" in tables:
+                    pcols = {r[1] for r in con.execute("PRAGMA table_info(part)").fetchall()}
+                    if {"message_id", "data"}.issubset(pcols):
+                        for mid, pdata in con.execute("SELECT message_id, data FROM part").fetchall():
+                            if not pdata or '"text"' not in str(pdata):
+                                continue
+                            try:
+                                po = json.loads(pdata)
+                            except Exception:
+                                continue
+                            if isinstance(po, dict) and po.get("type") == "text" and isinstance(po.get("text"), str):
+                                part_text_by_mid[str(mid)].append(po["text"])
+
+                msg_sids_with_user: set = set()
+                if "message" in tables:
+                    mcols = {r[1] for r in con.execute("PRAGMA table_info(message)").fetchall()}
+                    if {"id", "session_id", "time_created", "data"}.issubset(mcols):
+                        for mid, sid, tc, mdata in con.execute("SELECT id, session_id, time_created, data FROM message").fetchall():
+                            dt = parse_ts(tc)
+                            if not dt or dt.year != agg.year:
+                                continue
+                            try:
+                                mo = json.loads(mdata) if mdata else {}
+                            except Exception:
+                                continue
+                            if not isinstance(mo, dict):
+                                continue
+                            sid_s = str(sid)
+                            sm = sess_meta.get(sid_s) or {}
+                            parent_id = sm.get("parent_id")
+                            target_sid = str(parent_id) if parent_id else sid_s
+                            role = mo.get("role")
+                            if role == "user" and not parent_id:
+                                txt = "\n".join(part_text_by_mid.get(str(mid), []))
+                                if txt.strip():
+                                    agg.add_user_message("opencode", sid_s, dt, txt, cwd=sm.get("directory"))
+                                    msg_sids_with_user.add(sid_s)
+                            elif role == "assistant":
+                                t = mo.get("tokens") if isinstance(mo.get("tokens"), dict) else {}
+                                cache = t.get("cache") if isinstance(t.get("cache"), dict) else {}
+                                cr_t = max(0, int(cache.get("read") or 0))
+                                cw_t = max(0, int(cache.get("write") or 0))
+                                out_t = max(0, int(t.get("output") or 0) + int(t.get("reasoning") or 0))
+                                raw_in = int(t.get("input") or 0)
+                                # OpenCode Anthropic adapter occasionally subtracts cache.read from non-inclusive input, yielding negative input
+                                in_t = max(0, raw_in + cr_t) if raw_in < 0 else raw_in
+                                tot = in_t + cr_t + cw_t + out_t
+                                model = mo.get("modelID") or mo.get("model") or sm.get("model")
+                                agg.add_assistant_message(
+                                    "opencode", target_sid, dt, model=model, tokens=tot,
+                                    input_tokens=in_t, cache_read_tokens=cr_t, cache_write_tokens=cw_t, output_tokens=out_t,
+                                )
+                for sid_s, sm in sess_meta.items():
+                    if sid_s in msg_sids_with_user or sm.get("parent_id"):
+                        continue
+                    dt = parse_ts(sm.get("time_created"))
+                    title = str(sm.get("title") or "")
+                    if dt and dt.year == agg.year and title.strip():
+                        agg.add_user_message("opencode", sid_s, dt, title, cwd=sm.get("directory"))
+            except Exception:
+                pass
+            finally:
+                con.close()
+
     for fp in sess_files:
         try:
             obj = json.loads(Path(fp).read_text(encoding="utf-8", errors="ignore"))
             if not isinstance(obj, dict):
                 continue
             sid = str(obj.get("id") or Path(fp).stem)
+            if sid in db_seen_sids:
+                continue
             t = obj.get("time") if isinstance(obj.get("time"), dict) else {}
             dt = parse_ts(t.get("created") or obj.get("createdAt"))
             title = obj.get("title") or ""
