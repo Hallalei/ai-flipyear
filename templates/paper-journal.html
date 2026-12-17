@@ -283,6 +283,10 @@ button{font:inherit;color:inherit}
 .r-grp>.mtape{left:-6px;right:-6px;top:1px;bottom:1px}
 .r-hit>.mtape{left:-6px;right:-6px;top:10px;bottom:-4px}
 .mrow>.mtape{left:24px;right:44px;top:16px;bottom:0}
+.aw3>.mtape{left:4px;right:4px;top:46px;bottom:4px}
+.mig-vz>.mtape{left:-4px;right:-4px;top:-2px;bottom:-2px}
+.shift>.mtape{left:4px;right:4px;top:22px;bottom:4px}
+.qv>.mtape{left:4px;right:4px;top:6px;bottom:4px}
 .wl-c{position:absolute;z-index:2}
 .wl-c>.mtape{left:-3px;right:-3px;top:50%;height:26px;margin-top:-13px}
 .mn>.tp-btn,.vc>.tp-btn{left:16px;top:-11px}
@@ -2553,6 +2557,10 @@ function tapeLabel(k) {
   if ((r = /^fact(\d+)$/.exec(k))) return { g: '狂飙纪录', t: (D.insights.fun_facts[+r[1]] || {}).title || `纪录 ${+r[1] + 1}` };
   if ((r = /^sk(\d+)$/.exec(k))) return { g: '技能榜', t: `第 ${+r[1] + 1} 名` };
   if ((r = /^vo(\d+)$/.exec(k))) return { g: '指挥暗号', t: `第 ${+r[1] + 1} 条暗号` };
+  if ((r = /^ma(\d+)$/.exec(k))) return { g: '模型图鉴', t: (D.insights.model_awards[+r[1]] || {}).award || `模型亮点 ${+r[1] + 1}` };
+  if ((r = /^sh(\d+)$/.exec(k))) return { g: '进化弧线', t: ((D.insights.evolution && D.insights.evolution.shifts[+r[1]]) || {}).label || `变化项 ${+r[1] + 1}` };
+  if ((r = /^qv(\d+)$/.exec(k))) return { g: '量级换算', t: `换算卡 ${+r[1] + 1}` };
+  if (k === 'ov.mig') return { g: '模型图鉴', t: '模型迁移总结' };
   if (k === 'vo.title') return { g: '指挥暗号', t: '指挥风格标题' };
   if (k === 'vo.sum') return { g: '指挥暗号', t: '风格总结' };
   if (k === 'eq') return { g: '算力', t: 'Token 换算句' };
@@ -3290,7 +3298,7 @@ function migHTML(L) {
   if (!L) return '';
   const { G, kind, X0, W, top, RH, isz, fs } = L, o = [];
   o.push(`<div style="left:${X0}px;top:${top}px;font:15px/18px var(--f-hand);color:var(--ink)">${esc(L.title)}<small style="font-family:var(--f-type);font-size:9px;letter-spacing:1.6px;color:var(--ink3);margin-left:10px">${L.en}</small></div>`);
-  o.push(`<div style="left:${X0}px;width:${W}px;text-align:right;top:${domTop(top + 13, L.stFs, 14)}px;font:${L.stFs}px/14px var(--f-sans);color:var(--ink2)">${esc(L.st)}</div>`);
+  if (!TP('ov.mig')) o.push(`<div style="left:${X0}px;width:${W}px;text-align:right;top:${domTop(top + 13, L.stFs, 14)}px;font:${L.stFs}px/14px var(--f-sans);color:var(--ink2)">${esc(L.st)}</div>`);
   L.cells.forEach(c => {
     if (!c.m.key) o.push(`<div class="mig-q" style="left:${c.x}px;top:${L.ribY}px;width:${c.w}px;height:${RH}px">${c.m.status === 'none' ? '?' : ''}</div>`);
     c.bars.forEach(b => o.push(`<i style="left:${b.x}px;top:${L.barY}px;width:${b.w}px;height:3px;background:${b.c};opacity:.75"></i>`));
@@ -3303,7 +3311,15 @@ function migHTML(L) {
   });
   L.segs.forEach(sg => { const k = sg.mark; if (k) o.push(`<svg class="mig-mk" viewBox="0 0 24 24" style="left:${k.cx - k.size / 2}px;top:${k.cy - k.size / 2}px;width:${k.size}px;height:${k.size}px"><title>${MIG_MK_TIP[k.kind]}</title>${MIG_MK_SVG(k.kind, sg.color)}</svg>`); });
   if (L.card) o.push(`<div class="mig-card" style="left:${L.card.x}px;top:${L.card.y}px;width:${L.card.w}px;height:${L.card.h}px"></div>`);
-  L.vLines.forEach(v => o.push(`<div class="mig-v" style="left:${v.x}px;top:${domTop(v.y, L.vFs, L.vFs * 1.3)}px;font-size:${L.vFs}px;line-height:${L.vFs * 1.3}px">${esc(v.t)}</div>`));
+  if (L.vLines.length) {
+    const v0 = L.vLines[0], v1 = L.vLines[L.vLines.length - 1], lh = L.vFs * 1.3;
+    const vt = domTop(v0.y, L.vFs, lh), vh = Math.max(22, domTop(v1.y, L.vFs, lh) + lh - vt);
+    const vw = L.stamp ? Math.max(120, L.stamp.x - v0.x - 10) : (L.card ? L.card.w - 28 : W);
+    const vInner = TP('ov.mig')
+      ? `<div class="mig-v veiled" aria-hidden="true" style="left:0;top:0;font-size:${L.vFs}px;line-height:${lh}px">${esc(veil(v0.t))}</div>`
+      : L.vLines.map(v => `<div class="mig-v" style="left:${v.x - v0.x}px;top:${domTop(v.y, L.vFs, lh) - vt}px;font-size:${L.vFs}px;line-height:${lh}px">${escv(scrub(v.t))}</div>`).join('');
+    o.push(`<div class="mig-vz tpz" style="left:${v0.x}px;top:${vt}px;width:${vw}px;height:${vh}px">${vInner}${tpn('ov.mig', '#E3C3B0')}</div>`);
+  }
   const sp = L.stamp;
   if (sp) o.push(`<div class="mig-stamp" style="left:${sp.x}px;top:${sp.y}px;width:${sp.w}px;height:${sp.h}px"><div style="position:absolute;left:0;right:0;top:${domTop(sp.h * .52, sp.pFs, sp.pFs * 1.2)}px;font:900 ${sp.pFs}px/${sp.pFs * 1.2}px var(--f-serif)">${esc(sp.persona)}</div><div style="position:absolute;left:0;right:0;top:${domTop(sp.h - 6, sp.enFs, sp.enFs * 1.3)}px;font:${sp.enFs}px/${sp.enFs * 1.3}px var(--f-type);letter-spacing:1.2px">${esc(sp.en)}</div></div>`);
   L.rows.forEach(r => {
@@ -3339,7 +3355,11 @@ function renderRosR(pageNo) {
     labs = sh.map(x => { const l = 42 + acc / 100 * W; acc += x.pct; return x.pct * W / 100 < 44 ? '' : `<div class="vlab" style="left:${l}px;top:${vy + 40}px">${iconBadge('m', x.v, 13)}${S.privacy ? '' : Math.round(x.pct) + '%'}</div>`; }).join('');
   }
   const aws = D.insights.model_awards, ay = PL.ay, aw = (W - 24) / 3;
-  const awHTML = aws.map((a, i) => `<div class="aw3" style="left:${42 + i * (aw + 12)}px;top:${ay}px;width:${aw}px;height:${Math.min(84, 632 - ay)}px"><div class="k">${esc(P(a.award))}</div><div class="w">${iconBadge('m', a.vendor, 16)}${esc(a.winner)}</div><div class="r">${esc(P(a.reason))}</div></div>`).join('');
+  const awHTML = aws.map((a, i) => {
+    const ak = 'ma' + i, vc = vColor(a.vendor);
+    const rHTML = TP(ak) ? `<span class="veiled" aria-hidden="true">${esc(veil(P(a.reason)))}</span>` : escv(scrub(P(a.reason)));
+    return `<div class="aw3 tpz" style="left:${42 + i * (aw + 12)}px;top:${ay}px;width:${aw}px;height:${Math.min(84, 632 - ay)}px"><div class="k">${esc(P(a.award))}</div><div class="w">${iconBadge('m', a.vendor, 16)}${esc(a.winner)}</div><div class="r">${rHTML}</div>${tpn(ak, tpBase(vc, .45))}</div>`;
+  }).join('');
   return {
     cls: 'page', html: `<div class="pg"><div class="runhead">MODEL ATLAS · ${Y}</div>
     ${headHTML('MODEL · 搭档通讯录', '模型图鉴', esc(P(`${M.length} 个具体型号 · ${new Set(M.map(m => m.vendor)).size} 家厂商`)) + ' · ●越多陪得越久', false)}
@@ -3371,12 +3391,22 @@ function renderMakeR(pageNo) {
     html += card(ev.before, 'b', 42, '#8C7B6E') + card(ev.after, 'a', 274, '#C46D4E');
     html += `<svg class="abs" style="left:236px;top:206px;width:36px;height:30px" viewBox="0 0 36 30" aria-hidden="true"><path d="M3 17 C 11 9, 21 21, 30 13" fill="none" stroke="#B4493B" stroke-width="2" stroke-linecap="round"/><path d="M24 8 L31 12.5 L25 19" fill="none" stroke="#B4493B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     const sw = 134;
-    html += ev.shifts.map((x, i) => `<div class="shift" style="left:${42 + i * (sw + 11)}px;top:338px;width:${sw}px;height:58px"><div class="k">${esc(P(x.label))}</div><div class="v" title="${esc(P(x.before) + ' → ' + P(x.after))}">${esc(P(x.before))} → <em>${esc(P(x.after))}</em></div></div>`).join('');
+    html += ev.shifts.map((x, i) => {
+      const sk = 'sh' + i;
+      const vHTML = TP(sk) ? `<span class="veiled" aria-hidden="true">${esc(veil(P(x.before) + ' → ' + P(x.after)))}</span>` : `${escv(scrub(P(x.before)))} → <em>${escv(scrub(P(x.after)))}</em>`;
+      return `<div class="shift tpz" style="left:${42 + i * (sw + 11)}px;top:338px;width:${sw}px;height:58px"><div class="k">${esc(P(x.label))}</div><div class="v" title="${TP(sk) ? '' : esc(P(x.before) + ' → ' + P(x.after))}">${vHTML}</div>${tpn(sk, '#E8C9A0')}</div>`;
+    }).join('');
   }
   if (cv.length) {
     const top = ev ? 406 : 140;
     html += `<div class="abs" style="left:42px;right:34px;top:${top}px;display:flex;justify-content:space-between;align-items:baseline"><span style="font-family:var(--f-hand);font-size:16px">人间梗量级换算</span><small style="font-family:var(--f-type);font-size:9px;letter-spacing:.16em;color:var(--ink3)">AI 的工作量，翻译成人话</small></div>`;
-    html += cv.map((c, i) => `<div class="qv" style="left:${42 + (i % 3) * 145}px;top:${top + 26 + Math.floor(i / 3) * 108}px;width:134px;height:96px;--qc:${AW_COLORS[i % 6]}">${artSVG(artLayers(c.icon), { diecut: true, cls: 'ic' })}<div class="v">${esc(P(c.value))}</div><div class="e">${esc(P(c.equals))}</div><div class="n">${esc(P(c.note))}</div></div>`).join('');
+    html += cv.map((c, i) => {
+      const qk = 'qv' + i, qc = AW_COLORS[i % 6];
+      const v = TP(qk) ? `<span class="veiled" aria-hidden="true">${esc(veil(P(c.value)))}</span>` : escv(scrub(P(c.value)));
+      const e = TP(qk) ? `<span class="veiled" aria-hidden="true">${esc(veil(P(c.equals)))}</span>` : escv(scrub(P(c.equals)));
+      const n = TP(qk) ? '' : escv(scrub(P(c.note)));
+      return `<div class="qv tpz" style="left:${42 + (i % 3) * 145}px;top:${top + 26 + Math.floor(i / 3) * 108}px;width:134px;height:96px;--qc:${qc}">${artSVG(artLayers(c.icon), { diecut: true, cls: 'ic' })}<div class="v">${v}</div><div class="e">${e}</div><div class="n">${n}</div>${tpn(qk, tpBase(qc, .45), 2)}</div>`;
+    }).join('');
   }
   return { cls: 'page', html: `<div class="pg"><div class="runhead">EVOLUTION · ${Y}</div>${html}<div class="folio">${pageNo}</div></div>` };
 }
@@ -5665,7 +5695,7 @@ function cvMig(x, L) {
   const { G, kind, X0, W, top, RH, isz, fs } = L;
   setFont(x, 15, 'hand'); x.fillStyle = '#3B2F2A'; x.textAlign = 'left'; x.fillText(L.title, X0, top + 14);
   const tw = x.measureText(L.title).width; setFont(x, 9, 'type'); x.fillStyle = '#A08F82'; letterText(x, L.en, X0 + tw + 10, top + 13, 1.6);
-  setFont(x, L.stFs, 'sans'); x.fillStyle = '#6E5D52'; x.textAlign = 'right'; x.fillText(L.st, X0 + W, top + 13); x.textAlign = 'left';
+  if (!TP('ov.mig')) { setFont(x, L.stFs, 'sans'); x.fillStyle = '#6E5D52'; x.textAlign = 'right'; x.fillText(L.st, X0 + W, top + 13); x.textAlign = 'left'; }
   L.cells.forEach(c => {
     if (!c.m.key) {
       x.save(); x.setLineDash([3, 2]); x.strokeStyle = 'rgba(122,94,58,.32)'; x.lineWidth = 1; rrect(x, c.x + .5, L.ribY + .5, c.w - 1, RH - 1, 3); x.stroke(); x.restore();
@@ -5700,7 +5730,16 @@ function cvMig(x, L) {
     x.save(); x.setLineDash([3, 2]); x.strokeStyle = 'rgba(181,67,47,.28)'; x.lineWidth = 1; rrect(x, c.x + 5.5, c.y + 5.5, c.w - 11, c.h - 11, 2); x.stroke(); x.restore();
   }
   if (L.vTrunc) CV_TRUNC.push(L.verdict);
-  setFont(x, L.vFs, 'hand'); x.fillStyle = '#3B2F2A'; x.textAlign = 'left'; L.vLines.forEach(v => x.fillText(v.t, v.x, v.y));
+  if (L.vLines.length) {
+    if (TP('ov.mig')) {
+      const v0 = L.vLines[0], v1 = L.vLines[L.vLines.length - 1], lh = L.vFs * 1.3;
+      const vt = domTop(v0.y, L.vFs, lh), vh = Math.max(22, domTop(v1.y, L.vFs, lh) + lh - vt);
+      const vw = L.stamp ? Math.max(120, L.stamp.x - v0.x - 10) : (L.card ? L.card.w - 28 : W);
+      cvMask(x, 'ov.mig', v0.x - 4, vt - 2, vw + 8, vh + 4, '#E3C3B0');
+    } else {
+      setFont(x, L.vFs, 'hand'); x.fillStyle = '#3B2F2A'; x.textAlign = 'left'; L.vLines.forEach(v => vText(x, scrub(v.t), v.x, v.y));
+    }
+  }
   const sp = L.stamp;
   if (sp) {
     x.save(); x.globalAlpha = .9; x.translate(sp.x + sp.w / 2, sp.y + sp.h / 2); x.rotate(rad(-5)); x.translate(-sp.w / 2, -sp.h / 2);
@@ -5753,12 +5792,13 @@ function cvRosR(x, no) {
   }
   const aws = D.insights.model_awards, ay = PL.ay, aw = (W - 24) / 3, ah = Math.min(84, 632 - ay);
   aws.slice(0, 3).forEach((a, i) => {
-    const X = 42 + i * (aw + 12);
+    const X = 42 + i * (aw + 12), ak = 'ma' + i;
     withShadow(x, 'rgba(80,55,25,.16)', 2, 0, 1, () => { x.fillStyle = '#FFFDF6'; rrect(x, X, ay, aw, ah, 4); x.fill(); });
     setFont(x, 9, 'type'); x.fillStyle = '#6E5D52'; x.textAlign = 'left'; letterText(x, P(a.award), X + 10, ay + 18, 1.3);
     cvIcon(x, 'm', a.vendor, X + 18, ay + 33, 16, a.winner);
     x.fillStyle = '#3B2F2A'; cvOneLine(x, a.winner, X + 31, ay + 37.5, aw - 41, { size: 12.5, weight: 700, min: 9.5 });
-    cvLines(x, P(a.reason), X + 10, ay + 58, aw - 20, { w: aw - 20, size: 10.5, lh: 1.45, maxLines: Math.max(1, Math.floor((ah - 50) / 15)), minSize: 9.5, color: '#5b4c42' });
+    if (TP(ak)) cvMask(x, ak, X + 4, ay + 46, aw - 8, ah - 50, tpBase(vColor(a.vendor), .45));
+    else cvLines(x, scrub(P(a.reason)), X + 10, ay + 58, aw - 20, { w: aw - 20, size: 10.5, lh: 1.45, maxLines: Math.max(1, Math.floor((ah - 50) / 15)), minSize: 9.5, color: '#5b4c42' });
   });
   cvGutter(x, false); cvFolio(x, no, false);
 }
@@ -5816,15 +5856,16 @@ function cvCreR(x, no) {
     x.beginPath(); x.moveTo(3, 17); x.bezierCurveTo(11, 9, 21, 21, 30, 13); x.stroke();
     x.beginPath(); x.moveTo(24, 8); x.lineTo(31, 12.5); x.lineTo(25, 19); x.stroke(); x.restore();
     ev.shifts.slice(0, 3).forEach((s, i) => {
-      const X = 42 + i * 145, Yy = 338, w = 134, h = 58;
+      const X = 42 + i * 145, Yy = 338, w = 134, h = 58, sk = 'sh' + i;
       x.setLineDash([4, 3]); x.strokeStyle = 'rgba(140,110,80,.45)'; x.lineWidth = 1.5; rrect(x, X, Yy, w, h, 6); x.stroke(); x.setLineDash([]);
       x.fillStyle = 'rgba(255,253,246,.6)'; rrect(x, X, Yy, w, h, 6); x.fill();
       setFont(x, 9, 'type'); x.fillStyle = '#A08F82'; x.textAlign = 'left'; letterText(x, P(s.label), X + 11, Yy + 18, 1.3);
-      const b = P(s.before), a = P(s.after), mw = w - 22;
+      if (TP(sk)) { cvMask(x, sk, X + 4, Yy + 22, w - 8, h - 26, '#E8C9A0'); return; }
+      const b = scrub(P(s.before)), a = scrub(P(s.after)), mw = w - 22;
       setFont(x, 12.5, 'serif', 700);
       if (x.measureText(`${b} → ${a}`).width <= mw) {
-        x.fillStyle = '#3B2F2A'; x.fillText(`${b} → `, X + 11, Yy + 37); const bw = x.measureText(`${b} → `).width;
-        x.fillStyle = '#C46D4E'; x.fillText(a, X + 11 + bw, Yy + 37);
+        x.fillStyle = '#3B2F2A'; vText(x, `${b} → `, X + 11, Yy + 37); const bw = x.measureText(`${b} → `).width;
+        x.fillStyle = '#C46D4E'; vText(x, a, X + 11 + bw, Yy + 37);
       } else {
         x.fillStyle = '#3B2F2A'; cvOneLine(x, `${b} →`, X + 11, Yy + 35, mw, { size: 12.5, fam: 'serif', weight: 700, min: 10 });
         x.fillStyle = '#C46D4E'; cvOneLine(x, a, X + 11, Yy + 51, mw, { size: 12.5, fam: 'serif', weight: 700, min: 9.5 });
@@ -5836,11 +5877,15 @@ function cvCreR(x, no) {
     setFont(x, 16, 'hand'); x.fillStyle = '#3B2F2A'; x.textAlign = 'left'; x.fillText('人间梗量级换算', 42, top + 16);
     setFont(x, 9, 'type'); x.fillStyle = '#A08F82'; letterText(x, 'AI 的工作量，翻译成人话', PW - 34, top + 15, 1.4, 'right');
     cv.slice(0, 6).forEach((c, i) => {
-      const X = 42 + (i % 3) * 145, Yy = top + 26 + Math.floor(i / 3) * 108, w = 134, h = 96, col = AW_COLORS[i % 6];
+      const X = 42 + (i % 3) * 145, Yy = top + 26 + Math.floor(i / 3) * 108, w = 134, h = 96, col = AW_COLORS[i % 6], qk = 'qv' + i;
       withShadow(x, 'rgba(80,55,25,.16)', 2, 0, 1, () => { x.fillStyle = '#FFFDF6'; rrect(x, X, Yy, w, h, 4); x.fill(); });
-      x.fillStyle = col; cvOneLine(x, P(c.value), X + 11, Yy + 25, w - 22 - 22, { size: 13.5, fam: 'serif', weight: 900, min: 10.5 });
-      cvLines(x, P(c.equals), X + 11, Yy + 48, w - 22, { w: w - 22, size: 12, fam: 'hand', lh: 16 / 12, maxLines: 2, minSize: 10.5, color: '#3d3430' });
-      x.fillStyle = '#A08F82'; cvOneLine(x, P(c.note), X + 11, Yy + h - 9, w - 19, { size: 9.5, min: 8 });
+      if (TP(qk)) {
+        cvMask(x, qk, X + 4, Yy + 6, w - 8, h - 10, tpBase(col, .45), 2);
+      } else {
+        x.fillStyle = col; cvOneLine(x, scrub(P(c.value)), X + 11, Yy + 25, w - 22 - 22, { size: 13.5, fam: 'serif', weight: 900, min: 10.5 });
+        cvLines(x, scrub(P(c.equals)), X + 11, Yy + 48, w - 22, { w: w - 22, size: 12, fam: 'hand', lh: 16 / 12, maxLines: 2, minSize: 10.5, color: '#3d3430' });
+        x.fillStyle = '#A08F82'; cvOneLine(x, scrub(P(c.note)), X + 11, Yy + h - 9, w - 19, { size: 9.5, min: 8 });
+      }
       drawSticker(x, c.icon, X + w + 6 - 18, Yy - 12 + 18, 32, 8);
     });
   }
