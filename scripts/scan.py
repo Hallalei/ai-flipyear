@@ -27,7 +27,7 @@ import sqlite3
 import sys
 import urllib.parse
 from collections import Counter, defaultdict
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -99,6 +99,7 @@ AUTOMATED_PREFIXES = (
     "This session is being continued from a previous conversation",
     "Base directory for this skill:",
     "[Request interrupted by user",
+    "[cron:",
     "The summarized conversation",
     "Respond to greeting",
     "Reply with exactly one word:",
@@ -622,8 +623,30 @@ RE_QUESTION = re.compile(r"[?？]|^(?:怎么|为什么|啥是|什么是|有没�
 
 
 class Aggregator:
-    def __init__(self, year: int):
+    def __init__(self, year: int, dedup_enabled: bool = True, dedup_owner: str = "auto"):
         self.year = year
+        self.dedup_enabled = dedup_enabled
+        self.dedup_owner = dedup_owner  # "auto" | "wrapper" | "native"
+        self.session_owner_overrides: Dict[Tuple[str, str], Tuple[str, str]] = {}
+        self.ingested_native_sids: set = set()
+        self.native_session_last_dt: Dict[Tuple[str, str], datetime] = {}
+        self._merged_sdk_sessions: set = set()
+        self._deduped_sessions: set = set()
+        self.fp_min_text: Dict[Tuple[int, str], Tuple[str, str]] = {}
+        self.fp_long_text: Dict[str, Tuple[str, str]] = {}
+        self.session_dup_matches: Dict[str, Counter] = defaultdict(Counter)
+        self.session_dup_target: Dict[str, str] = {}
+        self.canonical_last_dt: Dict[str, datetime] = {}
+        self.canonical_has_assistant: set = set()
+        self.dedup_stats: Dict[str, Any] = {
+            "enabled": dedup_enabled,
+            "owner_policy": dedup_owner,
+            "wrapper_sdk_merged": 0,
+            "wrapper_internal_deduped": 0,
+            "cross_harness_msgs_skipped": 0,
+            "cross_harness_sessions_deduped": 0,
+            "pairs": Counter(),
+        }
         self.harnesses_detected: Dict[str, Dict[str, Any]] = {}
         self.harness_stats: Dict[str, Dict[str, Any]] = defaultdict(
             lambda: {
@@ -680,9 +703,12 @@ class Aggregator:
         self.tone_samples: Dict[str, List[str]] = {"praise": [], "pushback": []}
         self.offbeat_priority: Dict[int, List[Tuple[str, str, str]]] = defaultdict(list)  # month -> [(date, harness, text)]
         self.offbeat_general: Dict[int, List[Tuple[str, str, str]]] = defaultdict(list)
-        self.msg_len_by_month: Dict[int, List[int]] = {m: [0, 0] for m in range(1, 13)}  # [sum_chars, count]
+        self.msg_len_by_month: Dict[int, List[int]] = {m: [0, 0] for m in range(1, 13)}  # [sum_chars, count] (trimmed <=2000)
+        self.authored_lens: List[int] = []
+        self.pasted_dump_msgs = 0
         self.question_msgs = 0
         self.short_cmd_msgs = 0
+        self.mid_dialog_msgs = 0
         self.long_brief_msgs = 0
         self.shortest_prompts: Counter = Counter()
         self.longest_prompt: Optional[Tuple[int, str, str, str]] = None
@@ -707,6 +733,98 @@ class Aggregator:
                 "topics_by_day": defaultdict(list),
             }
 
+    def register_owner_override(self, native_harness: str, native_sid: str, target_harness: str, link_kind: str):
+        if not self.dedup_enabled or not native_harness or not native_sid or not target_harness:
+            return
+        if native_harness == target_harness:
+            return
+        self.session_owner_overrides[(native_harness, str(native_sid))] = (target_harness, link_kind)
+
+    def resolve_owner(self, harness: str, session_id: str, dt: Optional[datetime] = None) -> str:
+        raw_key = (harness, str(session_id))
+        self.ingested_native_sids.add(raw_key)
+        if dt is not None:
+            prev = self.native_session_last_dt.get(raw_key)
+            if prev is None or dt > prev:
+                self.native_session_last_dt[raw_key] = dt
+        if not self.dedup_enabled:
+            return harness
+        ov = self.session_owner_overrides.get(raw_key)
+        if not ov:
+            return harness
+        eff_harness, link_kind = ov
+        if raw_key not in self._merged_sdk_sessions:
+            self._merged_sdk_sessions.add(raw_key)
+            self.dedup_stats["wrapper_sdk_merged"] += 1
+            self.dedup_stats["pairs"][f"{eff_harness} <- {harness} ({link_kind})"] += 1
+        return eff_harness
+
+    def _check_cross_harness_dup(self, harness: str, sid: str, dt: datetime, redacted_text: str) -> bool:
+        """Detect cross-harness duplicated / imported user messages via time+text & long-text fingerprints."""
+        if not self.dedup_enabled:
+            return False
+        norm = re.sub(r"[\s\W_]+", "", redacted_text.lower())
+        if len(norm) < 4:
+            return False
+        min_bucket = int(dt.timestamp() // 60)
+        short_hash = hashlib.sha1(norm[:80].encode("utf-8", errors="ignore")).hexdigest()[:12]
+
+        matched_other: Optional[Tuple[str, str]] = None
+        for delta in (0, -1, 1):
+            hit = self.fp_min_text.get((min_bucket + delta, short_hash))
+            if hit and hit[0] != harness:
+                other_h, other_sid = hit
+                if len(norm) >= 10 or self.session_dup_target.get(sid) == other_sid or self.session_dup_matches[sid].get(other_sid, 0) >= 1:
+                    matched_other = (other_h, other_sid)
+                    break
+
+        long_hash = None
+        if matched_other is None and len(norm) >= 20:
+            long_hash = hashlib.sha1(norm[:120].encode("utf-8", errors="ignore")).hexdigest()[:14]
+            hit = self.fp_long_text.get(long_hash)
+            if hit and hit[0] != harness:
+                other_h, other_sid = hit
+                self.session_dup_matches[sid][other_sid] += 1
+                if len(norm) >= 48 or self.session_dup_matches[sid][other_sid] >= 2:
+                    matched_other = (other_h, other_sid)
+
+        if matched_other is not None:
+            other_h, other_sid = matched_other
+            self.session_dup_target[sid] = other_sid
+            self.dedup_stats["cross_harness_msgs_skipped"] += 1
+            if sid not in self._deduped_sessions:
+                self._deduped_sessions.add(sid)
+                self.dedup_stats["cross_harness_sessions_deduped"] += 1
+                self.dedup_stats["pairs"][f"{harness} ~= {other_h} (import_dedup)"] += 1
+            return True
+
+        # First-writer wins: register canonical fingerprints
+        self.fp_min_text.setdefault((min_bucket, short_hash), (harness, sid))
+        if len(norm) >= 20:
+            if long_hash is None:
+                long_hash = hashlib.sha1(norm[:120].encode("utf-8", errors="ignore")).hexdigest()[:14]
+            self.fp_long_text.setdefault(long_hash, (harness, sid))
+        prev_dt = self.canonical_last_dt.get(sid)
+        if prev_dt is None or dt > prev_dt:
+            self.canonical_last_dt[sid] = dt
+        return False
+
+    def _is_dup_session_covered(self, sid: str, dt: datetime, check_assistant: bool = False) -> bool:
+        if not self.dedup_enabled:
+            return False
+        canon_sid = self.session_dup_target.get(sid)
+        if not canon_sid:
+            return False
+        canon_last = self.canonical_last_dt.get(canon_sid)
+        if canon_last is None:
+            return False
+        # Messages after canonical session end + 5 min are treated as genuine post-import continuations
+        if dt > canon_last + timedelta(minutes=5):
+            return False
+        if check_assistant:
+            return canon_sid in self.canonical_has_assistant
+        return True
+
     def mark_harness_detected(self, harness_id: str, source_count: int):
         self.harnesses_detected[harness_id] = {
             "id": harness_id,
@@ -722,7 +840,8 @@ class Aggregator:
             s = s.split(":")[-1]
         if s.lower() in IGNORED_SLASH_CMDS or s.startswith((".", "_")):
             return
-        self.skill_sessions[s].add(f"{harness}:{session_id}")
+        eff_harness = self.resolve_owner(harness, session_id)
+        self.skill_sessions[s].add(f"{eff_harness}:{session_id}")
 
     def _record_model(self, harness: str, sid: str, dt: datetime, raw_model: Optional[str], tokens: int = 0):
         norm = normalize_model_name(raw_model)
@@ -758,7 +877,10 @@ class Aggregator:
     ):
         if not dt or dt.year != self.year:
             return
+        harness = self.resolve_owner(harness, session_id, dt)
         sid = f"{harness}:{session_id}"
+        if self._is_dup_session_covered(sid, dt):
+            return
         self.all_sessions.add(sid)
         hs = self.harness_stats[harness]
         hs["sessions"].add(sid)
@@ -805,7 +927,10 @@ class Aggregator:
         if not red:
             return
 
+        harness = self.resolve_owner(harness, session_id, dt)
         sid = f"{harness}:{session_id}"
+        if self._check_cross_harness_dup(harness, sid, dt, red):
+            return
         date_str = dt.strftime("%Y-%m-%d")
         self.all_sessions.add(sid)
         self.all_active_days.add(date_str)
@@ -861,20 +986,31 @@ class Aggregator:
             tr["mid"] = red[:88]
 
         # Track prompt style & length evolution + shortest/longest extremes
-        raw_clean_len = len(clean_dir) if clean_dir else len(red)
-        # Estimate true user-authored length (excluding fenced code blocks) before truncation
-        no_fence = re.sub(r"```[\s\S]*?```", "", raw_text or "")
-        true_len = len(re.sub(r"\s+", " ", no_fence).strip())
-        self.msg_len_by_month[dt.month][0] += raw_clean_len
-        self.msg_len_by_month[dt.month][1] += 1
-        if raw_clean_len <= 12:
+        # Strip XML wrapper noise & fenced code blocks BEFORE measuring authored character length (no 150-char clamp!)
+        cleaned_raw = RE_XML_NOISE.sub(" ", raw_text or "")
+        cleaned_raw = RE_SELF_CLOSING_XML.sub(" ", cleaned_raw)
+        cleaned_raw = RE_USER_REQ_WRAP.sub(" ", cleaned_raw)
+        cleaned_raw = RE_CODE_BLOCK.sub(" ", cleaned_raw)
+        true_len = len(re.sub(r"\s+", " ", cleaned_raw).strip())
+        if true_len == 0:
+            true_len = len(clean_dir) if clean_dir else len(red)
+        # Exclude >2000-char bulk paste dumps (logs/transcripts) from human typing average so one paste never skews the mean
+        if true_len <= 2000:
+            self.authored_lens.append(true_len)
+            self.msg_len_by_month[dt.month][0] += true_len
+            self.msg_len_by_month[dt.month][1] += 1
+        else:
+            self.pasted_dump_msgs += 1
+        if true_len <= 12:
             self.short_cmd_msgs += 1
         elif true_len >= 80:
             self.long_brief_msgs += 1
+        else:
+            self.mid_dialog_msgs += 1
         if 1 <= len(clean_dir) <= 4 and not any(ch in clean_dir for ch in "/\\{}[]<>="):
             if re.search(r"[\u4e00-\u9fffA-Za-z？?]", clean_dir):
                 self.shortest_prompts[clean_dir] += 1
-        if true_len >= 60 and is_substantive_topic(red):
+        if 60 <= true_len <= 4000 and is_substantive_topic(red):
             if self.longest_prompt is None or true_len > self.longest_prompt[0]:
                 self.longest_prompt = (true_len, date_str, harness, red[:80])
         if RE_QUESTION.search(clean_dir or red):
@@ -947,7 +1083,14 @@ class Aggregator:
     ):
         if not dt or dt.year != self.year:
             return
+        harness = self.resolve_owner(harness, session_id, dt)
         sid = f"{harness}:{session_id}"
+        if self._is_dup_session_covered(sid, dt, check_assistant=True):
+            return
+        self.canonical_has_assistant.add(sid)
+        prev_dt = self.canonical_last_dt.get(sid)
+        if prev_dt is None or dt > prev_dt:
+            self.canonical_last_dt[sid] = dt
         self.total_assistant_messages += 1
         hs = self.harness_stats[harness]
         hs["assistant_messages"] += 1
@@ -1198,7 +1341,7 @@ class Aggregator:
             for d, h, txt in offbeat_picked[:8]
         ]
 
-        # Prompt style evolution (early vs late active months)
+        # Prompt style evolution (untruncated trimmed mean <=2000 chars, median, p90 & bucket share)
         active_m_nums = [mn for mn in range(1, 13) if self.msg_len_by_month[mn][1] >= 5]
         early_ms = active_m_nums[:2]
         late_ms = active_m_nums[-2:] if len(active_m_nums) >= 2 else active_m_nums
@@ -1206,16 +1349,32 @@ class Aggregator:
             tot_c = sum(self.msg_len_by_month[x][0] for x in m_list)
             tot_n = sum(self.msg_len_by_month[x][1] for x in m_list)
             return round(tot_c / tot_n, 1) if tot_n > 0 else 0.0
+        sorted_lens = sorted(self.authored_lens)
+        n_lens = len(sorted_lens)
+        median_chars = (
+            round((sorted_lens[n_lens // 2 - 1] + sorted_lens[n_lens // 2]) / 2, 1)
+            if n_lens > 0 and n_lens % 2 == 0
+            else (float(sorted_lens[n_lens // 2]) if n_lens > 0 else 0.0)
+        )
+        p90_chars = sorted_lens[min(n_lens - 1, int(n_lens * 0.9))] if n_lens > 0 else 0
         tot_u = max(1, self.total_user_messages)
+        short_pct = round(self.short_cmd_msgs / tot_u * 100, 1)
+        long_pct = round(self.long_brief_msgs / tot_u * 100, 1)
+        mid_pct = round(max(0.0, 100.0 - short_pct - long_pct), 1) if self.total_user_messages > 0 else 0.0
         prompt_style = {
             "avg_chars_overall": _avg_len(list(range(1, 13))),
+            "median_chars": median_chars,
+            "p90_chars": p90_chars,
             "avg_chars_early": _avg_len(early_ms),
             "avg_chars_late": _avg_len(late_ms),
             "early_months": early_ms,
             "late_months": late_ms,
             "question_pct": round(self.question_msgs / tot_u * 100, 1),
-            "short_cmd_pct": round(self.short_cmd_msgs / tot_u * 100, 1),
-            "long_brief_pct": round(self.long_brief_msgs / tot_u * 100, 1),
+            "short_cmd_pct": short_pct,
+            "mid_dialog_pct": mid_pct,
+            "long_brief_pct": long_pct,
+            "sampled_messages": n_lens,
+            "pasted_dump_count": self.pasted_dump_msgs,
         }
 
         tone_signals = {
@@ -1391,6 +1550,15 @@ class Aggregator:
                 "harness_migration": harness_migration,
                 "model_migration": model_migration,
                 "holiday_hits": holiday_hits,
+                "dedup_summary": {
+                    "enabled": self.dedup_stats["enabled"],
+                    "owner_policy": self.dedup_stats["owner_policy"],
+                    "wrapper_sdk_merged": self.dedup_stats["wrapper_sdk_merged"],
+                    "wrapper_internal_deduped": self.dedup_stats["wrapper_internal_deduped"],
+                    "cross_harness_sessions_deduped": self.dedup_stats["cross_harness_sessions_deduped"],
+                    "cross_harness_msgs_skipped": self.dedup_stats["cross_harness_msgs_skipped"],
+                    "pairs": dict(self.dedup_stats["pairs"].most_common(12)),
+                },
             },
             "months": months_out,
         }
@@ -1938,6 +2106,113 @@ def scan_kimi_code(agg: Aggregator, home: Path):
             agg.add_user_message("kimi-code", sid, dt, str(title), cwd=cwd)
 
 
+CINDY_AGENT_KIND_MAP = {
+    "cc": "claude-code",
+    "claude": "claude-code",
+    "claude-code": "claude-code",
+    "codex": "codex",
+    "cursor": "cursor",
+}
+
+
+def _peek_jsonl_first_ts(path: str) -> Optional[datetime]:
+    try:
+        with open(path, "r", encoding="utf-8", errors="ignore") as f:
+            for i, line in enumerate(f):
+                if i >= 25:
+                    break
+                if '"timestamp"' not in line and '"ts"' not in line and '"createdAt"' not in line:
+                    continue
+                try:
+                    obj = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                if isinstance(obj, dict):
+                    dt = parse_ts(obj.get("timestamp") or obj.get("ts") or obj.get("createdAt") or obj.get("sentAtMs"))
+                    if dt:
+                        return dt
+    except OSError:
+        pass
+    return None
+
+
+def discover_wrapper_links(agg: Aggregator, home: Path):
+    """Pre-scan multi-engine wrappers (e.g. Cindy) to distinguish live SDK dual-writes from historical imports."""
+    if not agg.dedup_enabled:
+        return
+    candidate_dirs = []
+    for app in ("CindyGlobal", "Cindy"):
+        candidate_dirs.extend(get_app_support_dirs(home, app))
+    dbs = []
+    for d in candidate_dirs:
+        dbs.extend(glob.glob(str(d / "cindy-*.db")))
+    if not dbs:
+        return
+
+    # Index Claude Code JSONL paths lazily only if needed
+    cc_path_by_sid: Optional[Dict[str, str]] = None
+
+    for db in dbs:
+        con = open_sqlite_ro(db)
+        if not con:
+            continue
+        try:
+            tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+            if "sessions" not in tables:
+                continue
+            scols = {r[1] for r in con.execute("PRAGMA table_info(sessions)").fetchall()}
+            if not {"id", "agent_kind", "sdk_session_id"}.issubset(scols):
+                continue
+            sel = ["id", "agent_kind", "sdk_session_id"]
+            if "created_at" in scols:
+                sel.append("created_at")
+            if "source" in scols:
+                sel.append("source")
+            msg_min_map: Dict[str, Optional[datetime]] = {}
+            if "messages" in tables:
+                mcols = {r[1] for r in con.execute("PRAGMA table_info(messages)").fetchall()}
+                if {"session_id", "created_at"}.issubset(mcols):
+                    for m_sid, min_ts in con.execute("SELECT session_id, MIN(created_at) FROM messages GROUP BY session_id").fetchall():
+                        msg_min_map[str(m_sid)] = parse_ts(min_ts)
+
+            for row in con.execute(f"SELECT {', '.join(sel)} FROM sessions").fetchall():
+                rec = dict(zip(sel, row))
+                ak = str(rec.get("agent_kind") or "").strip().lower()
+                sdk_id = str(rec.get("sdk_session_id") or "").strip()
+                native_h = CINDY_AGENT_KIND_MAP.get(ak)
+                if not native_h or not sdk_id or "/" in sdk_id or "\\" in sdk_id:
+                    continue
+                src_low = str(rec.get("source") or "").lower()
+                sess_dt = parse_ts(rec.get("created_at"))
+                native_first_dt = msg_min_map.get(str(rec["id"]))
+                if native_h == "claude-code":
+                    if cc_path_by_sid is None:
+                        cc_path_by_sid = {
+                            Path(p).stem: p for p in glob.glob(str(home / ".claude" / "projects" / "*" / "*.jsonl"))
+                        }
+                    cc_fp = cc_path_by_sid.get(sdk_id)
+                    if cc_fp:
+                        peek_dt = _peek_jsonl_first_ts(cc_fp)
+                        if peek_dt and (native_first_dt is None or peek_dt < native_first_dt):
+                            native_first_dt = peek_dt
+
+                is_import = ("import" in src_low or "migrat" in src_low) or (
+                    sess_dt is not None
+                    and native_first_dt is not None
+                    and (sess_dt - native_first_dt).total_seconds() > 86400
+                )
+                if not is_import:
+                    if agg.dedup_owner in ("auto", "wrapper"):
+                        agg.register_owner_override(native_h, sdk_id, "cindy", "wrapper_sync")
+                else:
+                    if agg.dedup_owner == "wrapper":
+                        agg.register_owner_override(native_h, sdk_id, "cindy", "import")
+        except Exception:
+            pass
+        finally:
+            con.close()
+
+
 def scan_cindy(agg: Aggregator, home: Path):
     candidate_dirs = []
     for app in ("CindyGlobal", "Cindy"):
@@ -1960,34 +2235,78 @@ def scan_cindy(agg: Aggregator, home: Path):
         return
     agg.mark_harness_detected("cindy", len(dbs) + len(pi_files))
 
+    pi_realpaths = {os.path.realpath(fp) for fp in pi_files}
+    pi_stems = {Path(fp).stem for fp in pi_files}
+
     for db in dbs:
         con = open_sqlite_ro(db)
         if not con:
             continue
         try:
             tables = {r[0] for r in con.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
-            session_meta_map: Dict[str, Tuple[Optional[str], Optional[str]]] = {}
+            session_meta_map: Dict[str, Dict[str, Any]] = {}
+            skip_pi_sids: set = set()
+            native_covered_until: Dict[str, Optional[datetime]] = {}
             if "sessions" in tables:
                 scols = {r[1] for r in con.execute("PRAGMA table_info(sessions)").fetchall()}
                 if "id" in scols:
-                    for row in con.execute("SELECT id, working_dir, model FROM sessions").fetchall():
-                        session_meta_map[str(row[0])] = (row[1], row[2])
+                    sel = [
+                        c for c in ("id", "working_dir", "model", "agent_kind", "sdk_session_id", "total_token_usage", "created_at")
+                        if c in scols
+                    ]
+                    for row in con.execute(f"SELECT {', '.join(sel)} FROM sessions").fetchall():
+                        rec = dict(zip(sel, row))
+                        sid_s = str(rec["id"])
+                        session_meta_map[sid_s] = rec
+                        sdk_id = str(rec.get("sdk_session_id") or "").strip()
+                        ak = str(rec.get("agent_kind") or "").strip().lower()
+                        if agg.dedup_enabled and sdk_id:
+                            # Case 1: Cindy's own pi-agent-home JSONL is already queued for scanning (richer tokens/models/skills)
+                            if (
+                                (os.path.exists(sdk_id) and os.path.realpath(sdk_id) in pi_realpaths)
+                                or Path(sdk_id).stem in pi_stems
+                            ):
+                                skip_pi_sids.add(sid_s)
+                                agg.dedup_stats["wrapper_internal_deduped"] += 1
+                                agg.dedup_stats["pairs"]["cindy (db ~= pi-agent-home)"] += 1
+                                continue
+                            # Case 2: Underlying native SDK session was already ingested (either merged to cindy or kept in native)
+                            native_h = CINDY_AGENT_KIND_MAP.get(ak)
+                            if native_h and (native_h, sdk_id) in agg.ingested_native_sids:
+                                native_covered_until[sid_s] = agg.native_session_last_dt.get((native_h, sdk_id))
+                                continue
+                        # Case 3: DB-only session (no richer external JSONL on disk) — preserve session-level token total
+                        tok = int(rec.get("total_token_usage") or 0)
+                        sess_dt = parse_ts(rec.get("created_at"))
+                        if tok > 0 and sess_dt and sess_dt.year == agg.year:
+                            agg.add_session_meta(
+                                "cindy", sid_s, sess_dt, tokens=tok, model=rec.get("model"), cwd=rec.get("working_dir")
+                            )
+
             if "messages" in tables:
                 mcols = {r[1] for r in con.execute("PRAGMA table_info(messages)").fetchall()}
                 if {"session_id", "role", "content", "created_at"}.issubset(mcols):
                     for sid, role, content, created_at in con.execute(
                         "SELECT session_id, role, content, created_at FROM messages"
                     ).fetchall():
+                        sid_s = str(sid)
+                        if sid_s in skip_pi_sids:
+                            continue
                         dt = parse_ts(created_at)
                         if not dt or dt.year != agg.year:
                             continue
-                        cwd, model = session_meta_map.get(str(sid), (None, None))
+                        if sid_s in native_covered_until:
+                            cov = native_covered_until[sid_s]
+                            if cov is None or dt <= cov + timedelta(minutes=5):
+                                continue
+                        meta = session_meta_map.get(sid_s) or {}
+                        cwd, model = meta.get("working_dir"), meta.get("model")
                         if role == "user":
                             txt = extract_text_from_content(content)
                             if txt.strip():
-                                agg.add_user_message("cindy", str(sid), dt, txt, cwd=cwd)
+                                agg.add_user_message("cindy", sid_s, dt, txt, cwd=cwd)
                         elif role == "assistant":
-                            agg.add_assistant_message("cindy", str(sid), dt, model=model)
+                            agg.add_assistant_message("cindy", sid_s, dt, model=model)
         except Exception:
             pass
         finally:
@@ -2429,42 +2748,54 @@ def scan_generic_jsonl_harness(agg: Aggregator, home: Path, harness_id: str, roo
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Scan 20+ local AI harnesses and emit a privacy-redacted annual digest JSON (separating Harness vs Model).")
+    parser = argparse.ArgumentParser(description="Scan 28 local AI harnesses and emit a privacy-redacted annual digest JSON (separating Harness vs Model, with cross-harness dedup).")
     parser.add_argument("--year", type=int, default=datetime.now().year, help="Target calendar year (default: current year)")
     parser.add_argument("--out", type=str, required=True, help="Output path for redacted digest JSON")
     parser.add_argument("--tools", type=str, default="all", help="Comma-separated harness filter (default: all)")
+    parser.add_argument(
+        "--dedup-owner",
+        choices=("auto", "wrapper", "native"),
+        default="auto",
+        help="Attribution for wrapper/SDK dual-writes & imports: auto (live wrapper -> wrapper, historical import -> native), wrapper, or native",
+    )
+    parser.add_argument("--no-dedup", action="store_true", help="Disable cross-harness and wrapper-SDK deduplication")
     args = parser.parse_args()
 
     home = Path.home()
     selected = None if args.tools == "all" else {t.strip().lower() for t in args.tools.split(",") if t.strip()}
 
-    agg = Aggregator(year=args.year)
+    agg = Aggregator(year=args.year, dedup_enabled=not args.no_dedup, dedup_owner=args.dedup_owner)
+    if not args.no_dedup and (selected is None or "cindy" in selected):
+        discover_wrapper_links(agg, home)
+
+    # Scan native/primary tools first so cross-harness import dedup naturally preserves the original source tool.
     adapters = [
         ("claude-code", lambda: scan_claude_code(agg, home)),
-        ("claude-desktop", lambda: scan_claude_desktop(agg, home)),
         ("codex", lambda: scan_codex(agg, home)),
+        ("cursor", lambda: scan_cursor(agg, home)),
         ("antigravity", lambda: scan_antigravity(agg, home)),
         ("pi", lambda: scan_pi(agg, home)),
         ("grok", lambda: scan_grok(agg, home)),
         ("kimi-code", lambda: scan_kimi_code(agg, home)),
-        ("cindy", lambda: scan_cindy(agg, home)),
-        ("factory", lambda: scan_factory(agg, home)),
-        ("amp", lambda: scan_amp(agg, home)),
+        ("gemini-cli", lambda: scan_gemini_cli(agg, home)),
+        ("vscode", lambda: scan_vscode_copilot(agg, home)),
         ("zed", lambda: scan_zed(agg, home)),
-        ("openclaw", lambda: scan_openclaw(agg, home)),
+        ("amp", lambda: scan_amp(agg, home)),
+        ("factory", lambda: scan_factory(agg, home)),
+        ("opencode", lambda: scan_opencode(agg, home)),
         ("qoder", lambda: scan_qoder_family(agg, home, "qoder", ".qoder", "Qoder", "QODER_CONFIG_DIR")),
         ("qoder-cn", lambda: scan_qoder_family(agg, home, "qoder-cn", ".qoder-cn", "QoderCN")),
-        ("cursor", lambda: scan_cursor(agg, home)),
-        ("vscode", lambda: scan_vscode_copilot(agg, home)),
-        ("gemini-cli", lambda: scan_gemini_cli(agg, home)),
-        ("opencode", lambda: scan_opencode(agg, home)),
-        ("workbuddy", lambda: scan_generic_jsonl_harness(agg, home, "workbuddy", [home / ".workbuddy" / "sessions"] + [d / "sessions" for d in get_app_support_dirs(home, "WorkBuddy")])),
-        ("codebuddy", lambda: scan_generic_jsonl_harness(agg, home, "codebuddy", [home / ".codebuddy" / "sessions"] + [d / "sessions" for d in get_app_support_dirs(home, "CodeBuddy")])),
+        ("claude-desktop", lambda: scan_claude_desktop(agg, home)),
+        ("openclaw", lambda: scan_openclaw(agg, home)),
+        # Multi-engine wrappers & migration-capable IDEs scanned after native tools
+        ("cindy", lambda: scan_cindy(agg, home)),
         ("windsurf", lambda: scan_generic_jsonl_harness(agg, home, "windsurf", [home / ".codeium" / "windsurf" / "cascade"])),
         ("trae", lambda: scan_generic_jsonl_harness(agg, home, "trae", [d / "User" / "globalStorage" for d in get_app_support_dirs(home, "Trae")])),
         ("kiro", lambda: scan_generic_jsonl_harness(agg, home, "kiro", [d / "User" / "globalStorage" for d in get_app_support_dirs(home, "Kiro")])),
-        ("hermes", lambda: scan_generic_jsonl_harness(agg, home, "hermes", [home / ".hermes" / "sessions"])),
         ("t3code", lambda: scan_generic_jsonl_harness(agg, home, "t3code", [home / ".t3code" / "sessions"] + [d / "sessions" for d in get_app_support_dirs(home, "T3Code")])),
+        ("workbuddy", lambda: scan_generic_jsonl_harness(agg, home, "workbuddy", [home / ".workbuddy" / "sessions"] + [d / "sessions" for d in get_app_support_dirs(home, "WorkBuddy")])),
+        ("codebuddy", lambda: scan_generic_jsonl_harness(agg, home, "codebuddy", [home / ".codebuddy" / "sessions"] + [d / "sessions" for d in get_app_support_dirs(home, "CodeBuddy")])),
+        ("hermes", lambda: scan_generic_jsonl_harness(agg, home, "hermes", [home / ".hermes" / "sessions"])),
         ("omp", lambda: scan_generic_jsonl_harness(agg, home, "omp", [home / ".omp" / "sessions"])),
         ("commandcode", lambda: scan_generic_jsonl_harness(agg, home, "commandcode", [home / ".commandcode" / "sessions"])),
         ("devin", lambda: scan_generic_jsonl_harness(agg, home, "devin", [home / ".devin" / "sessions"])),
@@ -2484,12 +2815,25 @@ def main():
     out_path.write_text(json.dumps(digest, ensure_ascii=False, indent=2), encoding="utf-8")
 
     ov = digest["overview"]
+    dd = ov.get("dedup_summary") or {}
+    dedup_line = ""
+    if dd.get("enabled") and (
+        dd.get("wrapper_sdk_merged")
+        or dd.get("wrapper_internal_deduped")
+        or dd.get("cross_harness_msgs_skipped")
+    ):
+        dedup_line = (
+            f"\n  Dedup ({dd.get('owner_policy', 'auto')}): "
+            f"{dd.get('wrapper_sdk_merged', 0)} wrapper-SDK merged | "
+            f"{dd.get('wrapper_internal_deduped', 0)} internal deduped | "
+            f"{dd.get('cross_harness_msgs_skipped', 0)} cross-harness dup msgs skipped"
+        )
     print(
         f"[ai-flipyear v2] Scanned year={args.year} -> {out_path}\n"
         f"  Harnesses detected ({len(ov['harnesses_detected'])}): {', '.join(h['label'] for h in ov['harnesses_detected']) or 'none'}\n"
         f"  Active Harnesses ({len(ov['harnesses_breakdown'])}): {', '.join(h['label'] + '(' + str(h['sessions']) + ')' for h in ov['harnesses_breakdown'])}\n"
         f"  Models detected ({len(ov['models_breakdown'])}): {', '.join(m['name'] for m in ov['models_breakdown'][:8])}\n"
-        f"  Sessions: {ov['total_sessions']} | User msgs: {ov['total_user_messages']} | Active days: {ov['total_active_days']} | Tokens: {ov['total_tokens']:,}"
+        f"  Sessions: {ov['total_sessions']} | User msgs: {ov['total_user_messages']} | Active days: {ov['total_active_days']} | Tokens: {ov['total_tokens']:,}{dedup_line}"
     )
 
 

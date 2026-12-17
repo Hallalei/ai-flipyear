@@ -312,6 +312,12 @@ def hydrate_and_normalize(data: Dict[str, Any], digest: Optional[Dict[str, Any]]
             ov["late_night_messages"] = ln["total_late_night_messages"]
     if not ov.get("action_stats") and d_ov.get("action_stats"):
         ov["action_stats"] = d_ov["action_stats"]
+    if isinstance(d_ov.get("prompt_style"), dict):
+        ps = dict(ov.get("prompt_style") or {}) if isinstance(ov.get("prompt_style"), dict) else {}
+        for pk, pv in d_ov["prompt_style"].items():
+            if ps.get(pk) is None and pv is not None:
+                ps[pk] = pv
+        ov["prompt_style"] = ps
 
     # Only time/date/count are copied from the digest; its raw topics stay out of the book.
     def zh_date(iso: str) -> str:

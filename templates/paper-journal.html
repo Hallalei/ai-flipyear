@@ -263,6 +263,28 @@ button{font:inherit;color:inherit}
 .tp-btn:focus-visible{outline:2px solid #E2B04A;outline-offset:2px;clip-path:none}
 .t3 li>.tp-btn{left:-14px;top:-2px}
 .awr>.tp-btn{left:-10px;top:-6px}
+/* v5 · 数字槽位：平时零打扰；被同值遮挡的文中数字铺一小截和纸；含遮挡数字的文字暂不可直改 */
+.tp-nh{display:none!important}
+.tp-inl{display:inline-block;min-width:1.4em;line-height:1;color:transparent!important;user-select:none;-webkit-user-select:none;vertical-align:-.08em;border-radius:1px;transform:rotate(-1.2deg);
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.42) 0 4px,rgba(255,255,255,0) 4px 8px),#E9B8A4;box-shadow:0 1px 1px rgba(60,40,20,.22)}
+.part-veil{cursor:default}
+.cal-legend.tpz,.tk-m.tpz,.r-tot,.r-grp,.r-hit{position:relative}
+/* 几何锁：数字换成全角空白会触发 CJK 字体回退把行盒撑高 1px，图例行高钉在原值 17px */
+.cal-legend{line-height:17px}
+.r-en{line-height:12px}
+.st>.mtape{left:-3px;right:-3px;top:2px;bottom:24px}
+.cal-legend>.mtape{left:-6px;right:-6px;top:-4px;bottom:-4px}
+.tk-m>.mtape{left:-8px;right:-8px;top:-5px;bottom:-5px}
+.cv-stamp>.mtape{left:-10px;right:-10px;top:40px;bottom:40px}
+.tier>.mtape{left:-8px;right:-8px;top:52px;bottom:52px}
+.pk-stamp>.mtape{left:-8px;right:-8px;top:38px;bottom:38px}
+.rw-note>.mtape{left:-5px;right:-5px;top:24px;bottom:8px}
+.r-tot>.mtape{left:-6px;right:-6px;top:19px;bottom:-3px}
+.r-grp>.mtape{left:-6px;right:-6px;top:1px;bottom:1px}
+.r-hit>.mtape{left:-6px;right:-6px;top:10px;bottom:-4px}
+.mrow>.mtape{left:24px;right:44px;top:16px;bottom:0}
+.wl-c{position:absolute;z-index:2}
+.wl-c>.mtape{left:-3px;right:-3px;top:50%;height:26px;margin-top:-13px}
 .mn>.tp-btn,.vc>.tp-btn{left:16px;top:-11px}
 @media (hover:none){.tpz>.tp-btn{display:none}}
 /* ---------- 书桌文具：牛皮纸托垫上摆着和纸胶带卷 + 铅笔，静止时就带手写小签；拿起即进入对应手势，放回（再点 / Esc / 面板）即退出 ---------- */
@@ -395,6 +417,14 @@ button{font:inherit;color:inherit}
 .mtape.k5 .mt-s{background-image:repeating-linear-gradient(0deg,rgba(59,47,42,.13) 0 1px,transparent 1px 7px),repeating-linear-gradient(90deg,rgba(59,47,42,.13) 0 1px,transparent 1px 7px),var(--tex-grain)}
 .mt-w,.mt-h{font:700 8.5px/1 var(--f-type);letter-spacing:.24em;color:rgba(59,47,42,.42);white-space:nowrap;transform:rotate(calc(var(--r) * -.3));transition:opacity .16s,transform .2s}
 .mtape.k4 .mt-w{color:rgba(180,73,59,.78)}
+/* 窄胶布不硬塞压印小字：每截胶带是一个容器，宽度不足「字宽 + 14px」时只留干净的和纸纹样（阈值与 Canvas 版 cvMask 的 tapeWordFits 同一把尺） */
+.mt-s{container-type:inline-size}
+@container (max-width:69.9px){.mtape.k1 .mt-w{display:none}}
+@container (max-width:95.9px){.mtape.k2 .mt-w{display:none}}
+@container (max-width:113.9px){.mtape.k3 .mt-w{display:none}}
+@container (max-width:153.9px){.mtape.k4 .mt-w{display:none}}
+@container (max-width:105.9px){.mtape.k5 .mt-w{display:none}}
+@container (max-width:95.9px){.mt-h>.hb,.mt-h>.kb{display:none!important}.mt-h .ha{margin-left:0}}
 /* 待撕提示：胶布上的压印小字换成一行手写「轻点撕开 ↗」，箭头指向翘起的那只角 */
 .mt-h{position:absolute;left:0;right:0;top:50%;margin-top:-.6em;text-align:center;font:400 12.5px/1.2 var(--f-hand);letter-spacing:.08em;color:rgba(59,47,42,.9);text-shadow:0 0 3px rgba(255,251,240,.95),0 0 1px rgba(255,251,240,.95);opacity:0;transform:rotate(calc(var(--r) * -.3)) translateY(3px)}
 .mt-h>span{all:unset;display:inline;font:inherit}
@@ -859,6 +889,23 @@ button{font:inherit;color:inherit}
 .vc .q{font-family:var(--f-hand);font-size:12.5px;line-height:20px;color:#4b3d22;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .vc .ic{position:absolute;right:-6px;top:-12px;width:36px;height:36px}
 .vo-w{position:absolute;left:34px;right:42px;top:584px}
+/* 篇幅尺（几何见 JS 常量 LR，Canvas 版 cvLenRuler 逐项对齐） */
+.lr{position:absolute;left:34px;width:424px;height:62px}
+.lr-h{display:flex;justify-content:space-between;align-items:baseline;height:14px;line-height:14px;white-space:nowrap}
+.lr-h .k{font-family:var(--f-type);font-size:9px;letter-spacing:.2em;color:var(--ink3)}
+.lr-t b{font-family:var(--f-hand);font-size:15px;font-weight:700;color:var(--lc)}
+.lr-t small{font-family:var(--f-hand);font-size:12px;color:#6E5D52;margin-left:6px}
+.lr-b{position:absolute;left:0;right:0;height:41px}
+.lr-b>.mtape{left:-6px;right:-6px;top:0;bottom:-2px}
+.lr-tape{position:relative;height:20px;display:flex;transform:rotate(-.5deg);box-shadow:0 1px 1.5px rgba(70,45,20,.28);background:#F4E4B4}
+.lr-cap{flex:0 0 12px;border-radius:3px 0 0 3px;background:linear-gradient(180deg,#E2C274,#B08A3A 60%,#C9A453)}
+.lr-sg{flex:1;display:flex;position:relative}
+.lr-sg::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background-image:repeating-linear-gradient(90deg,rgba(80,55,30,.5) 0 1px,transparent 1px 41px),repeating-linear-gradient(90deg,rgba(80,55,30,.32) 0 1px,transparent 1px 8.2px);background-size:100% 7px,100% 4px;background-repeat:no-repeat}
+.lr-sg>span{position:relative;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--sc) 78%,transparent);overflow:hidden}
+.lr-sg>span+span{box-shadow:inset 1px 0 rgba(255,250,235,.85)}
+.lr-sg em{font-style:normal;font-family:var(--f-type);font-size:10px;letter-spacing:.06em;color:#3B2F2A;white-space:nowrap;line-height:20px}
+.lr-s{position:absolute;left:0;right:0;top:25px;height:16px;line-height:16px;font-family:var(--f-hand);font-size:12.5px;color:#4b3d22;white-space:nowrap}
 .vo-w .k{font-family:var(--f-type);font-size:9px;letter-spacing:.2em;color:var(--ink3);margin-bottom:6px}
 .vo-w .ws{display:flex;flex-wrap:wrap;gap:5px 6px;max-height:50px;overflow:hidden}
 .vo-w .ws span{font-family:var(--f-hand);font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid rgba(59,47,42,.28);background:#FFFDF6;white-space:nowrap}
@@ -955,6 +1002,23 @@ button{font:inherit;color:inherit}
 .sh-top{display:flex;align-items:center;gap:12px;padding:12px 14px 10px 18px;border-bottom:1px solid var(--line)}
 .sh-top h3{margin:0;font-family:var(--f-serif);font-size:17px;white-space:nowrap}
 .tabs{display:flex;gap:4px;background:#EFE5D2;border-radius:99px;padding:3px}
+/* v5 · 发图前核对：分享面板右上角一枚小胶布签，展开看藏了哪些条目 / 数字 */
+.sh-tp{margin-left:auto;position:relative}
+.sh-tp:empty{display:none}
+.sh-tp details{position:relative}
+.sh-tp summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 8px;border-radius:4px;font-size:12px;color:var(--ink2);white-space:nowrap;user-select:none}
+.sh-tp summary::-webkit-details-marker{display:none}
+.sh-tp summary:hover,.sh-tp details[open] summary{background:#EFE5D2}
+.sh-tp summary i{width:22px;height:11px;flex:none;transform:rotate(-8deg);background:repeating-linear-gradient(135deg,rgba(255,255,255,.45) 0 4px,rgba(255,255,255,0) 4px 8px),#E9B8A4;box-shadow:0 1px 1px rgba(60,40,20,.25);clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%)}
+.sh-tp summary b{color:var(--ink)}
+.sh-tp summary::after{content:"▾";font-size:10px;opacity:.6}
+.sh-tpl{position:absolute;right:0;top:calc(100% + 6px);z-index:30;width:236px;max-height:min(360px,60vh);overflow:auto;padding:10px 12px 8px;background:#FFFDF6;background-image:var(--tex-grain);border-radius:6px;box-shadow:0 10px 26px rgba(40,20,5,.28),0 0 0 1px rgba(140,110,80,.18);font-size:12px;line-height:1.5;color:var(--ink)}
+.sh-tpl h5{margin:0 0 6px;font:400 10px/1.3 var(--f-type);letter-spacing:.14em;color:var(--ink3)}
+.sh-tpl dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 10px}
+.sh-tpl dt{color:var(--ink3);white-space:nowrap}
+.sh-tpl dd{margin:0}
+.sh-tpl dd em{font-style:normal;font-size:10px;color:#B4493B;margin-left:4px}
+.sh-tpl p{margin:8px 0 0;font-size:11px;color:var(--ink3)}
 .tabs button{border:0;background:transparent;border-radius:99px;padding:6px 14px;font-size:13px;cursor:pointer;color:var(--ink2);white-space:nowrap}
 .tabs button.on{background:var(--cream);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(80,50,20,.25)}
 .x{margin-left:auto;border:0;background:transparent;font-size:22px;cursor:pointer;width:34px;height:34px;border-radius:50%;color:var(--ink2)}
@@ -1075,6 +1139,7 @@ button{font:inherit;color:inherit}
   .tabs button{padding:5px 9px;font-size:12px}
   .sh-top{padding:10px 10px 8px 12px}
   .sh-top h3{display:none}
+  .sh-tp summary span{display:none}
   .modal{padding:8px}
   .sh-dock{padding:10px 12px calc(12px + env(safe-area-inset-bottom));gap:8px 10px}
   .dk-note{flex-basis:100%;order:2}.dk-opt{order:1}.dk-act{order:3;width:100%}.dk-go{flex:1}
@@ -1109,7 +1174,7 @@ button{font:inherit;color:inherit}
       <div class="dt-panel" id="dtPanel" hidden></div>
       <div class="dt-tray">
         <b class="dt-cap" aria-hidden="true">拿起来用</b>
-        <button class="dt dt-tape" data-tool="tape" aria-pressed="false" aria-label="和纸胶带：拿起后点书页条目贴上遮住" title="拿起和纸胶带，点书页上的条目贴上遮住"><span class="dt-obj"><span class="roll"></span><i class="core"></i><i class="tail"></i></span><em><span class="off">贴胶布</span><span class="on">放回</span></em></button>
+        <button class="dt dt-tape" data-tool="tape" aria-pressed="false" aria-label="和纸胶带：拿起后点书页上的条目或数字贴上遮住" title="拿起和纸胶带，点书页上的条目或数字贴上遮住"><span class="dt-obj"><span class="roll"></span><i class="core"></i><i class="tail"></i></span><em><span class="off">贴胶布</span><span class="on">放回</span></em></button>
         <button class="dt dt-pen" data-tool="pen" aria-pressed="false" aria-label="铅笔：拿起后在书页上涂鸦圈画" title="拿起铅笔，在书页上随手涂鸦、圈画"><span class="dt-obj"><svg viewBox="0 0 84 30" aria-hidden="true"><g transform="translate(4 9)"><path d="M0 6 10 0V12Z" fill="#E9D2A8" stroke="#5a4632" stroke-width=".8"/><path d="M0 6 3.4 4V8Z" fill="#3B2F2A"/><rect x="10" y="0" width="56" height="12" fill="#E8B64A"/><rect x="10" y="0" width="56" height="4" fill="#F2CB69"/><rect x="10" y="8" width="56" height="4" fill="#D29E35"/><rect x="66" y="-.5" width="6" height="13" rx="1" fill="#B9B3A6"/><rect x="72" y="-.5" width="7" height="13" rx="2.5" fill="#E79A93"/><path d="M10 0V12M66 0V12" stroke="#5a4632" stroke-width=".8"/></g></svg></span><em><span class="off">涂鸦</span><span class="on">放回</span></em></button>
       </div>
     </div>
@@ -1136,6 +1201,7 @@ button{font:inherit;color:inherit}
       <div class="tabs" id="tabs" role="tablist">
         <button data-tab="page" role="tab">这一页</button><button data-tab="poster" role="tab">年度海报</button><button data-tab="video" role="tab">翻页视频</button><button data-tab="pages" role="tab">挑几页</button>
       </div>
+      <div class="sh-tp" id="shTape"></div>
       <button class="x" id="modalClose" aria-label="关闭">&times;</button>
     </div>
     <div class="sh-body" id="shBody"></div>
@@ -2163,7 +2229,10 @@ const S = Object.assign({ edits: {}, stk: {}, tape: {}, draw: {}, tapePick: 0, p
 if (S.musicVol === .55) S.musicVol = .72; /* v3 旧默认值偏轻，外放听不清：未手动调过的一律提到新默认 */
 if (!S.tape || typeof S.tape !== 'object') S.tape = {};
 let saveT = 0;
+/* 胶布版本号：任何存档改动都 +1，数字胶布的「同值遮挡」表按它懒重建；NUM_READY 之前（数据派生阶段）不做遮挡 */
+let tapeVer = 0, NUM_READY = false;
 function save() {
+  tapeVer++;
   clearTimeout(saveT);
   saveT = setTimeout(() => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* 隐身模式或配额满：静默降级 */ } }, 250);
 }
@@ -2214,7 +2283,7 @@ function fuzzText(s) {
   s = s.replace(/(^|[^\d.])([1-9]|[12]\d|3[01])\s*(日|号)(?!均|常|志|记|本)/g, '$1某日');
   return s.replace(/\uE000(\d+)\uE001/g, (m, i) => keep[+i]);
 }
-const P = s => (S.privacy ? fuzzText(s) : String(s == null ? '' : s));
+const P = s => scrub(S.privacy ? fuzzText(s) : String(s == null ? '' : s));
 const N = n => (S.privacy ? fuzzyNum(n) : fmt(n));
 /* v3：Token 专用格式化。精确值写成「708.9 亿 / 70.9B」，隐私模式退化为档位词「百亿级 / 10B+」 */
 const TOK_TIERS = [[1e12, '万亿级', '1T+'], [1e11, '千亿级', '100B+'], [1e10, '百亿级', '10B+'], [1e9, '十亿级', '1B+'], [1e8, '亿级', '100M+'], [1e7, '千万级', '10M+'], [1e6, '百万级', '1M+'], [1e4, '万级', '10K+'], [1, '少量', '<10K']];
@@ -2341,28 +2410,175 @@ const tv = (k, s) => (TP(k) ? veil(s) : s);
 const TAPE_KINDS = 5;
 const TAPE_WORDS = ['', 'PRIVATE', '私藏 · SECRET', 'NOT FOR SHARE', 'CONFIDENTIAL · 不给看', '♡ KEEP OUT ♡'];
 const tapeKind = k => { const v = +S.tape[k]; return v >= 1 && v <= TAPE_KINDS ? v : 1; };
-const tapeTilt = k => ((hash('tilt' + k) % 50) - 25) / 10;
+/* 整页宽的长胶布（篇幅尺）倾角收小，免得两端翘起压到上下行 */
+const tapeTilt = k => ((hash('tilt' + k) % 50) - 25) / 10 * (k === 'ov.len' ? .3 : 1);
 const tapeColor = (k, base) => (tapeKind(k) === 4 ? '#D9C49E' : base);
 const tapeDefault = k => [1, 2, 3, 5, 4][hash('kind' + k) % 5];
+
+/* v5 · 数字事实槽位：一卷胶布，按事实贴。
+   - 同一个数值的所有分身共用一个语义键（书页、封面火漆章、海报、长图、视频字幕卡一起遮或换句）；不同视觉块各自一个键，不做暗箱连带
+   - 键名稳定，不用数组下标：ov.* 全年总数 / m<月>.vol 某月吞吐 / m<月>.crew 某月搭档句数 / h:<工作台 id> / mdl:<模型名>
+   - 与文字胶布共用 S.tape（旧存档原样兼容）；平时不在数字上放任何按钮，拿起胶布悬停才亮虚线框
+   - 同值遮挡：键被贴上后，它的数值在任何文案里出现（如「71 天不断电」「单月会话 338 次」）也一并换成空白，导出不漏网 */
+/* v6 · 篇幅尺：只读 scan 汇总的 overview.prompt_style（已剔除 >2000 字粘贴日志），纯脚本分型，不依赖模型手写字段。
+   缺字段、三档占比对不上或样本不足 60 句时整块不出现，第 34 页退回高频词条 */
+const LEN_TYPES = {
+  dual: { name: '双面派', motto: '平时一句带过，派活一写一屏', c: '#B4493B' },
+  terse: { name: '惜字如金派', motto: '一句话说得完，绝不用两句', c: '#3F7A74' },
+  spec: { name: '长文规格书派', motto: '开口就是一份需求文档', c: '#5E6A9A' },
+  steady: { name: '稳健对谈派', motto: '不长不短，像跟同事当面商量', c: '#A0722E' }
+};
+const LEN_SEGS = [['短令', '≤12 字', '#9DBFB0'], ['对谈', '13–79 字', '#EBD9A8'], ['长文', '≥80 字', '#E3A897']];
+let LENK;
+function lenStyle() {
+  if (LENK !== undefined) return LENK;
+  const ps = D.overview.prompt_style, num = v => (v == null || v === '' || !isFinite(+v) ? null : +v);
+  if (!ps || typeof ps !== 'object') return (LENK = null);
+  const sh = num(ps.short_cmd_pct), md = num(ps.mid_dialog_pct), lg = num(ps.long_brief_pct), med = num(ps.median_chars), n = num(ps.sampled_messages);
+  if (sh == null || md == null || lg == null || med == null || med <= 0 || Math.abs(sh + md + lg - 100) > 6 || (n != null && n < 60)) return (LENK = null);
+  const tot = sh + md + lg, pct = [sh, md, lg].map(v => v / tot * 100);
+  /* 先判双面派：短指令与长文派活同时成气候，中位数和均值会被两头拉开，单看哪一头都会误判 */
+  /* 护栏：对谈过半时两头都不算成气候；某一头要压过中间档才给极端派名，否则归稳健对谈派 */
+  const [s0, m0, l0] = pct;
+  const type = s0 >= 25 && l0 >= 20 && m0 < 50 ? 'dual' : (s0 >= 40 && s0 >= m0 * .8) || med <= 12 ? 'terse' : (l0 >= 35 && l0 >= m0 * .8) || med >= 60 ? 'spec' : 'steady';
+  const R = v => (v == null ? null : Math.round(v)), avg = R(num(ps.avg_chars_overall)), p90 = R(num(ps.p90_chars));
+  const em = Array.isArray(ps.early_months) ? ps.early_months.map(Number).filter(Boolean) : [], lm = Array.isArray(ps.late_months) ? ps.late_months.map(Number).filter(Boolean) : [];
+  const e = R(num(ps.avg_chars_early)), z = R(num(ps.avg_chars_late));
+  const mLab = a => (a.length > 1 ? `${a[0]}–${a[a.length - 1]} 月` : `${a[0]} 月`);
+  let trend = null;
+  if (e > 0 && z > 0 && em.length && lm.length && Math.max(...em) < Math.min(...lm)) {
+    const r = z / e;
+    if (r <= .6 || r >= 1.6) trend = { dir: r < 1 ? 'down' : 'up', from: mLab(em), to: mLab(lm), e, z, word: r < 1 ? '越写越短' : '越写越长' };
+  }
+  return (LENK = Object.assign({ type, pct, med: R(med), avg, p90, trend }, LEN_TYPES[type], { vals: [R(med), avg, p90, trend && e, trend && z].filter(v => v > 0) }));
+}
+/* 视图层：数字走同一套胶布 / 隐私口径；被贴上时三档比例拉成等分、文字全换空白，DOM 与 Canvas 都拿不到原值 */
+function lenView() {
+  const L = lenStyle(); if (!L) return null;
+  const tp = TP('ov.len'), n = v => NV('ov.len', N(v));
+  const pctTxt = v => (S.privacy ? `约${ZH_DIGIT[clamp(Math.round(v / 10), 1, 9)]}成` : `${Math.round(v)}%`);
+  /* 隐私模式：色段宽度也按「约 X 成」取整，量像素反推不出精确比例 */
+  const tens = L.pct.map(v => Math.round(v / 10) * 10), tsum = tens.reduce((a, b) => a + b, 0) || 1;
+  const segs = LEN_SEGS.map(([lab, rng, col], i) => ({ lab, rng, col, w: tp ? 100 / 3 : S.privacy ? tens[i] / tsum * 100 : L.pct[i], pct: tp ? '' : pctTxt(L.pct[i]) }));
+  const stat = L.trend ? `中位 ${n(L.med)} 字 · ${L.trend.from}均 ${n(L.trend.e)} 字 → ${L.trend.to} ${n(L.trend.z)} 字，${L.trend.word}`
+    : [`中位 ${n(L.med)} 字`, L.avg ? `平均 ${n(L.avg)} 字` : '', L.p90 ? `最长的一成超过 ${n(L.p90)} 字` : ''].filter(Boolean).join(' · ');
+  return { name: L.name, motto: L.motto, c: L.c, segs, stat, tp };
+}
+/* 篇幅尺几何：DOM 与 Canvas 共用（书页 500×680 坐标）。尺身离标题行留 21，贴胶布时小倾角的和纸不压分型名
+   落点：暗号卡满 3 行时占页脚（顶替高频词条）；卡少时紧跟卡片，词条照旧留在页脚；没有卡时跟在词条下面 */
+const LR = { x: 34, w: 424, ribDy: 21, ribH: 20, cap: 12, statDy: 46 };
+const lenTop = nCodes => (nCodes > 4 ? 579 : nCodes ? 262 + (Math.ceil(nCodes / 2) - 1) * 106 + 98 + 22 : 200);
+const lenKeepsWords = nCodes => nCodes <= 4;
+let NUMK = null;
+const mdlKey = m => 'mdl:' + String(m.name || m.vendor || '').trim().toLowerCase().replace(/\s+/g, '-');
+function numFacts() {
+  if (NUMK) return NUMK;
+  const ov = D.overview, tb = ov.token_breakdown, st = tokenStory(), R = {};
+  const add = (k, label, vals, grp) => { R[k] = { label, grp, vals: vals.filter(v => v && +v[0] > 0) }; };
+  if (hasTokens()) { add('ov.tok', '全年总 Token', [[tb.total_tokens, 'tok']], '全年'); add('ov.badge', 'Token 段位章', [], '全年'); }
+  add('ov.sess', '全年会话数', [[ov.total_sessions, '次']], '全年');
+  add('ov.msg', '全年指令句数', [[ov.total_user_messages, '句']], '全年');
+  add('ov.days', '活跃天数', [[ov.total_active_days, '天']], '全年');
+  add('ov.streak', '最长连更', [[ov.longest_streak_days, '天']], '全年');
+  { const L = lenStyle(); if (L) add('ov.len', '指令篇幅', L.vals.map(v => [v, '字']), '全年'); }
+  if (st.split || tb.unsplit_tokens) add('ov.split', 'Token 读写明细', [...receiptRows().flatMap(g => g.rows.map(r => [r[1], 'tok'])), [st.read, 'tok'], [st.out, 'tok']], '算力');
+  if (st.hit) add('ov.hit', '缓存命中率', [[st.hit, '%']], '算力');
+  if (st.ratio) add('ov.rw', '读写比', [[st.ratio, '比']], '算力');
+  D.months.forEach(m => {
+    if (m.status === 'quiet' && !m.tokens && !m.user_messages) return;
+    add(`m${m.month}.vol`, `${m.month} 月吞吐`, [[m.tokens, 'tok'], [m.sessions, '次', m.month], [m.user_messages, '句', m.month], [m.active_days, '天', m.month]], '每月');
+    if (m.crew && m.crew.harnesses.some(h => +h.messages > 0)) add(`m${m.month}.crew`, `${m.month} 月搭档句数`, m.crew.harnesses.map(h => [h.messages, '句', m.month]), '每月');
+  });
+  ov.harnesses_journey.forEach(h => add('h:' + h.id, `${h.name} 句数`, [[h.messages, '句'], [h.sessions, '次']], '工作台'));
+  ov.models_journey.forEach(m => add(mdlKey(m), `${m.name} 用量`, [[m.sessions, '次'], [m.tokens, 'tok']], '模型'));
+  return (NUMK = R);
+}
+const isNumKey = k => !!numFacts()[k];
+/* 同值遮挡表：只由已贴的数字键生成；Token 按 ±1.5% 认同值（「709 亿」「314亿」这类四舍五入写法也算），计数小于 1000 时必须带单位才算 */
+const UNIT_RX = { '字': '\\s*字', '句': '\\s*(?:句|条)', '次': '\\s*(?:次|个会话|会话)', '天': '\\s*(?:个)?(?:活跃)?天', '%': '\\s*%', '比': '\\s*个上下文' };
+const rxEsc = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const TOK_RX = /(?<![\d.,])(\d[\d,]*(?:\.\d+)?)\s*(亿|万|[KMBT](?![A-Za-z]))/g;
+const TOK_MUL = { '亿': 1e8, '万': 1e4, K: 1e3, M: 1e6, B: 1e9, T: 1e12 };
+/* 千以上的计数也按 ±1.5% 认同值（AI 写的文案常把 13,568 写成「13,485 条指令」），但必须带计数单位 */
+const CNT_RX = /(?<![\d.,])(\d{1,3}(?:,\d{3})+|\d{4,})(?=\s*(?:句|条|次|个会话|会话|个?(?:活跃)?天))/g;
+let SCR = { ver: -1 };
+function scrubTable() {
+  if (SCR.ver === tapeVer) return SCR;
+  const F = numFacts(), tok = [], cnt = [], g = [], mo = {};
+  Object.keys(F).forEach(k => {
+    if (!TP(k)) return;
+    F[k].vals.forEach(([n, u, m]) => {
+      n = +n;
+      if (u === 'tok') { tok.push(n); g.push(`(?<![\\d.,])${rxEsc(fmt(n))}(?![\\d])`); return; }
+      /* 个位数太常见（「1 个字」「2 次」），只靠自己的槽位遮，不做文中同值遮挡 */
+      if (n < 10 && u !== '%') return;
+      if (n >= 1000 && !m && '句次天'.includes(u)) cnt.push(n);
+      const nums = [...new Set([fmt(n), String(n)])].map(rxEsc).join('|');
+      let pat;
+      if (u === '比') pat = `(?:(?<=1\\s*:\\s*)(?:${nums})(?![\\d])|(?<![\\d.,])(?:${nums})(?=${UNIT_RX[u]}))`;
+      else if (u === '%') pat = `(?<![\\d.])(?:${nums})(?=${UNIT_RX[u]})`;
+      else pat = `(?<![\\d.,:])(?:${nums})` + (n >= 1000 ? '(?![\\d,]|\\.\\d)' : `(?=${UNIT_RX[u]})`);
+      (m ? (mo[m] = mo[m] || []) : g).push(pat);
+    });
+  });
+  const mk = a => (a.length ? new RegExp([...new Set(a)].join('|'), 'g') : null);
+  SCR = { ver: tapeVer, tok, cnt, g: mk(g), mo: Object.fromEntries(Object.entries(mo).map(([k, a]) => [k, mk(a)])), any: !!(tok.length || cnt.length || g.length || Object.keys(mo).length) };
+  return SCR;
+}
+function scrub(s, month) {
+  s = String(s == null ? '' : s);
+  if (!NUM_READY || !s) return s;
+  const T0 = scrubTable(); if (!T0.any) return s;
+  if (T0.tok.length) s = s.replace(TOK_RX, (m, a, u) => { const v = +a.replace(/,/g, '') * TOK_MUL[u]; return T0.tok.some(n => Math.abs(v - n) <= n * .015) ? veil(m) : m; });
+  if (T0.cnt.length) s = s.replace(CNT_RX, m => { const v = +m.replace(/,/g, ''); return T0.cnt.some(n => Math.abs(v - n) <= n * .015) ? veil(m) : m; });
+  if (T0.g) s = s.replace(T0.g, m => veil(m));
+  if (month && T0.mo[month]) s = s.replace(T0.mo[month], m => veil(m));
+  return s;
+}
+/* 数字显示：自己的键贴上 → 整串换空白；否则只做同值遮挡 */
+const NV = (k, s, month) => (TP(k) ? veil(s) : scrub(s, month));
+/* DOM：文案里被同值遮挡的空白段，铺一小截和纸（大胶布盖住的整段不受影响） */
+const escv = s => esc(s).replace(/　+/g, m => `<span class="tp-inl">${m}</span>`);
+const monthOfKey = k => { const r = /^m(\d+)\./.exec(k); return r ? +r[1] : 0; };
+/* 分享面板核对清单：只报位置，不复述被藏的内容 */
+function tapeLabel(k) {
+  const F = numFacts()[k]; if (F) return { g: F.grp || '数字', t: F.label, num: 1 };
+  let r;
+  if ((r = /^m(\d+)\.t(\d)$/.exec(k))) return { g: `${r[1]} 月`, t: `第 ${+r[2] + 1} 件大事` };
+  if ((r = /^m(\d+)\.head$/.exec(k))) return { g: `${r[1]} 月`, t: '拍立得标题' };
+  if ((r = /^m(\d+)\.body$/.exec(k))) return { g: `${r[1]} 月`, t: '横线便签' };
+  if ((r = /^m(\d+)\.n(\d)$/.exec(k))) return { g: `${r[1]} 月`, t: `小便签 ${+r[2] + 1}` };
+  if ((r = /^cr(\d+)$/.exec(k))) return { g: '造物', t: `第 ${+r[1] + 1} 件造物` };
+  if ((r = /^aw(\d+)$/.exec(k))) return { g: '颁奖礼', t: `第 ${+r[1] + 1} 个奖项` };
+  if ((r = /^fact(\d+)$/.exec(k))) return { g: '狂飙纪录', t: (D.insights.fun_facts[+r[1]] || {}).title || `纪录 ${+r[1] + 1}` };
+  if ((r = /^sk(\d+)$/.exec(k))) return { g: '技能榜', t: `第 ${+r[1] + 1} 名` };
+  if ((r = /^vo(\d+)$/.exec(k))) return { g: '指挥暗号', t: `第 ${+r[1] + 1} 条暗号` };
+  if (k === 'vo.title') return { g: '指挥暗号', t: '指挥风格标题' };
+  if (k === 'vo.sum') return { g: '指挥暗号', t: '风格总结' };
+  if (k === 'eq') return { g: '算力', t: 'Token 换算句' };
+  return { g: '其他', t: k };
+}
+const tapedKeys = () => Object.keys(S.tape).filter(k => S.tape[k]);
 
 /* 票根大字常与同页便签同源：便签贴了胶布，票根就换成当月句数，免得旁边露出同一句 */
 const sameText = (a, b) => { a = String(a || '').trim(); b = String(b || '').trim(); return a.length > 1 && b.length > 1 && (a.includes(b) || b.includes(a)); };
 function ticketStat(m, k, h) {
   const hit = m.notes.some((n, i) => TP(`${k}.n${i}`) && [n.label, n.value].some(t => sameText(t, h.stat_label) || sameText(t, h.stat_value)));
-  return hit ? { statLabel: 'MONTH LOG · 本月对话', statValue: `${N(m.user_messages)} 句` } : { statLabel: P(h.stat_label), statValue: P(h.stat_value) };
+  return hit ? { statLabel: 'MONTH LOG · 本月对话', statValue: `${NV(k + '.vol', N(m.user_messages), m.month)} 句` } : { statLabel: P(h.stat_label), statValue: P(h.stat_value) };
 }
 /* 当前（编辑后 + 隐私后 + 胶布后）的内容视图：DOM 与 Canvas 共用 */
 const V = {
   cover: () => ({ title: P(T('cover.title', D.cover.title)), subtitle: P(T('cover.subtitle', D.cover.subtitle)), tagline: P(T('cover.tagline', D.cover.tagline)), badge: P(D.cover.badge), stamp: D.cover.stamp_text }),
   month: m => {
-    const k = 'm' + m.month, h = m.highlight_card;
+    const k = 'm' + m.month, h = m.highlight_card, Q = s => scrub(P(s), m.month);
+    const ts = ticketStat(m, k, h);
     return {
-      theme: P(T(k + '.theme', m.theme_title)),
-      top: [0, 1, 2].map(i => tv(`${k}.t${i}`, P(T(`${k}.t${i}`, m.top_three[i].title)))),
-      det: [0, 1, 2].map(i => tv(`${k}.t${i}`, P(T(`${k}.d${i}`, m.top_three[i].detail)))),
-      notes: m.notes.map((n, i) => { const q = `${k}.n${i}`; return { icon: n.icon, label: tv(q, P(n.label)), value: tv(q, P(n.value)), detail: tv(q, P(T(q, n.detail))) }; }),
-      head: tv(k + '.head', P(T(k + '.head', h.headline))), body: tv(k + '.body', P(T(k + '.body', h.body))),
-      ...ticketStat(m, k, h), kicker: h.kicker, stamp: h.stamp, mood: P(m.mood_tag)
+      theme: Q(T(k + '.theme', m.theme_title)),
+      top: [0, 1, 2].map(i => tv(`${k}.t${i}`, Q(T(`${k}.t${i}`, m.top_three[i].title)))),
+      det: [0, 1, 2].map(i => tv(`${k}.t${i}`, Q(T(`${k}.d${i}`, m.top_three[i].detail)))),
+      notes: m.notes.map((n, i) => { const q = `${k}.n${i}`; return { icon: n.icon, label: tv(q, Q(n.label)), value: tv(q, Q(n.value)), detail: tv(q, Q(T(q, n.detail))) }; }),
+      head: tv(k + '.head', Q(T(k + '.head', h.headline))), body: tv(k + '.body', Q(T(k + '.body', h.body))),
+      statLabel: Q(ts.statLabel), statValue: Q(ts.statValue), kicker: h.kicker, stamp: h.stamp, mood: Q(m.mood_tag)
     };
   },
   arch: () => ({ name: D.insights.archetype.name, en: D.insights.archetype.english_tag, summary: P(T('ins.sum', D.insights.archetype.summary)), traits: D.insights.archetype.traits.map(P) }),
@@ -2575,10 +2791,16 @@ function stampSpec(st) {
   else if (t === 'phase') spec = { icon: [25, 36, 34], txt: [{ c: 'n', s: h.name, top: 8, fs: 14, lh: 18, left: 52 }, { c: 'v', s: `${N(h.messages)} 句 · ${N(h.sessions)} 会话`, top: 28, fs: 11, lh: 14, left: 52 }, { c: 'r', s: role, top: 43, fs: 10, lh: 13, left: 52 }], strip: { top: 60, cw: 8, ch: 5, left: 52 } };
   else if (t === 'special') spec = { icon: [iw / 2, 22, 28], txt: [{ c: 'n', s: h.name, top: 40, fs: 11.5, lh: 15 }, { c: 'v', s: `${N(h.messages)} 句 · ${ms}`, top: 55, fs: 9.5, lh: 13 }, { c: 'r', s: role, top: 68, fs: 9.5, lh: 12 }] };
   else spec = { icon: [iw / 2, 15, 20], txt: [{ c: 'n', s: h.name, top: 27, fs: 11, lh: 14 }, { c: 'v', s: `${N(h.messages)} 句 · ${ms}`, top: 40, fs: 9.5, lh: 12 }, { c: 'r', s: role, top: 52, fs: 9.5, lh: 12 }] };
-  if (k >= 0.99) return spec;
-  spec.icon = [spec.icon[0], sc(spec.icon[1]), Math.max(16, Math.round(spec.icon[2] * k))];
-  spec.txt = spec.txt.map(x => Object.assign({}, x, { top: sc(x.top), fs: Math.max(8.5, Math.round(x.fs * Math.sqrt(k) * 10) / 10), lh: sc(x.lh) }));
-  if (spec.strip) spec.strip = Object.assign({}, spec.strip, { top: sc(spec.strip.top) });
+  const hk = 'h:' + h.id;
+  spec.txt.forEach(x => { if (x.c === 'v') x.s = TP(hk) ? veil(x.s) : scrub(x.s); });
+  if (k < 0.99) {
+    spec.icon = [spec.icon[0], sc(spec.icon[1]), Math.max(16, Math.round(spec.icon[2] * k))];
+    spec.txt = spec.txt.map(x => Object.assign({}, x, { top: sc(x.top), fs: Math.max(8.5, Math.round(x.fs * Math.sqrt(k) * 10) / 10), lh: sc(x.lh) }));
+    if (spec.strip) spec.strip = Object.assign({}, spec.strip, { top: sc(spec.strip.top) });
+  }
+  /* 胶布只压住数字那一行（相对邮票外框），名字和图标照常露出 */
+  const vl = spec.txt.find(x => x.c === 'v');
+  spec.mask = { key: hk, l: (vl.left != null ? vl.left : 2) + 2, t: 4 + vl.top - 3, h: vl.lh + 6 };
   return spec;
 }
 /* 轻度用户版面：只用 1–2 家工作台时，集邮册改成大幅纪念邮票特写（1 家 = 年度唯一搭档，2 家 = 年度双核搭档）。
@@ -2593,7 +2815,7 @@ function featLayout() {
     const quip = P(h.quip) || (am.length >= 2 ? `从 ${am[0]} 月一路陪到 ${am[am.length - 1]} 月，${solo ? '从没换过人' : '分工默契'}` : am.length ? `${am[0]} 月一拍即合，${h.sessions ? `${N(h.sessions)} 次会话随叫随到` : '一起写下这一年'}` : h.sessions ? `全年 ${N(h.sessions)} 次会话，随叫随到` : '这一年的每句指令，都有它接住');
     const pctS = S.privacy ? fuzzText(Math.round(pct) + '%') : Math.round(pct) + '%';
     const base = { h, i, pct, pctS, role, quip, kicker: solo ? 'SOLE PARTNER · 年度唯一搭档' : `DUO · NO.0${i + 1}`, no: solo ? `NO.01 · ${Y}` : '',
-      stats: [[N(h.messages), '句指令'], [N(h.sessions), '次会话'], [am.length ? N(am.length) : '—', '个月陪伴']] };
+      hk: 'h:' + h.id, stats: [[NV('h:' + h.id, N(h.messages)), '句指令'], [NV('h:' + h.id, N(h.sessions)), '次会话'], [am.length ? N(am.length) : '—', '个月陪伴']] };
     if (solo) return Object.assign(base, {
       x: 62, y: 128, w: 368, ht: 440, iw: 360, ih: 432,
       k: { x: 16, top: 12, fs: 9.5, lh: 14 }, rule: 34, icon: [180, 94, 92],
@@ -2621,8 +2843,8 @@ function featLayout() {
   return {
     solo, cards, ring: { cx: 400, cy: 70, size: 108, top: solo ? 'SOLE PARTNER' : 'DUAL CORE', center: solo ? ['唯一', '搭档'] : ['双核', '搭档'] },
     sub: solo ? '全年只认这一位 AI 搭档，给它贴一张大幅纪念邮票' : '两位 AI 搭档撑起了全年，各贴一张大幅纪念邮票',
-    cap: solo ? { top: 584, t: `全年 ${msgs} 句指令、${N(H[0].sessions)} 次会话，都交给了它`, en: `ONE HARNESS · ${H[0].active_months.length || '—'} MONTHS · 100% LOYALTY` }
-      : { top: 606, t: `两位搭档分工接力，合力接住全年 ${msgs} 句指令`, en: '' },
+    cap: solo ? { top: 584, t: scrub(TP('h:' + H[0].id) ? '全年的每一句指令，都交给了它' : `全年 ${msgs} 句指令、${N(H[0].sessions)} 次会话，都交给了它`), en: `ONE HARNESS · ${H[0].active_months.length || '—'} MONTHS · 100% LOYALTY` }
+      : { top: 606, t: scrub(`两位搭档分工接力，合力接住全年 ${msgs} 句指令`), en: '' },
     bar: solo ? null : { x: 34, y: 568, w: 424, h: 10 }
   };
 }
@@ -2799,7 +3021,8 @@ const AW_COLORS = ['#C46D4E', '#5B8A8A', '#7D88A8', '#B88B4A', '#9E5A5A', '#6E9B
 const ed = (k, def, opt = {}) => {
   const tag = opt.tag || 'span';
   if (opt.tp && TP(opt.tp)) return `<${tag} class="${opt.cls ? opt.cls + ' ' : ''}veiled" aria-hidden="true">${veil(T(k, def))}</${tag}>`;
-  const v = S.privacy ? fuzzText(T(k, def)) : T(k, def);
+  const v0 = S.privacy ? fuzzText(T(k, def)) : T(k, def), v = scrub(v0, monthOfKey(k));
+  if (v !== v0) return `<${tag} data-k="${k}" class="${opt.cls ? opt.cls + ' ' : ''}part-veil" title="文中有被胶布遮住的数字，揭下胶布后可编辑">${escv(v)}</${tag}>`;
   return `<${tag} data-k="${k}"${opt.cls ? ` class="${opt.cls}"` : ''}${opt.multi ? ' data-multi="1"' : ''}${S.privacy ? '' : ' contenteditable="true" spellcheck="false"'}>${esc(v)}</${tag}>`;
 };
 const TAPE_COLORS = ['#E3A897', '#8DB3A6', '#E2B46C', '#C9C3E0', '#A9C4D9', '#E8C9A0'];
@@ -2808,13 +3031,15 @@ const tape = (cls, color, style) => `<div class="tape ${cls}" style="--tc:${colo
 let freshTape = '';
 const TAPE_ICON = '<svg viewBox="0 0 20 20" aria-hidden="true"><g transform="rotate(-18 10 10)"><path d="M1.5 6.8 3.6 8.4 1.5 10 3.6 11.6 1.5 13.2H18.5L16.4 11.6 18.5 10 16.4 8.4 18.5 6.8Z" fill="#E9B8A4" stroke="#3B2F2A" stroke-width="1.1" stroke-linejoin="round"/><path d="M6.5 7.4 8.6 12.6M10.4 7.4 12.5 12.6M14.3 7.4 16.2 12.2" stroke="#fff" stroke-width="1.3" opacity=".85"/></g></svg>';
 const tpBtn = k => `<button class="tp-btn" data-tp-on="${k}" aria-label="贴胶布">${TAPE_ICON}</button>`;
-function maskHTML(k, base, strips = 1) {
+function maskHTML(k, base, strips = 1, style = '') {
   const kind = tapeKind(k), col = tapeColor(k, base), t = tapeTilt(k);
   const ss = Array.from({ length: strips }, (_, i) => `<div class="mt-b" style="--r:${(i ? -t * .7 + .6 : t).toFixed(2)}deg;--d:${i * .07}s"><div class="mt-s">${i ? '' : `<span class="mt-w">${TAPE_WORDS[kind]}</span><span class="mt-h" aria-hidden="true"><span class="hb">轻点撕开</span><span class="kb">Del 撕开</span><span class="ha">↗</span><span class="kb kb2">· ↵ 换款</span></span>`}</div>${i ? '' : '<i class="mt-lift"></i>'}</div>`).join('');
   /* 注意：奖项卡会对 `data-tp-off="k" style="` 这段子串做字符串替换来定位，改标记时保持它连续 */
-  return `<div class="mtape k${kind}${freshTape === k ? ' fresh' : ''}" data-tp-off="${k}" style="--tc:${col}" role="button" tabindex="0" aria-label="已贴胶布：点按或按 Delete 撕开，回车换一款">${ss}<i class="mt-sw" data-tp-swap="${k}" title="换一款胶布"></i></div>`;
+  return `<div class="mtape k${kind}${freshTape === k ? ' fresh' : ''}" data-tp-off="${esc(k)}" style="${style}--tc:${col}" role="button" tabindex="0" aria-label="已贴胶布：点按或按 Delete 撕开，回车换一款">${ss}<i class="mt-sw" data-tp-swap="${esc(k)}" title="换一款胶布"></i></div>`;
 }
 const tpz = (k, base, strips) => (TP(k) ? maskHTML(k, base, strips) : tpBtn(k));
+/* 数字槽位：未贴时只留一枚隐形锚点（无按钮、不占位、不抢文字点击），拿起胶布悬停才亮虚线框；贴上后与文字胶布同款，可撕可换 */
+const tpn = (k, base, strips, style) => (TP(k) ? maskHTML(k, base, strips, style) : `<i class="tp-nh" data-tp-on="${esc(k)}" hidden></i>`);
 const tpBase = (c, a = .42) => mix(c, '#ffffff', a);
 const DEF_STK_POS = [{ x: 74, y: 3, r: 8 }, { x: 78, y: 55, r: -10 }, { x: 74, y: 78, r: 6 }];
 function stickerPos(m, i) {
@@ -2823,14 +3048,16 @@ function stickerPos(m, i) {
 }
 
 /* v3：封面右下角的 Token 段位火漆章（总吞吐 + 段位），无 Token 数据时退回版次章 */
+/* 胶布：段位章（ov.badge）贴上 → 退回版次章再压一条胶布；只贴总 Token（ov.tok）→ 章心换成段位字，不露数字 */
 function coverSealSpec() {
-  if (!hasTokens()) return null;
+  if (!hasTokens() || TP('ov.badge')) return null;
   const tb = D.overview.token_breakdown, bd = tokenBadge();
+  if (TP('ov.tok')) return { top: bd.en.slice(0, 22), bottom: 'TOKENS · AI FLIPYEAR', center: bd.ring.slice(0, 3), sub: '', small: 1 };
   return { top: bd.en.slice(0, 22), bottom: 'TOKENS · AI FLIPYEAR', center: [TK(tb.total_tokens).replace(' ', '')], sub: bd.zh.replace(/\s*Token\s*/i, ' ').trim().slice(0, 9) };
 }
 function coverSeal() {
   const o = coverSealSpec(); if (!o) return '';
-  return ringStampSVG({ size: 140, color: '#E9CF8B', top: o.top, bottom: o.bottom, center: o.center, centerSize: 19, sub: o.sub, fill: 'rgba(20,32,29,.28)' });
+  return ringStampSVG({ size: 140, color: '#E9CF8B', top: o.top, bottom: o.bottom, center: o.center, centerSize: o.small ? 15 : 19, sub: o.sub, fill: 'rgba(20,32,29,.28)' });
 }
 function renderCover() {
   const c = V.cover();
@@ -2843,7 +3070,7 @@ function renderCover() {
     <div class="cv-label"><div class="cv-title">${ed('cover.title', D.cover.title)}</div><div class="cv-sub">${ed('cover.subtitle', D.cover.subtitle)}</div></div>
     <div class="cv-tag">${ed('cover.tagline', D.cover.tagline, { multi: 1 })}</div>
     <div class="cv-badge">${badge}</div>
-    <div class="cv-stamp">${stamp}</div>
+    <div class="cv-stamp${hasTokens() ? ' tpz' : ''}">${stamp}${hasTokens() ? tpn('ov.badge', '#D9C49E') : ''}</div>
 `
   };
 }
@@ -2859,9 +3086,15 @@ function tocRows() {
   if (hasRoster()) rows.push({ go: 'ros', n: '✦', z: '通讯录', t: P(`${D.overview.harnesses_journey.length} 家工作台${D.overview.models_journey.length ? ` · ${D.overview.models_journey.length} 个模型` : ''}`) });
   D.months.forEach(m => rows.push({ go: 'm' + m.month, m }));
   if (hasMake()) rows.push({ go: 'cre', n: '✂', z: '造物', t: '造物清单 · 进化弧线 · 梗换算' });
-  if (hasFuel()) rows.push({ go: 'fuel', n: '◎', z: '算力', t: hasTokens() ? P(`${TK(D.overview.total_tokens)} Token · 收发回执 · 技能榜`) : '技能榜 · 动手统计' });
+  if (hasFuel()) rows.push({ go: 'fuel', n: '◎', z: '算力', t: hasTokens() ? (TP('ov.tok') ? '收发回执 · 算力水位 · 技能榜' : P(`${TK(D.overview.total_tokens)} Token · 收发回执 · 技能榜`)) : '技能榜 · 动手统计' });
   rows.push({ go: 'ins', n: '★', z: '洞察', t: '人格 · 颁奖礼 · 生物钟' }, { go: 'vo', n: '❝', z: '暗号', t: '指挥风格 · 高频暗号' });
   return rows;
+}
+/* 目录四格：值 / 标签 / 胶布键（DOM 与 Canvas 共用） */
+function tocStats() {
+  const ov = D.overview, f = (k, n, fm = N) => NV(k, fm(n));
+  return [hasTokens() ? [f('ov.tok', ov.total_tokens, TK), 'Token 总吞吐', 'ov.tok', TP('ov.badge') || TP('ov.tok') ? '' : tokenBadge().zh] : [f('ov.sess', ov.total_sessions), '次会话', 'ov.sess'],
+    [f('ov.msg', ov.total_user_messages), '条指令', 'ov.msg'], [f('ov.days', ov.total_active_days), '个活跃天', 'ov.days'], [f('ov.streak', ov.longest_streak_days), '天最长连更', 'ov.streak']];
 }
 function renderToc(pageNo) {
   const ov = D.overview;
@@ -2874,18 +3107,13 @@ function renderToc(pageNo) {
   }).join('');
   return {
     cls: 'page', html: `<div class="pg"><div class="runhead">CONTENTS</div>
-    <div class="pro-h">Contents<small>目录 · 我和 AI 的 ${Y}${ov.total_sessions ? ` · ${esc(N(ov.total_sessions))} 次会话` : ''}</small></div>
-    <div class="stats4">
-      ${hasTokens() ? `<div class="st" title="${esc(tokenBadge().zh)}"><b>${esc(TK(ov.total_tokens))}</b><span>Token 总吞吐</span></div>` : `<div class="st"><b>${N(ov.total_sessions)}</b><span>次会话</span></div>`}
-      <div class="st"><b>${N(ov.total_user_messages)}</b><span>条指令</span></div>
-      <div class="st"><b>${N(ov.total_active_days)}</b><span>个活跃天</span></div>
-      <div class="st"><b>${N(ov.longest_streak_days)}</b><span>天最长连更</span></div>
-    </div>
+    <div class="pro-h">Contents<small>目录 · 我和 AI 的 ${Y}${ov.total_sessions && !TP('ov.sess') ? ` · ${esc(N(ov.total_sessions))} 次会话` : ''}</small></div>
+    <div class="stats4">${tocStats().map(([v, l, k, tip]) => `<div class="st tpz"${tip ? ` title="${esc(tip)}"` : ''}><b>${escv(v)}</b><span>${l}</span>${tpn(k, '#E8C9A0')}</div>`).join('')}</div>
     <ul class="toc">${rows}</ul><div class="folio">${pageNo}</div></div>`
   };
 }
 function calHTML(m) {
-  const mx = monthMax(m), r = rnd('cal' + m.month);
+  const mx = monthMax(m), r = rnd('cal' + m.month), vk = `m${m.month}.vol`, vt = TP(vk);
   let cells = '';
   for (let i = 0; i < m.first_weekday; i++) cells += '<div class="cd"></div>';
   for (let d = 1; d <= m.days_in_month; d++) {
@@ -2895,15 +3123,16 @@ function calHTML(m) {
       const k = Math.sqrt(n / mx);
       const s = S.privacy ? 28 : Math.round(20 + 13 * k), a = S.privacy ? .72 : (.42 + .55 * k).toFixed(2);
       const pk = !S.privacy && m.peak_day && m.peak_day.day === d;
-      const tip = S.privacy ? '' : ` data-tip="${m.month} 月 ${d} 日 · ${n} 句${pk ? ' · 本月峰值' : ''}"`;
+      const tip = S.privacy || vt ? '' : ` data-tip="${m.month} 月 ${d} 日 · ${n} 句${pk ? ' · 本月峰值' : ''}"`;
       cells += `<div class="cd on"${tip}><i class="wc" style="--s:${s}px;--a:${a};--r:${rot}deg"></i><span>${d}</span>${pk ? `<svg class="pk" viewBox="0 0 24 24"><path d="${STAR_PATH}" fill="#F2C14E" stroke="#3B2F2A" stroke-width="1.6" stroke-linejoin="round"/></svg>` : ''}</div>`;
     } else cells += `<div class="cd"><span>${d}</span></div>`;
   }
   const pk = m.peak_day;
   const legend = m.status === 'quiet'
     ? `<span>这一页留白 · 静待开机</span><span><b>0</b> 句</span>`
-    : `<span>● 活跃 <b>${S.privacy ? fuzzyNum(m.active_days) : m.active_days}</b> 天${pk && !S.privacy ? ` &nbsp;★ 峰值 ${m.month}.${pad2(pk.day)}` : ''}</span><span>本月 <b>${N(m.user_messages)}</b> 句</span>`;
-  return `<div class="cal"><div class="cal-h"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div><div class="cal-g">${cells}</div><div class="cal-legend">${legend}</div></div>`;
+    : `<span>● 活跃 <b>${esc(NV(vk, S.privacy ? fuzzyNum(m.active_days) : String(m.active_days), m.month))}</b> 天${pk && !S.privacy ? ` &nbsp;★ 峰值 ${m.month}.${pad2(pk.day)}` : ''}</span><span>本月 <b>${esc(NV(vk, N(m.user_messages), m.month))}</b> 句</span>`;
+  const z = m.status === 'quiet' || !numFacts()[vk] ? '' : ' tpz';
+  return `<div class="cal"><div class="cal-h"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div><div class="cal-g">${cells}</div><div class="cal-legend${z}">${legend}${z ? tpn(vk, tpBase(m.accent_color)) : ''}</div></div>`;
 }
 function renderMonthL(m, pageNo) {
   const v = V.month(m), k = 'm' + m.month;
@@ -2913,7 +3142,7 @@ function renderMonthL(m, pageNo) {
     cls: 'page ml' + (m.status === 'quiet' ? ' quiet' : ''), style: `--accent:${m.accent_color};--wash:${wash}`,
     html: `<div class="pg"><div class="runhead">${Y} · NO.${pad2(m.month)}</div>
     <div class="ml-en">${esc(m.en_name)}</div>
-    <div class="ml-zh"><b>${esc(m.zh_name)}</b><span class="dot"></span>${ed(k + '.theme', m.theme_title)}${v.mood ? `<span class="mood">${esc(v.mood)}</span>` : ''}</div>
+    <div class="ml-zh"><b>${esc(m.zh_name)}</b><span class="dot"></span>${ed(k + '.theme', m.theme_title)}${v.mood ? `<span class="mood">${escv(v.mood)}</span>` : ''}</div>
     <div class="t3"><div class="t3-h">${starSVG()}<span>本月最重要的 3 件事</span></div>
       <ol>${[0, 1, 2].filter(i => i < m.t3n || Object.prototype.hasOwnProperty.call(S.edits, `${k}.t${i}`)).map(i => { const it = m.top_three[i], q = `${k}.t${i}`, hasD = it.detail || Object.prototype.hasOwnProperty.call(S.edits, `${k}.d${i}`); return `<li class="tpz${TP(q) ? ' taped' : ''}"><span class="n">${i + 1}</span><div class="ti">${ed(`${k}.t${i}`, it.title, { cls: 'tt', tp: q })}${hasD ? ed(`${k}.d${i}`, it.detail, { cls: 'td', tp: q }) : ''}</div>${tpz(q, tpBase(m.accent_color))}</li>`; }).join('')}</ol></div>
     ${calHTML(m)}${stk}<div class="folio">${pageNo}</div></div>`
@@ -2935,20 +3164,20 @@ function photoBg(m) {
   return `radial-gradient(70% 60% at 28% 26%, ${rgba(mix(a, '#ffffff', .5), .95)}, transparent 70%),radial-gradient(60% 55% at 82% 84%, ${rgba(mix(a, '#ffffff', .2), .55)}, transparent 70%),linear-gradient(165deg, ${mix(a, '#ffffff', .78)}, ${mix(a, '#ffffff', .48)})`;
 }
 function crewTagHTML(m) {
-  const cr = m.crew, off = m.status === 'quiet' || !cr.harnesses.length;
+  const cr = m.crew, off = m.status === 'quiet' || !cr.harnesses.length, ck = `m${m.month}.crew`, cz = !off && numFacts()[ck];
   const str = `<svg class="crew-str" viewBox="0 0 44 50" aria-hidden="true"><path d="M12 48 C 4 30, 32 22, 24 1" fill="none" stroke="#B5432F" stroke-width="1.7" stroke-linecap="round"/><path d="M16 48 C 11 33, 36 24, 31 3" fill="none" stroke="#C8B38C" stroke-width="1.4" stroke-linecap="round" opacity=".85"/></svg>`;
   const body = off
     ? `<div class="crew-k">CREW · 本月搭档</div><div class="crew-off">休整中<br><small style="font-family:var(--f-type);font-size:9.5px;letter-spacing:.2em">OFF DUTY</small></div>`
-    : `<div class="crew-k">CREW · 本月搭档</div>${cr.harnesses.map((h, i) => `<div class="crew-h">${iconBadge('h', h.id, 24, { label: h.name })}<div class="nm"><b>${esc(h.name)}</b><small>${i === 0 ? '主力' : '搭档'}${h.messages != null ? ' · ' + N(h.messages) + ' 句' : ''}</small></div></div>`).join('')}${cr.models.length ? `<div class="crew-x"><span>×</span></div>${cr.models.map(x => `<div class="crew-m">${iconBadge('m', x.vendor, 15, { label: x.name })}<span>${esc(x.name)}</span></div>`).join('')}` : ''}`;
-  return `<div class="crew" title="本月 Harness × Model 搭档">${str}<div class="crew-in"><div class="crew-hole"></div>${body}</div></div>`;
+    : `<div class="crew-k">CREW · 本月搭档</div>${cr.harnesses.map((h, i) => `<div class="crew-h">${iconBadge('h', h.id, 24, { label: h.name })}<div class="nm"><b>${esc(h.name)}</b><small>${i === 0 ? '主力' : '搭档'}${h.messages != null ? ' · ' + esc(NV(ck, N(h.messages), m.month)) + ' 句' : ''}</small></div></div>`).join('')}${cr.models.length ? `<div class="crew-x"><span>×</span></div>${cr.models.map(x => `<div class="crew-m">${iconBadge('m', x.vendor, 15, { label: x.name })}<span>${esc(x.name)}</span></div>`).join('')}` : ''}`;
+  return `<div class="crew${cz ? ' tpz' : ''}" title="本月 Harness × Model 搭档">${str}<div class="crew-in"><div class="crew-hole"></div>${body}</div>${cz ? tpn(ck, '#E2CFA6', 1, `left:8px;right:8px;top:46px;bottom:auto;height:${cr.harnesses.length * 32}px;`) : ''}</div>`;
 }
 function notesHTML(m, v) {
   if (!v.notes.length) return '';
   const k = 'm' + m.month;
-  return `<div class="mnotes">${v.notes.map((n, i) => `<div class="mn tpz${i ? ' b' : ''}">${i ? '' : tape('t3', '#E2B46C', 'left:50%;top:-10px;width:58px;height:18px;transform:translateX(-50%) rotate(-4deg)')}${artSVG(artLayers(n.icon), { diecut: true, cls: 'ic' })}<div class="mk">${esc(n.label)}</div><div class="mv">${esc(n.value)}</div>${ed(`${k}.n${i}`, m.notes[i].detail, { tag: 'div', cls: 'md', tp: `${k}.n${i}` })}${tpz(`${k}.n${i}`, tpBase(m.accent_color), 2)}</div>`).join('')}</div>`;
+  return `<div class="mnotes">${v.notes.map((n, i) => `<div class="mn tpz${i ? ' b' : ''}">${i ? '' : tape('t3', '#E2B46C', 'left:50%;top:-10px;width:58px;height:18px;transform:translateX(-50%) rotate(-4deg)')}${artSVG(artLayers(n.icon), { diecut: true, cls: 'ic' })}<div class="mk">${escv(n.label)}</div><div class="mv">${escv(n.value)}</div>${ed(`${k}.n${i}`, m.notes[i].detail, { tag: 'div', cls: 'md', tp: `${k}.n${i}` })}${tpz(`${k}.n${i}`, tpBase(m.accent_color), 2)}</div>`).join('')}</div>`;
 }
 function renderMonthR(m, pageNo) {
-  const v = V.month(m), k = 'm' + m.month, quiet = m.status === 'quiet';
+  const v = V.month(m), k = 'm' + m.month, quiet = m.status === 'quiet', vk = k + '.vol', vz = !quiet && !!numFacts()[vk];
   const tape1 = TAPE_COLORS[m.month % 6], tape2 = TAPE_COLORS[(m.month + 3) % 6];
   return {
     cls: 'page mr' + (quiet ? ' quiet' : ''), style: `--accent:${m.accent_color}`,
@@ -2961,10 +3190,10 @@ function renderMonthR(m, pageNo) {
     ${crewTagHTML(m)}
     <div class="note tpz"><div class="clip"></div><div class="note-b">${ed(k + '.body', m.highlight_card.body, { tag: 'div', multi: 1, tp: k + '.body' })}</div>${tpz(k + '.body', tpBase(m.accent_color), 2)}</div>
     ${notesHTML(m, v)}
-    <div class="ticket"><div class="tk-main"><div class="tk-l">${esc(v.statLabel)}</div><div class="tk-v">${esc(v.statValue)}</div>
-      <div class="tk-m"><span><b>${N(m.sessions)}</b>会话</span><span><b>${N(m.user_messages)}</b>句</span><span><b>${S.privacy ? fuzzyNum(m.active_days) : m.active_days}</b>天</span></div></div>
+    <div class="ticket"><div class="tk-main"><div class="tk-l">${escv(v.statLabel)}</div><div class="tk-v">${escv(v.statValue)}</div>
+      <div class="tk-m${vz ? ' tpz' : ''}"><span><b>${esc(NV(vk, N(m.sessions), m.month))}</b>会话</span><span><b>${esc(NV(vk, N(m.user_messages), m.month))}</b>句</span><span><b>${esc(NV(vk, S.privacy ? fuzzyNum(m.active_days) : String(m.active_days), m.month))}</b>天</span>${vz ? tpn(vk, '#E8C9A0') : ''}</div></div>
       <div class="tk-rh"><div class="tk-l">DAILY RHYTHM</div>${quiet ? '<div style="flex:1;border-bottom:1.5px dashed rgba(90,60,30,.3);margin-bottom:12px"></div>' : rhythmBars(m)}</div>
-      ${hasTokens() ? `<div class="tk-stub tok" title="当月算力邮戳：本月 Token 吞吐">${tokenMarkSVG(m)}</div>` : `<div class="tk-stub">ADMIT ONE · ${pad2(m.month)}</div>`}</div>
+      ${hasTokens() && !TP(vk) ? `<div class="tk-stub tok" title="当月算力邮戳：本月 Token 吞吐">${tokenMarkSVG(m)}</div>` : `<div class="tk-stub">ADMIT ONE · ${pad2(m.month)}</div>`}</div>
     ${hasTokens() ? '' : postmarkSVG(m, quiet ? '#8E8378' : '#B4493B')}
     <div class="folio">${pageNo}</div></div>`
   };
@@ -3009,7 +3238,8 @@ function renderFeatL(pageNo) {
     const stats = c.stats.map((s, j) => `<div class="fsv" style="left:${c.k.x + j * cw3}px;width:${cw3}px;top:${c.st.top}px;height:${c.st.h}px"><b style="font-size:${c.st.fit[j]}px;line-height:${c.st.vfs + 4}px">${esc(s[0])}</b><small style="font-size:${c.st.lfs}px;line-height:${c.st.lfs + 6}px">${s[1]}</small></div>`).join('');
     const strip = `<div class="fms" style="left:${sl}px;top:${sp.top}px;gap:${sp.gap}px" title="${monthsSpan(h.active_months)}">${Array.from({ length: 12 }, (_, m) => `<i class="${h.active_months.includes(m + 1) ? 'on' : ''}" style="width:${sp.cw}px;height:${sp.ch}px"></i>`).join('')}</div>`
       + `<div class="fmd" style="left:${sl}px;top:${sp.dtop}px;gap:${sp.gap}px;font-size:${sp.dfs}px;line-height:${sp.dfs + 3}px">${Array.from({ length: 12 }, (_, m) => `<span style="width:${sp.cw}px">${m + 1}</span>`).join('')}</div>`;
-    return `<div class="stamp fst" style="left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.ht}px;--sb:${mix(col, '#FFFEF8', .5)};--sw:${rgba(col, .12)};--sw2:${rgba(col, .16)};--sv:${col}" title="${esc(h.name)}"><div class="si">
+    const fm = tpn(c.hk, tpBase(col, .4), 1, `left:${4 + c.k.x - 4}px;right:${4 + c.k.x - 4}px;top:${4 + c.st.top - 2}px;bottom:auto;height:${c.st.h + 4}px;`);
+    return `<div class="stamp fst tpz" style="left:${c.x}px;top:${c.y}px;width:${c.w}px;height:${c.ht}px;--sb:${mix(col, '#FFFEF8', .5)};--sw:${rgba(col, .12)};--sw2:${rgba(col, .16)};--sv:${col}" title="${esc(h.name)}"><div class="si">
       <div class="fk" style="left:${c.k.x}px;top:${c.k.top}px;font-size:${c.k.fs}px;line-height:${c.k.lh}px">${esc(c.kicker)}</div>${c.no ? `<div class="fk" style="right:${c.k.x}px;top:${c.k.top}px;font-size:${c.k.fs}px;line-height:${c.k.lh}px">${esc(c.no)}</div>` : ''}
       <div class="frule" style="top:${c.rule}px"></div>
       ${iconBadge('h', h.id, is, { label: h.name, style: `left:${ix - is / 2}px;top:${iy - is / 2}px` })}
@@ -3019,13 +3249,13 @@ function renderFeatL(pageNo) {
       <div class="fqw" style="left:${c.q.side}px;right:${c.q.side}px;top:${c.q.top}px;height:${c.q.h}px"><div class="fq" style="font-size:${c.q.fs}px;line-height:${c.q.lh}px;-webkit-line-clamp:${c.q.max}">「${esc(c.quip)}」</div></div>
       <div class="fk" style="left:${c.k.x}px;top:${c.foot.top + c.foot.dfs - c.foot.fs - 4}px;font-size:${c.foot.fs}px;line-height:${c.foot.fs + 4}px">AI FLIPYEAR · ${Y}</div>
       <div class="fden" style="right:${c.k.x}px;top:${c.foot.top}px;font-size:${c.foot.fit}px;line-height:${c.foot.dfs + 4}px">${esc(c.pctS)}</div>
-    </div></div>`;
+    </div>${fm}</div>`;
   }).join('');
   const r = F.ring, ring = `<div class="fpm" style="left:${r.cx - r.size / 2}px;top:${r.cy - r.size / 2}px;width:${r.size}px;height:${r.size}px;transform:rotate(-12deg)">${ringStampSVG({ size: r.size, color: '#B4493B', top: r.top, bottom: `AI FLIPYEAR · ${Y}`, center: r.center, centerSize: 14 })}</div>`;
   const amp = F.solo ? '' : `<div class="famp" style="left:${246 - 18}px;top:${128 + 4 + F.cards[0].icon[1] - 18}px">&amp;</div>`;
   const bar = F.bar ? `<div class="fbar" style="left:${F.bar.x}px;top:${F.bar.y}px;width:${F.bar.w}px">${F.cards.map(c => `<i style="width:${c.pct}%;background:${c.h.color}"></i>`).join('')}</div>`
     + F.cards.map((c, j) => `<div class="fcap" style="${j ? 'right:42px' : 'left:34px'};top:${F.bar.y + 16}px;max-width:205px;overflow:hidden;text-overflow:ellipsis;font:11px/14px var(--f-sans);color:var(--ink2)">${esc(c.h.name)} · ${esc(c.pctS)}</div>`).join('') : '';
-  const cap = `<div class="fcap" style="left:34px;right:42px;top:${F.cap.top}px;font:15px/20px var(--f-hand);color:var(--ink)">${esc(F.cap.t)}</div>${F.cap.en ? `<div class="fcap" style="left:34px;right:42px;top:${F.cap.top + 26}px;font:9.5px/12px var(--f-type);letter-spacing:.2em;color:var(--ink3)">${esc(F.cap.en)}</div>` : ''}`;
+  const cap = `<div class="fcap" style="left:34px;right:42px;top:${F.cap.top}px;font:15px/20px var(--f-hand);color:var(--ink)">${escv(F.cap.t)}</div>${F.cap.en ? `<div class="fcap" style="left:34px;right:42px;top:${F.cap.top + 26}px;font:9.5px/12px var(--f-type);letter-spacing:.2em;color:var(--ink3)">${esc(F.cap.en)}</div>` : ''}`;
   return {
     cls: 'page', html: `<div class="pg"><div class="runhead">CREW DIRECTORY · ${Y}</div>
     ${headHTML('HARNESS · 搭档通讯录', '工作台集邮册', esc(F.sub), true)}
@@ -3041,7 +3271,8 @@ function renderRosL(pageNo) {
     const txt = sp.txt.map(t => `<div class="t st-${t.c}${t.left != null ? ' l' : ''}" style="top:${t.top}px;font-size:${t.fs}px;line-height:${t.lh}px${t.left != null ? `;left:${t.left}px` : ''}">${esc(t.s)}</div>`).join('');
     const strip = sp.strip ? (() => { const n = 12, tw = n * sp.strip.cw + (n - 1) * 2, left = sp.strip.center ? (st.w - 8 - tw) / 2 : sp.strip.left; return `<div class="mstrip" style="left:${left}px;top:${sp.strip.top}px" title="${monthsSpan(h.active_months)}">${Array.from({ length: n }, (_, i) => `<i class="${h.active_months.includes(i + 1) ? 'on' : ''}" style="width:${sp.strip.cw}px;height:${sp.strip.ch}px"></i>`).join('')}</div>`; })() : '';
     const [ix, iy, is] = sp.icon;
-    return `<div class="stamp" style="left:${st.x}px;top:${st.y}px;width:${st.w}px;height:${st.ht}px;--sb:${mix(c, '#FFFEF8', .5)};--sw:${rgba(c, .1)};--sv:${c}" title="${esc(h.name + (h.quip ? ' · ' + P(h.quip) : ''))}"><div class="si">${iconBadge('h', h.id, is, { label: h.name, style: `left:${ix - is / 2}px;top:${iy - is / 2}px` })}${txt}${strip}</div></div>`;
+    const mk = sp.mask;
+    return `<div class="stamp tpz" style="left:${st.x}px;top:${st.y}px;width:${st.w}px;height:${st.ht}px;--sb:${mix(c, '#FFFEF8', .5)};--sw:${rgba(c, .1)};--sv:${c}" title="${esc(h.name + (h.quip ? ' · ' + P(h.quip) : ''))}"><div class="si">${iconBadge('h', h.id, is, { label: h.name, style: `left:${ix - is / 2}px;top:${iy - is / 2}px` })}${txt}${strip}</div>${tpn(mk.key, tpBase(c, .4), 1, `left:${mk.l}px;right:4px;top:${mk.t}px;bottom:auto;height:${mk.h}px;`)}</div>`;
   }).join('');
   const more = H.length - L.stamps.length;
   return {
@@ -3085,6 +3316,8 @@ function migHTML(L) {
   });
   return `<div class="mig">${o.join('')}</div>`;
 }
+/* 模型用量一行：DOM / Canvas / 长图共用 */
+const mdlLine = m => { const k = mdlKey(m), s = `${N(m.sessions)} 会话${m.tokens ? ' · ' + P(bigZh(m.tokens)) : ''}`; return TP(k) ? veil(s) : scrub(s); };
 /* ---- 搭档通讯录 · 右：模型图鉴 ---- */
 function renderRosR(pageNo) {
   const M = D.overview.models_journey, PL = rosRPlan();
@@ -3092,11 +3325,12 @@ function renderRosR(pageNo) {
   const A = PL.A;
   const rows = A.rows.map(r => {
     const m = r.m, vc = vColor(m.vendor), hs = m.harnesses.slice(0, 3);
-    return `<div class="mrow" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;--vc:${vc}" title="${esc(m.name + (m.quip ? ' · ' + P(m.quip) : '') + (hs.length ? ' · 常搭 ' + hs.map(hName).join(' / ') : ''))}">
+    const mk = mdlKey(m);
+    return `<div class="mrow tpz" style="left:${r.x}px;top:${r.y}px;width:${r.w}px;height:${r.h}px;--vc:${vc}" title="${esc(m.name + (m.quip ? ' · ' + P(m.quip) : '') + (hs.length ? ' · 常搭 ' + hs.map(hName).join(' / ') : ''))}">
       ${iconBadge('m', m.vendor, 22, { label: m.name, style: `top:${Math.round((r.h - 22) / 2) - 1}px` })}
       <div class="mn1">${esc(m.name)}</div><div class="lv">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= m.level ? 'on' : ''}"></i>`).join('')}</div>
-      <div class="mn2">${N(m.sessions)} 会话${m.tokens ? ' · ' + esc(P(bigZh(m.tokens))) : ''}</div>
-      <div class="hs">${hs.map(h => iconBadge('h', h, 14, { label: hName(h) })).join('')}</div></div>`;
+      <div class="mn2">${esc(mdlLine(m))}</div>
+      <div class="hs">${hs.map(h => iconBadge('h', h, 14, { label: hName(h) })).join('')}</div>${tpn(mk, tpBase(vc, .45))}</div>`;
   }).join('');
   const vy = PL.vy, sh = vendorShares(), W = 424;
   let acc = 0, strip = '', labs = '';
@@ -3192,7 +3426,7 @@ function weekHTML(style, h) {
 }
 const hasWeek = () => Object.keys(D.overview.weekday_distribution || {}).length > 0;
 function renderInsR(pageNo) {
-  const facts = V.facts().map((f, i) => `<div class="fact tpz" style="--fc:${['#7D88A8', '#C46D4E', '#5B8A8A', '#B88B4A'][i % 4]};min-height:0;height:90px;padding:10px 12px 8px">${artSVG(artLayers(f.icon), { diecut: true, cls: 'ic' })}<div class="ft">${esc(f.title)}</div><div class="fv">${esc(f.value)}</div><div class="fd">${ed(`fact${i}.d`, D.insights.fun_facts[i].detail, { tp: 'fact' + i })}</div>${tpz('fact' + i, tpBase(['#7D88A8', '#C46D4E', '#5B8A8A', '#B88B4A'][i % 4], .45), 2)}</div>`).join('');
+  const facts = V.facts().map((f, i) => `<div class="fact tpz" style="--fc:${['#7D88A8', '#C46D4E', '#5B8A8A', '#B88B4A'][i % 4]};min-height:0;height:90px;padding:10px 12px 8px">${artSVG(artLayers(f.icon), { diecut: true, cls: 'ic' })}<div class="ft">${escv(f.title)}</div><div class="fv">${escv(f.value)}</div><div class="fd">${ed(`fact${i}.d`, D.insights.fun_facts[i].detail, { tp: 'fact' + i })}</div>${tpz('fact' + i, tpBase(['#7D88A8', '#C46D4E', '#5B8A8A', '#B88B4A'][i % 4], .45), 2)}</div>`).join('');
   const wk = hasWeek(), cw = wk ? 290 : 400;
   const ws = D.overview.weekend_share_pct;
   const kw = kwMode();
@@ -3209,6 +3443,9 @@ function renderInsR(pageNo) {
     <div class="folio">${pageNo}</div></div>`
   };
 }
+/* 段位章：贴上 ov.badge 后退回不带段位的通用章面（DOM / Canvas 共用） */
+const tierSpec = (size, cs) => (TP('ov.badge') ? { size, color: '#B4493B', top: 'AI FLIPYEAR · TOKENS', bottom: `AI FLIPYEAR · ${Y}`, center: [String(Y)], centerSize: cs * 1.5 }
+  : { size, color: '#B4493B', top: tokenBadge().en.slice(0, 24), bottom: `AI FLIPYEAR · ${Y}`, center: tokenBadge().ring, centerSize: cs });
 /* ---- v3 · 算力档案 · 左：算力收发回执 ---- */
 function peakTokenMonth() {
   const pk = D.overview.token_breakdown.peak_month;
@@ -3228,34 +3465,41 @@ function receiptRows() {
 }
 function renderFuelL(pageNo) {
   const tb = D.overview.token_breakdown, st = tokenStory(), bd = tokenBadge(), pk = peakTokenMonth();
-  const groups = receiptRows().map(g => `<div class="r-g">${esc(g.h)} <small>${g.en}</small></div>${g.rows.map(([l, v]) => `<div class="r-row${g.dim ? ' dim' : ''}"><span>${esc(l)}</span><i></i><b>${esc(TK(v))}</b></div>`).join('')}`).join('');
-  const hit = st.hit ? `<div class="r-cut"></div><div class="r-k">CACHE HIT · 缓存命中</div><div class="r-gauge"><span class="bar"><i style="width:${clamp(st.hit, 0, 100)}%"></i></span><b>${esc(P(st.hit + '%'))}</b></div><div class="r-eq" style="font-size:12px;margin-top:3px">代码库被喂成了 AI 的肌肉记忆</div>` : '';
+  const gr = receiptRows(), groups = gr.length ? `<div class="r-grp tpz">${gr.map(g => `<div class="r-g">${esc(g.h)} <small>${g.en}</small></div>${g.rows.map(([l, v]) => `<div class="r-row${g.dim ? ' dim' : ''}"><span>${esc(l)}</span><i></i><b>${esc(NV('ov.split', TK(v)))}</b></div>`).join('')}`).join('')}${tpn('ov.split', '#E2CFA6', 2)}</div>` : '';
+  const hz = TP('ov.hit'), hit = st.hit ? `<div class="r-cut"></div><div class="r-hit tpz"><div class="r-k">CACHE HIT · 缓存命中</div><div class="r-gauge"><span class="bar"><i style="width:${hz ? 0 : clamp(st.hit, 0, 100)}%"></i></span><b>${esc(NV('ov.hit', P(st.hit + '%')))}</b></div>${tpn('ov.hit', '#C9D9CF')}</div><div class="r-eq" style="font-size:12px;margin-top:3px">代码库被喂成了 AI 的肌肉记忆</div>` : '';
   const ev = tokenEquiv();
   const eq = ev ? `<div class="r-cut"></div><div class="r-eq tpz">${ev.taped ? `<span class="veiled" aria-hidden="true">${ev.veil}</span>` : `${esc(ev.pre)}${ev.num ? `<b style="font-family:var(--f-serif);color:#B4493B">${esc(ev.num)}</b>` : ''}${esc(ev.post)}`}${tpz('eq', '#E3A897')}</div>` : '';
   const notes = [ev && ev.note ? '* ' + ev.note : '', untrackedNote() ? '* ' + untrackedNote() : ''].filter(Boolean).join('<br>');
-  const tier = ringStampSVG({ size: 146, color: '#B4493B', top: bd.en.slice(0, 24), bottom: `AI FLIPYEAR · ${Y}`, center: bd.ring, centerSize: 15 });
-  const note = st.ratio ? `<div class="rw-note">${tape('t2', '#8DB3A6', 'left:50%;top:-10px;width:56px;height:18px;transform:translateX(-50%) rotate(-4deg)')}<div class="k">READ : WRITE</div><div class="v">1 : ${esc(S.privacy ? fuzzyNum(st.ratio) : fmt(st.ratio))}</div><div class="d">AI 每亲手写 1 个 Token，先读 ${esc(S.privacy ? fuzzyNum(st.ratio) : fmt(st.ratio))} 个上下文</div></div>` : '';
-  const pkS = pk ? `<div class="pk-stamp">${ringStampSVG({ size: 112, color: '#33504A', top: 'PEAK MONTH', bottom: `${EN_MONTHS[pk.month - 1].toUpperCase()} · ${Y}`, center: [`${pk.month} 月`, TK(pk.tokens).replace(' ', '')], centerSize: 14 })}</div>` : '';
+  const tier = ringStampSVG(tierSpec(146, 15));
+  const rr = NV('ov.rw', S.privacy ? fuzzyNum(st.ratio) : fmt(st.ratio));
+  const note = st.ratio ? `<div class="rw-note tpz">${tape('t2', '#8DB3A6', 'left:50%;top:-10px;width:56px;height:18px;transform:translateX(-50%) rotate(-4deg)')}<div class="k">READ : WRITE</div><div class="v">1 : ${esc(rr)}</div><div class="d">AI 每亲手写 1 个 Token，先读 ${escv(rr)} 个上下文</div>${tpn('ov.rw', '#E8C9A0', 2)}</div>` : '';
+  const pkK = pk ? `m${pk.month}.vol` : '', pkS = pk ? `<div class="pk-stamp${numFacts()[pkK] ? ' tpz' : ''}">${ringStampSVG({ size: 112, color: '#33504A', top: 'PEAK MONTH', bottom: `${EN_MONTHS[pk.month - 1].toUpperCase()} · ${Y}`, center: [`${pk.month} 月`, NV(pkK, TK(pk.tokens).replace(' ', ''))], centerSize: 14 })}${numFacts()[pkK] ? tpn(pkK, '#C9D9CF') : ''}</div>` : '';
   return {
     cls: 'page', html: `<div class="pg"><div class="runhead">TOKEN RECEIPT · ${Y}</div>
     ${headHTML('CHAPTER 03 · 算力档案', '算力收发回执', '一整年喂给 AI、又从 AI 手里接过的 Token', true)}
     <div class="rcpt-w"><div class="rcpt">
       <div class="r-h">AI FLIPYEAR · RECEIPT</div><div class="r-sub">NO.${Y}-TOKEN · 全年结算</div><div class="r-cut"></div>
-      <div class="r-k">TOTAL THROUGHPUT · 全年总吞吐</div><div class="r-big">${esc(TK(tb.total_tokens))}</div><div class="r-en">${esc(TKE(tb.total_tokens))} TOKENS</div>
+      <div class="r-tot tpz"><div class="r-k">TOTAL THROUGHPUT · 全年总吞吐</div><div class="r-big">${esc(NV('ov.tok', TK(tb.total_tokens)))}</div><div class="r-en">${esc(NV('ov.tok', TKE(tb.total_tokens)))} TOKENS</div>${tpn('ov.tok', '#E3A897', 2)}</div>
       ${groups ? `<div class="r-cut"></div>${groups}` : ''}${hit}${eq}
       <div class="r-bc"></div>${notes ? `<div class="r-foot">${esc(notes).replace(/&lt;br&gt;/g, '<br>')}</div>` : ''}
     </div></div>
-    <div class="tier">${tier}</div>${note}${pkS}
+    <div class="tier tpz">${tier}${tpn('ov.badge', '#D9C49E')}</div>${note}${pkS}
     <div class="folio">${pageNo}</div></div>`
   };
+}
+/* 水位页副标题：峰值月与全年总量各自按键降级 */
+function fuelSub() {
+  if (!hasTokens()) return '';
+  const pk = peakTokenMonth(), a = pk && !TP(`m${pk.month}.vol`) ? `${pk.month} 月登顶 ${TK(pk.tokens)}` : '', b = TP('ov.tok') ? '' : `全年 ${TK(D.overview.total_tokens)}`;
+  return scrub(P([a, b].filter(Boolean).join(' · ') || '每个月喂给 AI 的 Token，一管一管量出来'));
 }
 /* ---- v3 · 算力档案 · 右：十二个月算力水位 + 最常召唤的技能 ---- */
 const tokShort = n => { n = +n || 0; if (!n) return '—'; if (S.privacy) return tokTier(n); if (n >= 1e10) return Math.round(n / 1e8) + '亿'; if (n >= 1e8) return (n / 1e8).toFixed(1).replace(/\.0$/, '') + '亿'; if (n >= 1e4) return Math.round(n / 1e4) + '万'; return String(n); };
 function waterSpec(w, h) {
   const mx = Math.max(1, ...D.months.map(m => m.tokens)), pk = peakTokenMonth(), cw = w / 12, top = 28, bot = h - 16, th = bot - top;
   return D.months.map((m, i) => {
-    const k = m.tokens ? Math.max(.03, Math.sqrt(m.tokens / mx)) : 0;
-    return { m, cx: cw * i + cw / 2, tw: Math.min(18, cw * .55), top, bot, th, fh: th * k, peak: !!(pk && pk.month === m.month && m.tokens), label: tokShort(m.tokens) };
+    const tp = TP(`m${m.month}.vol`), k = m.tokens && !tp ? Math.max(.03, Math.sqrt(m.tokens / mx)) : 0;
+    return { m, cx: cw * i + cw / 2, tw: Math.min(18, cw * .55), top, bot, th, fh: th * k, tp, peak: !tp && !!(pk && pk.month === m.month && m.tokens), label: tp ? '' : scrub(tokShort(m.tokens)) };
   });
 }
 function waterSVG(w = 400, h = 158) {
@@ -3304,9 +3548,10 @@ function skillBoardHTML(L, Y0) {
 }
 function renderFuelR(pageNo) {
   const pk = peakTokenMonth(), L = skillList(), mx = Math.max(1, ...L.items.map(i => i.n));
-  const sub = hasTokens() ? P(`${pk ? `${pk.month} 月登顶 ${TK(pk.tokens)} · ` : ''}全年 ${TK(D.overview.total_tokens)}`) : '';
+  const sub = fuelSub();
   let html = headHTML('CHAPTER 03 · 算力水位', '十二个月算力水位', esc(sub), false);
-  html += `<div class="wl"><div class="wl-h"><span>每月 Token 吞吐</span><small>${S.privacy ? 'TIER VIEW' : 'SQRT SCALE · 平方根刻度'}</small></div>${waterSVG(400, 158)}</div>`;
+  const cols = waterSpec(400, 158).filter(c => numFacts()[`m${c.m.month}.vol`] && (c.m.tokens || TP(`m${c.m.month}.vol`))).map(c => { const k = `m${c.m.month}.vol`, cw = 400 / 12; return `<div class="wl-c tpz" style="left:${12 + c.cx - cw / 2}px;top:30px;width:${cw}px;height:158px">${tpn(k, tpBase(c.m.accent_color, .35), 1, `left:${cw / 2 - 19}px;right:auto;width:38px;`)}</div>`; }).join('');
+  html += `<div class="wl"><div class="wl-h"><span>每月 Token 吞吐</span><small>${S.privacy ? 'TIER VIEW' : 'SQRT SCALE · 平方根刻度'}</small></div>${waterSVG(400, 158)}${cols}</div>`;
   if (L.items.length) {
     html += `<div class="sk-h"><span>${L.mode === 'skill' ? '最常召唤的技能' : '最常动用的工具'}</span><small>${L.mode === 'skill' ? 'TOP SKILLS · 按会话去重' : 'TOP TOOLS · 按调用次数'}</small></div>`;
     html += skillBoardHTML(L, 344);
@@ -3329,9 +3574,19 @@ function renderVoice(pageNo) {
     }).join('');
   }
   const words = vo.auto ? D.insights.year_keywords.map(k => `<span>#${esc(P(k))}</span>`) : D.overview.top_catchphrases.slice(0, 10).map(c => `<span>${esc(c.phrase)}${c.count && !S.privacy ? `<em>×${fmt(c.count)}</em>` : ''}</span>`);
-  if (words.length) html += `<div class="vo-w" style="${codes.length ? '' : 'top:120px'}"><div class="k">${vo.auto ? 'KEYWORDS · 年度关键词' : 'HIGH-FREQUENCY WORDS · 高频词条'}</div><div class="ws">${words.join('')}</div></div>`;
+  const lv = lenView();
+  if (lv) html += lenRulerHTML(lv, lenTop(codes.length));
+  if (words.length && (!lv || lenKeepsWords(codes.length))) html += `<div class="vo-w" style="${codes.length ? '' : 'top:120px'}"><div class="k">${vo.auto ? 'KEYWORDS · 年度关键词' : 'HIGH-FREQUENCY WORDS · 高频词条'}</div><div class="ws">${words.join('')}</div></div>`;
   return { cls: 'page', html: `<div class="pg"><div class="runhead">MY VOICE · ${Y}</div>${html}<div class="folio">${pageNo}</div></div>` };
 }
+/* 篇幅尺：一截裁缝软尺，三档占比按比例染色；分型名常驻，尺身与数字由 ov.len 一枚胶布管 */
+function lenRulerHTML(lv, top) {
+  const segs = lv.segs.map(g => `<span style="flex:0 0 ${g.w.toFixed(3)}%;--sc:${g.col}">${g.pct ? `<em>${lenSegLabel(g)}</em>` : ''}</span>`).join('');
+  return `<div class="lr" style="top:${top}px"><div class="lr-h"><span class="k">PROMPT LENGTH · 篇幅尺</span><span class="lr-t" style="--lc:${lv.c}"><b>${esc(lv.name)}</b><small>${esc(lv.motto)}</small></span></div>
+    <div class="lr-b tpz" style="top:${LR.ribDy}px"><div class="lr-tape"><i class="lr-cap"></i><div class="lr-sg">${segs}</div></div><div class="lr-s">${escv(lv.stat)}</div>${tpn('ov.len', '#E8C9A0', 1)}</div></div>`;
+}
+/* 色段放得下才写「短令 32%」，再窄只写比例，更窄留白（宽度按 410 尺身折算，DOM 与 Canvas 同一判定） */
+const lenSegLabel = g => { const px = g.w / 100 * (LR.w - LR.cap); return px >= 66 ? `${g.lab} ${g.pct}` : px >= 30 ? g.pct : ''; };
 function colophonTools() {
   const HJ = D.overview.harnesses_journey, MJ = D.overview.models_journey;
   return HJ.length ? `${HJ.slice(0, 3).map(t => t.name).join(' / ')}${HJ.length > 3 ? P(` 等 ${HJ.length} 家工作台`) : ''}${MJ.length ? P(` · ${MJ.length} 个模型`) : ''}` : '';
@@ -4024,15 +4279,24 @@ function refreshFaceOf(el) {
   face.innerHTML = r.html + inkTag(idx) + (front && i !== NL - 1 ? '<div class="corner"></div>' : '');
   return face;
 }
+/* 数字键有多处分身、还会带动同值遮挡：贴 / 撕 / 换款后所有书页一起重绘（翻页状态不动）；文字键只重绘所在那一面 */
+function refreshAfterTape(k, el) {
+  const face = refreshFaceOf(el);
+  if (isNumKey(k)) $$('.face', leavesEl).forEach(f => { if (f !== face) refreshFaceOf(f); });
+  return face;
+}
+/* 胶布与涂鸦共用一条撤销史，⌘Z 按时间倒序一步步退 */
+const tapeHist = (k, prev) => { Ink.hist.push({ t: 'tape', k, prev }); if (Ink.hist.length > 200) Ink.hist.shift(); };
 function applyTape(k, el) {
   if (document.activeElement && document.activeElement.isContentEditable) document.activeElement.blur();
+  tapeHist(k, S.tape[k]);
   S.tape[k] = (+S.tapePick >= 1 && +S.tapePick <= TAPE_KINDS) ? +S.tapePick : tapeDefault(k); freshTape = k; save();
-  refreshFaceOf(el); freshTape = '';
+  refreshAfterTape(k, el); freshTape = '';
   AU.sfx('tapeOn'); emit('tape');
 }
 function cycleTape(k, el) {
   S.tape[k] = tapeKind(k) % TAPE_KINDS + 1; save();
-  const face = refreshFaceOf(el), nt = face && face.querySelector(`.mtape[data-tp-off="${k}"]`);
+  const face = refreshAfterTape(k, el), nt = face && face.querySelector(`.mtape[data-tp-off="${CSS.escape(k)}"]`);
   if (nt) { nt.classList.add('swap'); nt.focus({ preventScroll: true }); }
   AU.sfx('tapeSwap'); emit('tape');
 }
@@ -4044,8 +4308,9 @@ function peelTape(k, el, refocus) {
   const box = t && t.getBoundingClientRect();
   AU.sfx('tapeOff'); peelGuard.k = k; peelGuard.until = performance.now() + 800;
   setTimeout(() => {
+    if (S.tape[k]) tapeHist(k, S.tape[k]);
     delete S.tape[k]; save();
-    const live = (t && t.isConnected && t) || $(`.mtape[data-tp-off="${k}"]`) || el, face = refreshFaceOf(live); emit('tape');
+    const live = (t && t.isConnected && t) || $(`.mtape[data-tp-off="${CSS.escape(k)}"]`) || el, face = refreshAfterTape(k, live); emit('tape');
     const btn = face && face.querySelector(`[data-tp-on="${CSS.escape(k)}"]`), z = btn && btn.closest('.tpz');
     if (z) {
       /* 只让原先被胶布盖住的子元素淡入，露在胶布外的序号、图标保持不动 */
@@ -4070,7 +4335,7 @@ function setTool(t) {
   if (Tool.cur) { const s = window.getSelection && window.getSelection(); if (s && s.removeAllRanges) s.removeAllRanges(); }
   syncPenClass(); renderToolPanel();
   AU.sfx(Tool.cur === 'tape' ? 'tapeSwap' : Tool.cur === 'pen' ? 'nib' : 'toggle', 1, !!Tool.cur);
-  if (Tool.cur && !Tool.told[Tool.cur]) { Tool.told[Tool.cur] = 1; toast(Tool.cur === 'pen' ? (NO_HOVER.matches ? '铅笔拿起来了：在书页上随手画，再点铅笔放回' : '铅笔拿起来了：在书页上随手画 · ⌘Z 撤销 · Esc 放回') : (NO_HOVER.matches ? '胶带拿起来了：点条目贴上，再点揭下' : '胶带拿起来了：点书页上的条目贴上，再点揭下 · Esc 放回'), 3200); }
+  if (Tool.cur && !Tool.told[Tool.cur]) { Tool.told[Tool.cur] = 1; toast(Tool.cur === 'pen' ? (NO_HOVER.matches ? '铅笔拿起来了：在书页上随手画，再点铅笔放回' : '铅笔拿起来了：在书页上随手画 · ⌘Z 撤销 · Esc 放回') : (NO_HOVER.matches ? '胶带拿起来了：点条目或数字贴上，再点揭下' : '胶带拿起来了：点书页上的条目或数字贴上，再点揭下 · ⌘Z 撤销 · Esc 放回'), 3200); }
 }
 $('#deskTools').addEventListener('click', e => { const b = e.target.closest('.dt'); if (b) { e.stopPropagation(); setTool(b.dataset.tool); } });
 
@@ -4166,7 +4431,8 @@ function inkCommit(k, act) {
 }
 function inkUndo() {
   const h = Ink.hist.pop();
-  if (!h) { toast('没有可以撤销的笔迹'); return false; }
+  if (!h) { toast('没有可以撤销的操作'); return false; }
+  if (h.t === 'tape') return tapeUndo(h);
   const keys = h.t === 'clear' ? h.pages.map(p => p[0]) : [h.k];
   if (h.t === 'add') { const a = S.draw[h.k]; if (a) { a.pop(); if (!a.length) delete S.draw[h.k]; } }
   else if (h.t === 'erase') { const a = S.draw[h.k] || (S.draw[h.k] = []); h.items.slice().sort((p, q) => p[0] - q[0]).forEach(([i, st]) => a.splice(i, 0, st)); }
@@ -4174,6 +4440,18 @@ function inkUndo() {
   keys.forEach(inkRepaint); save(); emit('draw'); renderToolPanel(true); AU.sfx('tap', .7);
   /* 撤的那一笔不在眼前：翻过去让人看见 */
   const i = sideIdxOf(keys[0]); if (i >= 0 && !spreadSides(cur).includes(i)) goTo(spreadOfSide(i));
+  return true;
+}
+/* 撤销一次贴 / 撕：恢复原花色或揭下，全书重绘；那张胶布不在眼前就翻过去让人看见 */
+function tapeUndo(h) {
+  const was = !!S.tape[h.k];
+  if (h.prev) S.tape[h.k] = h.prev; else delete S.tape[h.k];
+  save(); freshTape = h.prev ? h.k : '';
+  $$('.face', leavesEl).forEach(f => refreshFaceOf(f)); freshTape = '';
+  emit('tape'); renderToolPanel(true); AU.sfx(h.prev ? 'tapeOn' : 'tapeOff', .8);
+  toast(was && !h.prev ? '已撤销：胶布揭下了' : '已撤销：胶布贴回去了');
+  const q = CSS.escape(h.k), el = $(`[data-tp-off="${q}"],[data-tp-on="${q}"]`, leavesEl), face = el && el.closest('.face');
+  if (face) { const i = +face.parentElement.dataset.i, idx = 2 * i + (face.classList.contains('front') ? 0 : 1); if (!spreadSides(cur).includes(idx)) goTo(spreadOfSide(idx)); }
   return true;
 }
 function inkClearSpread() {
@@ -4279,7 +4557,7 @@ function renderToolPanel(soft) {
   const keep = soft && el.contains(document.activeElement) ? document.activeElement.dataset.pk : null;
   if (Tool.cur === 'tape') {
     const pick = +S.tapePick || 0;
-    el.innerHTML = `<div class="dp-h"><i></i><b>贴胶布中</b></div><p class="dp-tip">点书页上的条目<br>贴上就遮住<br>再点一下揭下</p>
+    el.innerHTML = `<div class="dp-h"><i></i><b>贴胶布中</b></div><p class="dp-tip">点书页上的条目或数字<br>贴上就遮住，再点揭下<br>⌘Z 撤销上一步</p>
       <div class="dp-k">花色</div><div class="dp-row" role="radiogroup" aria-label="胶带花色">${[0, 1, 2, 3, 4, 5].map(k => `<button class="dp-b dp-tk k${k}" role="radio" data-pk="tk${k}" data-tk="${k}" aria-checked="${pick === k}" title="${k ? TAPE_WORDS[k] : '随条目自动换款'}" aria-label="${k ? '花色 ' + k : '自动花色'}"><i></i></button>`).join('')}</div>
       <div class="dp-cnt">已遮 <b>${tapeCount()}</b> 处</div><button class="dp-put" data-pk="put" data-put>放回胶带<small>Esc</small></button>`;
   } else {
@@ -4524,26 +4802,30 @@ const devScale = x => { const t = x.getTransform ? x.getTransform() : { a: 1, b:
 
 /* --- 中文排版：中文逐字、英文整词、标点不顶行首 --- */
 const NO_START = '，。、；：！？）》」』】,.;:!?)%…—～·”’';
-function tokens(s) { return String(s).match(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|[A-Za-z0-9@#&'’_\-./+%:×]+|\s+|[\s\S]/gu) || []; }
+/* 遮挡空白（U+3000 串）在 JS 正则里也算 \s：单独成一个不可拆的「字」，换行时既不被当空格丢掉、也不被 trimEnd 削掉，行内胶布才能完整落在原位 */
+function tokens(s) { return String(s).match(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|[A-Za-z0-9@#&'’_\-./+%:×]+|\u3000+|\s+|[\s\S]/gu) || []; }
+const allVeil = s => /^[\s\u3000]*$/.test(String(s == null ? '' : s));
 function wrapLines(x, text, maxW, letter = 0) {
   const W = s => x.measureText(s).width + letter * Array.from(s).length;
   const out = [];
+  /* 整段都被大胶布盖住时沿用旧行为（收成一行空白，版面高度不变）；只有文中局部遮挡才把空白当成字 */
+  const whole = allVeil(text), WS = whole ? /^\s+$/ : /^[^\S\u3000]+$/, trimE = whole ? (l => l.trimEnd()) : (l => l.replace(/[^\S\u3000]+$/, ''));
   String(text == null ? '' : text).split('\n').forEach(par => {
     let line = '';
     for (const tk of tokens(par)) {
-      if (!line && /^\s+$/.test(tk)) continue;
+      if (!line && WS.test(tk)) continue;
       const test = line + tk;
       if (W(test) <= maxW) { line = test; continue; }
       if (line && NO_START.includes(tk[0]) && W(test) <= maxW * 1.08) { line = test; continue; }
-      if (/^\s+$/.test(tk)) { out.push(line.trimEnd()); line = ''; continue; }
+      if (WS.test(tk)) { out.push(trimE(line)); line = ''; continue; }
       if (W(tk) > maxW) {
         for (const ch of Array.from(tk)) { if (W(line + ch) > maxW && line) { out.push(line); line = ch; } else line += ch; }
         continue;
       }
-      if (line) out.push(line.trimEnd());
+      if (line) out.push(trimE(line));
       line = tk;
     }
-    out.push(line.trimEnd());
+    out.push(trimE(line));
   });
   while (out.length > 1 && out[out.length - 1] === '') out.pop();
   return out;
@@ -4562,6 +4844,21 @@ function fitText(x, text, o) {
   const lh = (o.lh || 1.5) * size;
   return { lines, size, lh, h: lines.length ? (lines.length - 1) * lh + size * 1.15 : 0 };
 }
+/* 同值遮挡的 Canvas 版：文中被换成空白的数字铺一小截和纸（整句被大胶布盖住的不重复铺） */
+function inlineTape(x, X, Yy, w, h) {
+  x.save(); x.translate(X + w / 2, Yy + h / 2); x.rotate(rad(-1.2));
+  x.beginPath(); x.rect(-w / 2 - 1, -h / 2, w + 2, h); x.save(); x.shadowColor = 'rgba(60,40,20,.25)'; x.shadowBlur = 1.5; x.shadowOffsetY = .8; x.fillStyle = '#E9B8A4'; x.fill(); x.restore();
+  x.clip(); x.fillStyle = 'rgba(255,255,255,.42)';
+  for (let i = -w / 2 - h; i < w / 2 + 2; i += 8) { x.beginPath(); x.moveTo(i, -h / 2); x.lineTo(i + 4, -h / 2); x.lineTo(i + 4 + h, h / 2); x.lineTo(i + h, h / 2); x.closePath(); x.fill(); }
+  x.restore();
+}
+function vText(x, s, X, Yy, part) {
+  x.fillText(s, X, Yy);
+  s = String(s);
+  if (s.indexOf(VEIL) < 0 || (!part && /^[\u3000\s]*$/.test(s))) return;
+  const w = x.measureText(s).width, al = x.textAlign, L = al === 'center' ? X - w / 2 : (al === 'right' || al === 'end') ? X - w : X, em = x.measureText('国').width;
+  s.replace(/\u3000+/g, (m, i) => { inlineTape(x, L + x.measureText(s.slice(0, i)).width, Yy - em * .84, x.measureText(m).width, em * 1.04); return m; });
+}
 function drawText(x, text, o) {
   const f = fitText(x, text, o);
   x.save();
@@ -4569,9 +4866,10 @@ function drawText(x, text, o) {
   x.fillStyle = o.color || '#3B2F2A'; x.textBaseline = 'alphabetic';
   x.textAlign = o.align || 'left';
   const ax = o.align === 'center' ? o.x + o.w / 2 : o.align === 'right' ? o.x + o.w : o.x;
+  const part = !allVeil(text);
   f.lines.forEach((ln, i) => {
     const yy = o.y + f.size * .92 + i * f.lh;
-    if (o.letter) letterText(x, ln, ax, yy, o.letter, o.align); else x.fillText(ln, ax, yy);
+    if (o.letter) letterText(x, ln, ax, yy, o.letter, o.align); else vText(x, ln, ax, yy, part);
   });
   x.restore();
   return f.h;
@@ -4581,7 +4879,8 @@ function letterText(x, s, X, Yy, sp, align = 'left') {
   const tw = ch.reduce((a, c) => a + x.measureText(c).width + sp, -sp);
   let px = align === 'center' ? X - tw / 2 : align === 'right' ? X - tw : X;
   const al = x.textAlign; x.textAlign = 'left';
-  ch.forEach(c => { x.fillText(c, px, Yy); px += x.measureText(c).width + sp; });
+  const part = s.indexOf(VEIL) >= 0 && !/^[\u3000\s]*$/.test(s), em = part ? x.measureText('国').width : 0;
+  ch.forEach(c => { if (part && c === VEIL) inlineTape(x, px, Yy - em * .84, x.measureText(c).width + sp, em * 1.04); else x.fillText(c, px, Yy); px += x.measureText(c).width + sp; });
   x.textAlign = al;
   return tw;
 }
@@ -4592,9 +4891,9 @@ function fitLine(x, text, X, Yy, maxW, o = {}) {
   setFont(x, size, fam, wt, st);
   while (x.measureText(text).width > maxW && size > min) { size -= .5; setFont(x, size, fam, wt, st); }
   x.textAlign = o.align || 'left';
-  if (x.measureText(text).width <= maxW) { x.fillText(text, X, Yy); return { w: x.measureText(text).width, h: size, size }; }
-  const lines = wrapLines(x, text, maxW);
-  lines.forEach((l, i) => x.fillText(l, X, Yy + i * size * 1.2));
+  if (x.measureText(text).width <= maxW) { vText(x, text, X, Yy); return { w: x.measureText(text).width, h: size, size }; }
+  const lines = wrapLines(x, text, maxW), part = !allVeil(text);
+  lines.forEach((l, i) => vText(x, l, X, Yy + i * size * 1.2, part));
   return { w: maxW, h: size * 1.2 * lines.length, size };
 }
 function rrect(x, X, Yy, w, h, r) {
@@ -4808,6 +5107,8 @@ function tapeStrip(x, cx, cy, w, h, rotDeg, color, kind = 1) {
   else { x.fillStyle = 'rgba(59,47,42,.1)'; for (let j = -h / 2; j < h / 2; j += 6) x.fillRect(-w / 2, j, w, 1); }
   x.restore();
 }
+/* 压印小字只在放得下时出现：胶带宽度 ≥ 字宽 + 14（DOM 端由 .mt-s 容器查询执行同一规则） */
+const tapeWordFits = (x, kind, w) => Array.from(TAPE_WORDS[kind]).reduce((a, ch) => a + x.measureText(ch).width + 2, -2) + 14 <= w;
 /* v4 · 局部小胶布（Canvas 版）：与 DOM 同款锯齿撕边、纹样、压印小字和翘角；被遮的文字在视图层已是空白 */
 function cvMask(x, k, X, Yy, w, h, base) {
   const kind = tapeKind(k), col = tapeColor(k, base), tilt = tapeTilt(k), n = h > 58 ? 2 : 1, r = rnd('mask' + k);
@@ -4831,7 +5132,7 @@ function cvMask(x, k, X, Yy, w, h, base) {
     else { x.fillStyle = 'rgba(59,47,42,.13)'; for (let i = L; i < R; i += 7) x.fillRect(i, T0, 1, sh); for (let j = T0; j < B0; j += 7) x.fillRect(L, j, ww, 1); }
     fillPattern(x, grainTex(), L, T0, ww, sh, .55);
     const gl = x.createLinearGradient(0, T0, 0, B0); gl.addColorStop(0, 'rgba(255,255,255,.22)'); gl.addColorStop(.45, 'rgba(255,255,255,0)'); gl.addColorStop(1, 'rgba(0,0,0,.04)'); x.fillStyle = gl; x.fillRect(L, T0, ww, sh);
-    if (!si && ww > 64) { setFont(x, 8.5, 'type', 700); x.fillStyle = kind === 4 ? 'rgba(180,73,59,.78)' : 'rgba(59,47,42,.42)'; letterText(x, TAPE_WORDS[kind], 0, 3, 2, 'center'); }
+    if (!si) { setFont(x, 8.5, 'type', 700); if (tapeWordFits(x, kind, ww)) { x.fillStyle = kind === 4 ? 'rgba(180,73,59,.78)' : 'rgba(59,47,42,.42)'; letterText(x, TAPE_WORDS[kind], 0, 3, 2, 'center'); } }
     x.restore();
     if (si === n - 1) {
       withShadow(x, 'rgba(60,40,20,.35)', 2.5, -1, 2, () => {
@@ -4930,8 +5231,9 @@ function cvCover(x) {
   drawText(x, c.tagline, { x: 84, y: ly + lh + 22, w: PW - 146, size: 13, fam: 'serif', lh: 1.75, maxLines: 3, align: 'center', color: 'rgba(247,236,207,.86)' });
   ringStamp(x, 72 + 66, PH - 64 - 66, 132, { color: '#F1DCA0', top: '★ PERSONA ★', bottom: 'AI COMPANION', center: splitName(c.badge || D.insights.archetype.name, 3), centerSize: 16, fill: 'rgba(158,58,47,.94)', rot: -8, alpha: 1 });
   const seal = coverSealSpec();
-  if (seal) ringStamp(x, PW - 46 - 61, PH - 66 - 61, 122, { color: '#E9CF8B', top: seal.top, bottom: seal.bottom, center: seal.center, centerSize: 16.5, sub: seal.sub, fill: 'rgba(20,32,29,.28)', rot: 12, alpha: .95 });
+  if (seal) ringStamp(x, PW - 46 - 61, PH - 66 - 61, 122, { color: '#E9CF8B', top: seal.top, bottom: seal.bottom, center: seal.center, centerSize: seal.small ? 13 : 16.5, sub: seal.sub, fill: 'rgba(20,32,29,.28)', rot: 12, alpha: .95 });
   else ringStamp(x, PW - 46 - 61, PH - 66 - 61, 122, { color: '#E9CF8B', top: String(c.stamp || '').slice(0, 20), bottom: 'AI · FLIPYEAR', center: [String(Y)], centerSize: 26, sub: 'JOURNAL', rot: 12, alpha: .92 });
+  if (hasTokens() && TP('ov.badge')) { x.save(); x.translate(PW - 46 - 61, PH - 66 - 61); x.rotate(rad(12)); cvMask(x, 'ov.badge', -71, -21, 142, 42, '#D9C49E'); x.restore(); }
 }
 function cvEndpaper(x, left) {
   x.fillStyle = '#E9DFC8'; x.fillRect(0, 0, PW, PH);
@@ -5001,7 +5303,7 @@ function cvOneLine(x, text, X, Yy, maxW, o = {}) {
   setFont(x, size, fam, wt);
   while (x.measureText(text).width > maxW && size > min) { size -= .5; setFont(x, size, fam, wt); }
   if (x.measureText(text).width > maxW) { CV_TRUNC.push(text); const ch = Array.from(text); while (ch.length && x.measureText(ch.join('') + '…').width > maxW) ch.pop(); text = ch.join('') + '…'; }
-  x.textAlign = o.align || 'left'; x.fillText(text, X, Yy);
+  x.textAlign = o.align || 'left'; vText(x, text, X, Yy);
   return x.measureText(text).width;
 }
 function cvLines(x, text, X, Yy, w, o) {
@@ -5010,7 +5312,7 @@ function cvLines(x, text, X, Yy, w, o) {
   if (lines.length < f.lines.length) { CV_TRUNC.push(String(text)); const last = Array.from(lines[lines.length - 1]); setFont(x, f.size, o.fam || 'sans', o.weight || 400); while (last.length && x.measureText(last.join('') + '…').width > w) last.pop(); lines[lines.length - 1] = last.join('') + '…'; }
   setFont(x, f.size, o.fam || 'sans', o.weight || 400); x.fillStyle = o.color || '#3B2F2A'; x.textAlign = o.align || 'left';
   const ax = o.align === 'center' ? X + w / 2 : X;
-  lines.forEach((l, i) => x.fillText(l, ax, Yy + i * f.lh));
+  lines.forEach((l, i) => vText(x, l, ax, Yy + i * f.lh));
   return lines.length * f.lh;
 }
 
@@ -5018,14 +5320,15 @@ function cvToc(x) {
   paper(x, 0, 0, PW, PH);
   cvRunhead(x, 'Contents', false);
   setFont(x, 40, 'en', 400, 'italic'); x.fillStyle = '#33504A'; x.textAlign = 'left'; x.fillText('Contents', 42, 72);
-  setFont(x, 13, 'serif'); x.fillStyle = '#6E5D52'; letterText(x, `目录 · 我和 AI 的 ${Y}${D.overview.total_sessions ? ` · ${N(D.overview.total_sessions)} 次会话` : ''}`, 42, 96, 3.6);
-  const ov = D.overview, st = [hasTokens() ? [TK(ov.total_tokens), 'Token 总吞吐'] : [N(ov.total_sessions), '次会话'], [N(ov.total_user_messages), '条指令'], [N(ov.total_active_days), '个活跃天'], [N(ov.longest_streak_days), '天最长连更']];
+  setFont(x, 13, 'serif'); x.fillStyle = '#6E5D52'; letterText(x, `目录 · 我和 AI 的 ${Y}${D.overview.total_sessions && !TP('ov.sess') ? ` · ${N(D.overview.total_sessions)} 次会话` : ''}`, 42, 96, 3.6);
+  const st = tocStats();
   const bw = (PW - 76 - 24) / 4;
   st.forEach((s, i) => {
     const X = 42 + i * (bw + 8);
     withShadow(x, 'rgba(80,55,25,.18)', 2, 0, 1, () => { x.fillStyle = '#FFFDF6'; rrect(x, X, 116, bw, 56, 4); x.fill(); });
     x.textAlign = 'center'; x.fillStyle = '#3B2F2A'; cvOneLine(x, s[0], X + bw / 2, 144, bw - 10, { size: s[0].length > 6 ? 16 : 22, fam: 'en', min: 12, align: 'center' });
     setFont(x, 10.5, 'sans'); x.fillStyle = '#6E5D52'; x.fillText(s[1], X + bw / 2, 162);
+    if (TP(s[2])) cvMask(x, s[2], X - 3, 120, bw + 6, 28, '#E8C9A0');
   });
   const rows = tocRows(), mx = Math.max(1, ...D.months.map(m => m.user_messages));
   /* 行距与 DOM .toc li 一致（自 184 起每行 26），涂鸦圈某一章导出不错行 */
@@ -5059,7 +5362,7 @@ function cvMonthL(x, m, no) {
   if (v.mood && zx < 400) {
     setFont(x, 12, 'serif', 700); const mw = x.measureText(v.mood).width + 18;
     x.save(); x.translate(zx + mw / 2, zy - 5); x.rotate(rad(-4)); x.globalAlpha = .85; x.strokeStyle = '#B4493B'; x.lineWidth = 1.5; rrect(x, -mw / 2, -11, mw, 22, 3); x.stroke();
-    x.fillStyle = '#B4493B'; x.textAlign = 'center'; x.fillText(v.mood, 0, 4.5); x.restore();
+    x.fillStyle = '#B4493B'; x.textAlign = 'center'; vText(x, v.mood, 0, 4.5); x.restore();
   }
   /* Top 3：加粗标题 + 战果副注 */
   const bx = 34, by = 144, bw = PW - 34 - 42, tw = bw - 16 - 44;
@@ -5089,9 +5392,10 @@ function cvMonthL(x, m, no) {
   const ch = 36, cal = 18 + rows * ch + 30, cy0 = Math.max(by + bh + 14, PH - 20 - cal); /* 与 DOM 月历同位：.cal 贴页底，格线落在 626 - 36×行数，涂鸦圈日期导出不偏 */
   const end = cvMiniCal(x, m, 34, cy0, 46, ch);
   setFont(x, 11, 'serif'); x.fillStyle = '#6E5D52'; x.textAlign = 'left';
-  const pk = m.peak_day;
-  x.fillText(m.status === 'quiet' ? '这一页留白 · 静待开机' : `● 活跃 ${S.privacy ? fuzzyNum(m.active_days) : m.active_days} 天${pk && !S.privacy ? `   ★ 峰值 ${m.month}.${pad2(pk.day)}` : ''}`, 34, end + 18);
-  x.textAlign = 'right'; x.fillText(`本月 ${N(m.user_messages)} 句`, 34 + 322, end + 18);
+  const pk = m.peak_day, vk = `m${m.month}.vol`;
+  x.fillText(m.status === 'quiet' ? '这一页留白 · 静待开机' : `● 活跃 ${NV(vk, S.privacy ? fuzzyNum(m.active_days) : String(m.active_days), m.month)} 天${pk && !S.privacy ? `   ★ 峰值 ${m.month}.${pad2(pk.day)}` : ''}`, 34, end + 18);
+  x.textAlign = 'right'; x.fillText(m.status === 'quiet' ? '0 句' : `本月 ${NV(vk, N(m.user_messages), m.month)} 句`, 34 + 322, end + 18);
+  if (m.status !== 'quiet' && TP(vk)) cvMask(x, vk, 28, end + 3, 334, 22, tpBase(m.accent_color));
   m.stickers.forEach((id, i) => { const p = stickerPos(m, i); drawSticker(x, id, p.x / 100 * PW + 48, p.y / 100 * PH + 48, 92, p.r); });
   cvGutter(x, true); cvFolio(x, no, true);
 }
@@ -5129,7 +5433,7 @@ function cvCrewTag(x, m, X0 = 326, Y0 = 54, w = 138, h = 240) {
     cr.harnesses.forEach((hh, i) => {
       cvIcon(x, 'h', hh.id, 10 + 12, yy + 16, 24, hh.name);
       x.fillStyle = '#3B2F2A'; cvOneLine(x, hh.name, 40, yy + 14, w - 50, { size: 11, weight: 700, min: 9 });
-      setFont(x, 9.5, 'sans'); x.fillStyle = '#7A5E3A'; x.textAlign = 'left'; x.fillText(`${i === 0 ? '主力' : '搭档'}${hh.messages != null ? ' · ' + N(hh.messages) + ' 句' : ''}`, 40, yy + 27);
+      setFont(x, 9.5, 'sans'); x.fillStyle = '#7A5E3A'; x.textAlign = 'left'; x.fillText(`${i === 0 ? '主力' : '搭档'}${hh.messages != null ? ' · ' + NV(`m${m.month}.crew`, N(hh.messages), m.month) + ' 句' : ''}`, 40, yy + 27);
       yy += 32;
     });
     if (cr.models.length) {
@@ -5145,6 +5449,7 @@ function cvCrewTag(x, m, X0 = 326, Y0 = 54, w = 138, h = 240) {
         yy += Math.max(20, 4 + ls.length * 13);
       });
     }
+    if (TP(`m${m.month}.crew`)) cvMask(x, `m${m.month}.crew`, 8, 46, w - 16, cr.harnesses.length * 32, '#E2CFA6');
   }
   x.restore();
 }
@@ -5226,15 +5531,17 @@ function cvMonthR(x, m, no) {
   x.setLineDash([]);
   setFont(x, 9.5, 'type'); x.fillStyle = '#8a6a4a'; x.textAlign = 'left'; letterText(x, v.statLabel, tx + 20, ty + 21, 1.9);
   x.fillStyle = quiet ? '#A08F82' : m.accent_color; cvOneLine(x, v.statValue, tx + 20, ty + 47, mainW - 34, { size: 21, fam: 'serif', weight: 900, min: 13 });
-  let mx2 = tx + 20; const my = ty + tH - 13;
+  let mx2 = tx + 20; const my = ty + tH - 13, vk = `m${m.month}.vol`;
   [[N(m.sessions), '会话'], [N(m.user_messages), '句'], [S.privacy ? fuzzyNum(m.active_days) : String(m.active_days), '天']].forEach(([a, b]) => {
+    a = NV(vk, a, m.month);
     setFont(x, 13, 'en'); x.fillStyle = '#3B2F2A'; x.textAlign = 'left'; x.fillText(a, mx2, my); mx2 += x.measureText(a).width + 2;
     setFont(x, 10.5, 'sans'); x.fillStyle = '#6E5D52'; x.fillText(b, mx2, my); mx2 += x.measureText(b).width + 12;
   });
+  if (!quiet && TP(vk)) cvMask(x, vk, tx + 12, my - 17, mx2 - tx - 12 - 4, 22, '#E8C9A0');
   setFont(x, 9.5, 'type'); x.fillStyle = '#8a6a4a'; letterText(x, 'DAILY RHYTHM', tx + mainW + 10, ty + 21, 1.9);
   if (quiet) { x.setLineDash([4, 3]); x.strokeStyle = 'rgba(90,60,30,.3)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(tx + mainW + 10, ty + tH - 18); x.lineTo(tx + mainW + rhW - 10, ty + tH - 18); x.stroke(); x.setLineDash([]); }
   else cvRhythm(x, m, tx + mainW + 10, ty + 28, rhW - 20, 44);
-  if (hasTokens()) {
+  if (hasTokens() && !TP(vk)) {
     const sx = tx + tw2 - stubW / 2, sy = ty + tH / 2, col = m.tokens ? '#B4493B' : '#9A8C80', v = m.tokens ? TK(m.tokens).replace(' ', '') : '休整';
     x.save(); x.translate(sx, sy); x.rotate(rad(-9)); x.globalAlpha = .9; x.strokeStyle = col; x.fillStyle = col;
     x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 30, 0, PI * 2); x.stroke(); x.lineWidth = .8; x.beginPath(); x.arc(0, 0, 26.5, 0, PI * 2); x.stroke();
@@ -5294,6 +5601,7 @@ function cvFeatL(x) {
     setFont(x, c.foot.fs, 'type'); x.fillStyle = '#6E5D52'; x.textAlign = 'left';
     letterText(x, `AI FLIPYEAR · ${Y}`, sx + c.k.x, sy + blY(c.foot.top + c.foot.dfs - c.foot.fs - 4, c.foot.fs + 4, c.foot.fs), c.foot.fs * .2);
     setFont(x, c.foot.fit, 'en'); x.fillStyle = col; x.textAlign = 'right'; x.fillText(c.pctS, sx + iw - c.k.x, sy + blY(c.foot.top, c.foot.dfs + 4, c.foot.dfs));
+    if (TP(c.hk)) cvMask(x, c.hk, sx + c.k.x - 4, sy + c.st.top - 2, iw - 2 * c.k.x + 8, c.st.h + 4, tpBase(col, .4));
   });
   if (!F.solo) {
     const ay = 128 + 4 + F.cards[0].icon[1];
@@ -5347,6 +5655,7 @@ function cvRosL(x, no) {
       const n = 12, tw = n * sp.strip.cw + (n - 1) * 2, left = sp.strip.center ? (iw - tw) / 2 : sp.strip.left;
       for (let i = 0; i < n; i++) { x.fillStyle = h.active_months.includes(i + 1) ? c : 'rgba(90,60,30,.13)'; rrect(x, sx + left + i * (sp.strip.cw + 2), sy + sp.strip.top, sp.strip.cw, sp.strip.ch, 1.5); x.fill(); }
     }
+    if (TP(sp.mask.key)) cvMask(x, sp.mask.key, st.x + sp.mask.l, st.y + sp.mask.t, st.w - sp.mask.l - 4, sp.mask.h, tpBase(c, .4));
   });
   cvGutter(x, true); cvFolio(x, no, true);
 }
@@ -5425,8 +5734,9 @@ function cvRosR(x, no) {
     cvIcon(x, 'm', m.vendor, r.x + 11, r.y + Math.round((r.h - 22) / 2) - 1 + 11, 22, m.name);
     x.fillStyle = '#3B2F2A'; cvOneLine(x, m.name, r.x + 28, r.y + 2 + 12.5, r.w - 28 - 44, { size: 12.5, weight: 700, min: 10 });
     for (let i = 1; i <= 5; i++) { x.fillStyle = i <= m.level ? vc : 'rgba(90,60,30,.16)'; x.beginPath(); x.arc(r.x + r.w - 2 - 40 + (i - 1) * 8.5 + 3, r.y + 10, 3, 0, PI * 2); x.fill(); }
-    x.fillStyle = '#6E5D52'; cvOneLine(x, `${N(m.sessions)} 会话${m.tokens ? ' · ' + P(bigZh(m.tokens)) : ''}`, r.x + 28, r.y + 19 + 10.5, r.w - 28 - 50, { size: 10, min: 8.5 });
+    x.fillStyle = '#6E5D52'; cvOneLine(x, mdlLine(m), r.x + 28, r.y + 19 + 10.5, r.w - 28 - 50, { size: 10, min: 8.5 });
     hs.slice().reverse().forEach((hid, k) => cvIcon(x, 'h', hid, r.x + r.w - 7 - k * 11, r.y + 18 + 7, 14, hName(hid)));
+    if (TP(mdlKey(m))) cvMask(x, mdlKey(m), r.x + 24, r.y + 16, r.w - 24 - 44, r.h - 16, tpBase(vc, .45));
   });
   const vy = PL.vy, sh = vendorShares(), W = 424;
   cvMig(x, PL.mig);
@@ -5743,26 +6053,32 @@ function cvFuelL(x, no) {
   x.fillStyle = '#3B2F2A'; setFont(x, 10.5, 'type', 700); letterText(x, 'AI FLIPYEAR · RECEIPT', W / 2, y + 9, 2.6, 'center'); y += 14;
   setFont(x, 9, 'type'); x.fillStyle = '#A08F82'; letterText(x, `NO.${Y}-TOKEN · 全年结算`, W / 2, y + 8, 1.4, 'center'); y += 14; cut();
   setFont(x, 9, 'type'); x.fillStyle = '#6E5D52'; x.textAlign = 'left'; letterText(x, 'TOTAL THROUGHPUT · 全年总吞吐', inX, y + 8, 1.6); y += 12;
-  x.fillStyle = '#B4493B'; cvOneLine(x, TK(tb.total_tokens), inX, y + 34, iw, { size: 34, fam: 'serif', weight: 900, min: 22 }); y += 40;
-  setFont(x, 10, 'type'); x.fillStyle = '#6E5D52'; letterText(x, `${TKE(tb.total_tokens)} TOKENS`, inX, y + 8, 2.2); y += 14;
+  const yTot = y;
+  x.fillStyle = '#B4493B'; cvOneLine(x, NV('ov.tok', TK(tb.total_tokens)), inX, y + 34, iw, { size: 34, fam: 'serif', weight: 900, min: 22 }); y += 40;
+  setFont(x, 10, 'type'); x.fillStyle = '#6E5D52'; letterText(x, `${NV('ov.tok', TKE(tb.total_tokens))} TOKENS`, inX, y + 8, 2.2); y += 14;
+  if (TP('ov.tok')) cvMask(x, 'ov.tok', inX - 6, yTot + 7, iw + 12, y - yTot - 5, '#E3A897');
   if (groups.length) { y += 6; cut(); }
+  const yGrp = y;
   groups.forEach(g => {
     setFont(x, 12, 'serif', 700); x.fillStyle = '#3B2F2A'; x.textAlign = 'left'; x.fillText(g.h, inX, y + 13);
     setFont(x, 9, 'type'); x.fillStyle = '#A08F82'; letterText(x, g.en, W - inX, y + 12, 1.2, 'right'); y += 22;
     g.rows.forEach(([l, v]) => {
       setFont(x, 11, 'type'); x.fillStyle = g.dim ? '#A08F82' : '#4a3e36'; x.textAlign = 'left'; x.fillText(l, inX, y + 12);
-      const lw = x.measureText(l).width; const val = TK(v); setFont(x, 11, 'sans', g.dim ? 500 : 700); const vw = x.measureText(val).width;
+      const lw = x.measureText(l).width; const val = NV('ov.split', TK(v)); setFont(x, 11, 'sans', g.dim ? 500 : 700); const vw = x.measureText(val).width;
       x.fillStyle = g.dim ? '#6E5D52' : '#3B2F2A'; x.textAlign = 'right'; x.fillText(val, W - inX, y + 12);
       x.setLineDash([1.5, 2.5]); x.strokeStyle = 'rgba(59,47,42,.35)'; x.lineWidth = 1.2; x.beginPath(); x.moveTo(inX + lw + 6, y + 10); x.lineTo(W - inX - vw - 6, y + 10); x.stroke(); x.setLineDash([]);
       y += 18;
     });
   });
+  if (groups.length && TP('ov.split')) cvMask(x, 'ov.split', inX - 6, yGrp + 1, iw + 12, y - yGrp - 2, '#E2CFA6');
   if (st.hit) {
     y += 6; cut();
+    const yHit = y, hz = TP('ov.hit');
     setFont(x, 9, 'type'); x.fillStyle = '#6E5D52'; x.textAlign = 'left'; letterText(x, 'CACHE HIT · 缓存命中', inX, y + 8, 1.6); y += 14;
     const bw = iw - 62;
-    for (let bx = 0; bx < bw; bx += 6) { x.fillStyle = bx / bw < st.hit / 100 ? '#33504A' : 'rgba(59,47,42,.12)'; x.fillRect(inX + bx, y + 4, 4, 10); }
-    setFont(x, 15, 'serif', 900); x.fillStyle = '#33504A'; x.textAlign = 'right'; x.fillText(P(st.hit + '%'), W - inX, y + 15); y += 20;
+    for (let bx = 0; bx < bw; bx += 6) { x.fillStyle = !hz && bx / bw < st.hit / 100 ? '#33504A' : 'rgba(59,47,42,.12)'; x.fillRect(inX + bx, y + 4, 4, 10); }
+    setFont(x, 15, 'serif', 900); x.fillStyle = '#33504A'; x.textAlign = 'right'; x.fillText(NV('ov.hit', P(st.hit + '%')), W - inX, y + 15); y += 20;
+    if (hz) cvMask(x, 'ov.hit', inX - 6, yHit + 10, iw + 12, y - yHit - 8, '#C9D9CF');
     setFont(x, 12, 'hand'); x.fillStyle = '#3d3430'; x.textAlign = 'left'; x.fillText('代码库被喂成了 AI 的肌肉记忆', inX, y + 14); y += 20;
   }
   if (ev) {
@@ -5778,26 +6094,33 @@ function cvFuelL(x, no) {
   y += 36;
   notes.forEach(n => { x.fillStyle = '#A08F82'; cvOneLine(x, n, W / 2, y + 10, iw, { size: 9.5, min: 7.5, align: 'center' }); y += 15; });
   x.restore();
-  ringStamp(x, 316 + 73, 92 + 73, 146, { color: '#B4493B', top: bd.en.slice(0, 24), bottom: `AI FLIPYEAR · ${Y}`, center: bd.ring, centerSize: 15, rot: 11, alpha: .9 });
+  ringStamp(x, 316 + 73, 92 + 73, 146, Object.assign(tierSpec(146, 15), { rot: 11, alpha: .9 }));
+  if (TP('ov.badge')) { x.save(); x.translate(316 + 73, 92 + 73); x.rotate(rad(11)); cvMask(x, 'ov.badge', -81, -21, 162, 42, '#D9C49E'); x.restore(); }
   if (st.ratio) {
     const nx = 346, ny = 268, nw = 118, nh = 128;
     x.save(); x.translate(nx + nw / 2, ny + nh / 2); x.rotate(rad(2.6)); x.translate(-nw / 2, -nh / 2);
     withShadow(x, 'rgba(90,70,20,.3)', 8, 0, 4, () => { x.fillStyle = '#FCEFB4'; x.fillRect(0, 0, nw, nh); });
     fillPattern(x, grainTex(), 0, 0, nw, nh, .6);
     setFont(x, 8.5, 'type'); x.fillStyle = '#8f7a3a'; x.textAlign = 'left'; letterText(x, 'READ : WRITE', 12, 26, 1.3);
-    x.fillStyle = '#B4493B'; cvOneLine(x, `1 : ${S.privacy ? fuzzyNum(st.ratio) : fmt(st.ratio)}`, 12, 56, nw - 24, { size: 24, fam: 'serif', weight: 900, min: 14 });
-    cvLines(x, `AI 每亲手写 1 个 Token，先读 ${S.privacy ? fuzzyNum(st.ratio) : fmt(st.ratio)} 个上下文`, 12, 78, nw - 24, { w: nw - 24, size: 12.5, fam: 'hand', lh: 1.45, maxLines: 3, minSize: 10, color: '#4b3d22' });
+    const rr = NV('ov.rw', S.privacy ? fuzzyNum(st.ratio) : fmt(st.ratio));
+    x.fillStyle = '#B4493B'; cvOneLine(x, `1 : ${rr}`, 12, 56, nw - 24, { size: 24, fam: 'serif', weight: 900, min: 14 });
+    cvLines(x, `AI 每亲手写 1 个 Token，先读 ${rr} 个上下文`, 12, 78, nw - 24, { w: nw - 24, size: 12.5, fam: 'hand', lh: 1.45, maxLines: 3, minSize: 10, color: '#4b3d22' });
+    if (TP('ov.rw')) cvMask(x, 'ov.rw', -5, 24, nw + 10, nh - 32, '#E8C9A0');
     x.restore();
     tapeStrip(x, nx + nw / 2, ny + 2, 56, 18, -4, '#8DB3A6', 2);
   }
-  if (pk) ringStamp(x, 350 + 56, 452 + 56, 112, { color: '#33504A', top: 'PEAK MONTH', bottom: `${EN_MONTHS[pk.month - 1].toUpperCase()} · ${Y}`, center: [`${pk.month} 月`, TK(pk.tokens).replace(' ', '')], centerSize: 14, rot: -10, alpha: .86 });
+  if (pk) {
+    const pkK = `m${pk.month}.vol`;
+    ringStamp(x, 350 + 56, 452 + 56, 112, { color: '#33504A', top: 'PEAK MONTH', bottom: `${EN_MONTHS[pk.month - 1].toUpperCase()} · ${Y}`, center: [`${pk.month} 月`, NV(pkK, TK(pk.tokens).replace(' ', ''))], centerSize: 14, rot: -10, alpha: .86 });
+    if (TP(pkK)) { x.save(); x.translate(350 + 56, 452 + 56); x.rotate(rad(-10)); cvMask(x, pkK, -64, -18, 128, 36, '#C9D9CF'); x.restore(); }
+  }
   cvGutter(x, true); cvFolio(x, no, true);
 }
 function cvFuelR(x, no) {
   paper(x, 0, 0, PW, PH);
   cvRunhead(x, `TOKEN TIDE · ${Y}`, false);
   const pk = peakTokenMonth(), L = skillList(), mx = Math.max(1, ...L.items.map(i => i.n));
-  cvHead(x, 'CHAPTER 03 · 算力水位', '十二个月算力水位', hasTokens() ? P(`${pk ? `${pk.month} 月登顶 ${TK(pk.tokens)} · ` : ''}全年 ${TK(D.overview.total_tokens)}`) : '', false);
+  cvHead(x, 'CHAPTER 03 · 算力水位', '十二个月算力水位', fuelSub(), false);
   withShadow(x, 'rgba(160,130,90,.2)', 1, 0, 0, () => { x.fillStyle = 'rgba(255,253,246,.75)'; rrect(x, 42, 110, 424, 196, 5); x.fill(); });
   setFont(x, 15, 'hand'); x.fillStyle = '#3B2F2A'; x.textAlign = 'left'; x.fillText('每月 Token 吞吐', 54, 134);
   setFont(x, 9, 'type'); x.fillStyle = '#A08F82'; letterText(x, S.privacy ? 'TIER VIEW' : 'SQRT SCALE · 平方根刻度', PW - 34 - 12, 132, 1.4, 'right');
@@ -5819,6 +6142,7 @@ function cvFuelR(x, no) {
     x.fillText(c.label, ox + c.cx, oy + (c.fh ? ly : c.bot - 4));
     if (c.peak) starShape(x, ox + c.cx, oy + Math.max(6, ly - 15), 5.5, '#F2C14E', '#3B2F2A', 1);
     setFont(x, 9, 'type'); x.fillStyle = c.m.status === 'quiet' ? '#B9A994' : '#6E5D52'; x.fillText(`${c.m.month}月`, ox + c.cx, oy + h - 3);
+    if (c.tp) cvMask(x, `m${c.m.month}.vol`, ox + c.cx - 19, oy + 158 / 2 - 13, 38, 26, tpBase(c.m.accent_color, .35));
   });
   if (L.items.length) {
     setFont(x, 16, 'hand'); x.fillStyle = '#3B2F2A'; x.textAlign = 'left'; x.fillText(L.mode === 'skill' ? '最常召唤的技能' : '最常动用的工具', 42, 322 + 16);
@@ -5922,7 +6246,9 @@ function cvVoice(x, no) {
     });
   }
   const words = vo.auto ? D.insights.year_keywords.map(k => `#${P(k)}`) : D.overview.top_catchphrases.slice(0, 10).map(c => `${c.phrase}${c.count && !S.privacy ? ` ×${fmt(c.count)}` : ''}`);
-  if (words.length) {
+  const lv = lenView();
+  if (lv) cvLenRuler(x, lv, lenTop(codes.length));
+  if (words.length && (!lv || lenKeepsWords(codes.length))) {
     const top = codes.length ? 588 : 124;
     setFont(x, 9, 'type'); x.fillStyle = '#A08F82'; x.textAlign = 'left'; letterText(x, vo.auto ? 'KEYWORDS · 年度关键词' : 'HIGH-FREQUENCY WORDS · 高频词条', 34, top + 8, 1.8);
     let wx = 34, wy = top + 16;
@@ -5936,6 +6262,31 @@ function cvVoice(x, no) {
   cvGutter(x, true); cvFolio(x, no, true);
 }
 
+/* 篇幅尺（Canvas 版）：坐标取自 LR，与 DOM .lr 逐像素对齐 */
+function cvLenRuler(x, lv, top) {
+  const X = LR.x, w = LR.w, by = top + 13, ry = top + LR.ribDy, rh = LR.ribH, sx = X + LR.cap, sw = w - LR.cap;
+  setFont(x, 9, 'type'); x.fillStyle = '#A08F82'; x.textAlign = 'left'; letterText(x, 'PROMPT LENGTH · 篇幅尺', X, by, 1.8);
+  setFont(x, 12, 'hand'); const mw = x.measureText(lv.motto).width; x.fillStyle = '#6E5D52'; x.textAlign = 'right'; x.fillText(lv.motto, X + w, by);
+  setFont(x, 15, 'hand', 700); x.fillStyle = lv.c; x.fillText(lv.name, X + w - mw - 6, by); x.textAlign = 'left';
+  x.save(); x.translate(X + w / 2, ry + rh / 2); x.rotate(rad(-.5)); x.translate(-(X + w / 2), -(ry + rh / 2));
+  withShadow(x, 'rgba(70,45,20,.28)', 1.5, 0, 1, () => { x.fillStyle = '#F4E4B4'; x.fillRect(X, ry, w, rh); });
+  const cg = x.createLinearGradient(0, ry, 0, ry + rh); cg.addColorStop(0, '#E2C274'); cg.addColorStop(.6, '#B08A3A'); cg.addColorStop(1, '#C9A453');
+  x.fillStyle = cg; rrect(x, X, ry, LR.cap + 3, rh, 3); x.fill(); x.fillRect(X + LR.cap, ry, 3, rh);
+  let gx = sx;
+  lv.segs.forEach((g, i) => {
+    const gw = g.w / 100 * sw;
+    x.fillStyle = rgba(g.col, .78); x.fillRect(gx, ry, gw, rh);
+    if (i) { x.fillStyle = 'rgba(255,250,235,.85)'; x.fillRect(gx, ry, 1, rh); }
+    const lab = g.pct ? lenSegLabel(g) : '';
+    if (lab) { setFont(x, 10, 'type'); x.fillStyle = '#3B2F2A'; letterText(x, lab, gx + gw / 2, ry + 14.5, .6, 'center'); }
+    gx += gw;
+  });
+  x.fillStyle = 'rgba(80,55,30,.32)'; for (let t = 0; t < sw; t += 8.2) x.fillRect(sx + t, ry, 1, 4);
+  x.fillStyle = 'rgba(80,55,30,.5)'; for (let t = 0; t < sw; t += 41) x.fillRect(sx + t, ry, 1, 7);
+  x.restore();
+  setFont(x, 12.5, 'hand'); x.fillStyle = '#4b3d22'; x.textAlign = 'left'; vText(x, lv.stat, X, top + LR.statDy + 12.4, true);
+  if (lv.tp) cvMask(x, 'ov.len', X - 2, ry, w + 4, 43, '#E8C9A0');
+}
 /* 页面图缓存：视频与 16:9 海报复用 */
 function renderPageCanvas(kind, m, no, scale = 1.5, extra) {
   const [c, x] = mkCanvas(PW, PH, scale);
@@ -5987,7 +6338,7 @@ function brandFooter(x, W, yy, dark) {
 }
 function statTickets(x, X, Yy, W, h, accent = '#C46D4E') {
   const ov = D.overview;
-  const st = [hasTokens() ? [TK(ov.total_tokens), `Token · ${tokenBadge().zh}`] : [N(ov.total_sessions), '次会话'], [N(ov.total_user_messages), '条指令'], [N(ov.total_active_days), '个活跃天'], [N(ov.longest_streak_days), '天最长连更']];
+  const st = tocStats().map((q, i) => (i === 0 && hasTokens() ? [q[0], TP('ov.badge') ? 'Token 总吞吐' : `Token · ${tokenBadge().zh}`, q[2]] : q));
   const gap = 18, bw = (W - gap * 3) / 4;
   st.forEach((s, i) => {
     const bx = X + i * (bw + gap);
@@ -5997,6 +6348,7 @@ function statTickets(x, X, Yy, W, h, accent = '#C46D4E') {
     x.textAlign = 'center'; let fs = h * .42; setFont(x, fs, 'en'); while (x.measureText(s[0]).width > bw - 26 && fs > 18) { fs -= 2; setFont(x, fs, 'en'); }
     x.fillStyle = i === 0 && hasTokens() ? '#B4493B' : '#3B2F2A'; x.fillText(s[0], bx + bw / 2, Yy + h * .56);
     x.fillStyle = '#6E5D52'; cvOneLine(x, s[1], bx + bw / 2, Yy + h * .82, bw - 18, { size: h * .15, min: h * .1, align: 'center' });
+    if (TP(s[2])) cvMask(x, s[2], bx + 8, Yy + h * .2, bw - 16, h * .46, '#E8C9A0');
   });
 }
 function posterPortrait() {
@@ -6086,11 +6438,13 @@ function posterLandscape() {
   const smH = drawText(x, a.summary, { x: 30, y: yy + 36 + nmH, w: cw - 200, size: 13, fam: 'serif', maxLines: 4, lh: 1.6, minSize: 11, color: '#4a3e36' });
   yy += Math.max(150, 44 + nmH + smH) + 8;
   const ov = D.overview;
-  [hasTokens() ? [TK(ov.total_tokens), `Token · ${tokenBadge().zh}`] : [N(ov.total_user_messages), '条指令'], hasTokens() ? [N(ov.total_user_messages), '条指令'] : [N(ov.total_active_days), '个活跃天'], [N(ov.longest_streak_days) + ' 天', '最长连更']].forEach((s, i) => {
+  const ts = tocStats(), tk = ts[0], tl = TP('ov.badge') ? 'Token 总吞吐' : `Token · ${tokenBadge().zh}`;
+  [hasTokens() ? [tk[0], tl, 'ov.tok'] : ts[1], hasTokens() ? ts[1] : ts[2], [ts[3][0] + ' 天', '最长连更', 'ov.streak']].forEach((s, i) => {
     const w = (cw - 60 - 24) / 3, X = 30 + i * (w + 12);
     x.fillStyle = ['#F3E2C2', '#E6EEE6', '#EEE9F2'][i]; rrect(x, X, yy, w, 84, 8); x.fill();
     x.textAlign = 'center'; let fs = 30; setFont(x, fs, 'en'); while (x.measureText(s[0]).width > w - 14 && fs > 16) { fs -= 2; setFont(x, fs, 'en'); }
     x.fillStyle = i === 0 && hasTokens() ? '#B4493B' : '#3B2F2A'; x.fillText(s[0], X + w / 2, yy + 44); x.fillStyle = '#6E5D52'; cvOneLine(x, s[1], X + w / 2, yy + 68, w - 12, { size: 13, min: 9, align: 'center' });
+    if (TP(s[2])) cvMask(x, s[2], X + 6, yy + 14, w - 12, 40, '#E8C9A0');
   });
   yy += 108;
   setFont(x, 13, 'type'); x.fillStyle = '#A08F82'; x.textAlign = 'left'; letterText(x, `BEST MONTH · ${best.en_name.toUpperCase()}`, 30, yy, 2);
@@ -6160,12 +6514,14 @@ function longFeat(x, ry, cw) {
       pill(tx + nw + 22, sy + 70, tw - nw - 22, 'left');
       x.fillStyle = '#4a3e36'; cvOneLine(x, `「${c.quip}」`, tx, sy + 150, tw, { size: 21, fam: 'hand', min: 15 });
       stats(tx, sy + 172, Math.min(200, tw / 3), 'left');
+      if (TP(c.hk)) cvMask(x, c.hk, tx - 6, sy + 172, Math.min(200, tw / 3) * 2, 64, tpBase(col, .4));
       strip(tx, sy + 256, (Math.min(tw, 560) - 11 * 8) / 12, 8);
     } else {
       cvIcon(x, 'h', h.id, sx + iw / 2, sy + 120, 116, h.name);
       x.fillStyle = '#3B2F2A'; cvOneLine(x, h.name, sx + iw / 2, sy + 218, iw - 60, { size: 32, fam: 'serif', weight: 900, min: 20, align: 'center' });
       pill(sx + iw / 2, sy + 232, iw - 80, 'center');
       stats(sx + 28, sy + 268, (iw - 56) / 3, 'center');
+      if (TP(c.hk)) cvMask(x, c.hk, sx + 22, sy + 268, (iw - 56) / 3 * 2 + 12, 64, tpBase(col, .4));
       strip(sx + 28, sy + 344, (iw - 56 - 11 * 6) / 12, 6);
       cvLines(x, `「${c.quip}」`, sx + 28, sy + ih - 28, iw - 56, { w: iw - 56, size: 19, fam: 'hand', lh: 1.45, maxLines: 1, minSize: 14, color: '#4a3e36', align: 'center' });
     }
@@ -6215,17 +6571,22 @@ function longFuel(x, W, yy, cw) {
     withShadow(x, 'rgba(70,45,20,.18)', 10, 0, 4, () => { x.fillStyle = '#FFFEFA'; rrect(x, 60, y, cw, h, 6); x.fill(); });
     x.setLineDash([6, 5]); x.strokeStyle = 'rgba(140,110,80,.45)'; x.lineWidth = 1.5; x.beginPath(); x.moveTo(60 + 380, y + 24); x.lineTo(60 + 380, y + h - 24); x.stroke(); x.setLineDash([]);
     setFont(x, 14, 'type'); x.fillStyle = '#A08F82'; x.textAlign = 'left'; letterText(x, 'AI FLIPYEAR · TOKEN RECEIPT', 92, y + 44, 2);
-    x.fillStyle = '#B4493B'; cvOneLine(x, TK(ov.total_tokens), 92, y + 118, 300, { size: 64, fam: 'serif', weight: 900, min: 30 });
+    x.fillStyle = '#B4493B'; cvOneLine(x, NV('ov.tok', TK(ov.total_tokens)), 92, y + 118, 300, { size: 64, fam: 'serif', weight: 900, min: 30 });
+    if (TP('ov.tok')) cvMask(x, 'ov.tok', 86, y + 62, 300, 68, '#E3A897');
     setFont(x, 20, 'hand'); x.fillStyle = '#3B2F2A'; x.fillText('全年 Token 总吞吐', 92, y + 156);
-    setFont(x, 15, 'serif', 700); const bw = x.measureText(bd.zh).width + 24;
-    x.strokeStyle = '#B4493B'; x.lineWidth = 2; rrect(x, 92, y + 172, bw, 28, 4); x.stroke(); x.fillStyle = '#B4493B'; x.fillText(bd.zh, 104, y + 192);
-    const rows = st.split ? [['读入与记忆', TK(st.read), st.hit ? P(`缓存命中 ${st.hit}%`) : ''], ['AI 亲手写出', TK(st.out), (tokenEquiv() || {}).short || ''], ['读写比', st.ratio ? `1 : ${S.privacy ? fuzzyNum(st.ratio) : fmt(st.ratio)}` : '—', '每写 1 个字先读一大摞上下文']]
-      : [['全年吞吐', TK(ov.total_tokens), bd.en]];
+    const bz = TP('ov.badge') ? 'Token 段位' : bd.zh;
+    setFont(x, 15, 'serif', 700); const bw = x.measureText(bz).width + 24;
+    x.strokeStyle = '#B4493B'; x.lineWidth = 2; rrect(x, 92, y + 172, bw, 28, 4); x.stroke(); x.fillStyle = '#B4493B'; x.fillText(TP('ov.badge') ? veil(bz) : bz, 104, y + 192);
+    if (TP('ov.badge')) cvMask(x, 'ov.badge', 88, y + 170, bw + 8, 32, '#D9C49E');
+    const hz = TP('ov.hit'), rr = st.ratio ? NV('ov.rw', S.privacy ? fuzzyNum(st.ratio) : fmt(st.ratio)) : '';
+    const rows = st.split ? [['读入与记忆', NV('ov.split', TK(st.read)), st.hit && !hz ? P(`缓存命中 ${st.hit}%`) : '', 'ov.split'], ['AI 亲手写出', NV('ov.split', TK(st.out)), (tokenEquiv() || {}).short || '', 'ov.split'], ['读写比', st.ratio ? `1 : ${rr}` : '—', '每写 1 个字先读一大摞上下文', 'ov.rw']]
+      : [['全年吞吐', NV('ov.tok', TK(ov.total_tokens)), TP('ov.badge') ? '' : bd.en, 'ov.tok']];
     rows.forEach((r, i) => {
       const ry = y + 40 + i * 54, rx = 60 + 420;
       setFont(x, 17, 'sans'); x.fillStyle = '#6E5D52'; x.textAlign = 'left'; x.fillText(r[0], rx, ry + 8);
       x.fillStyle = '#3B2F2A'; cvOneLine(x, r[1], rx + 150, ry + 10, 200, { size: 30, fam: 'serif', weight: 900, min: 18 });
       x.fillStyle = '#8a7a6c'; cvOneLine(x, r[2], rx + 150, ry + 34, cw - 420 - 190, { size: 14, fam: 'hand', min: 11 });
+      if (TP(r[3])) cvMask(x, r[3], rx + 144, ry - 18, 200, 34, '#E2CFA6');
     });
     const un = untrackedNote();
     if (un) { x.fillStyle = '#A08F82'; cvOneLine(x, '* ' + un, 60 + 420, y + h - 14, cw - 440, { size: 12.5, min: 10 }); }
@@ -6295,7 +6656,9 @@ function posterLong() {
       setFont(x, 13, 'serif', 700); const tw = x.measureText(ti.name).width + 16;
       x.fillStyle = ti.color; rrect(x, X + gw - tw - 12, Yy + 14, tw, 22, 3); x.fill();
       x.fillStyle = '#3B2F2A'; x.textAlign = 'left'; x.fillText(ti.name, X + gw - tw - 4, Yy + 30);
-      x.fillStyle = '#6E5D52'; cvOneLine(x, `${N(h.messages)} 句 · ${monthsSpan(h.active_months)} · ${P(h.role_tag)}`, X + 76, Yy + 60, gw - 88, { size: 15, min: 11 });
+      const hk = 'h:' + h.id;
+      x.fillStyle = '#6E5D52'; cvOneLine(x, `${NV(hk, N(h.messages))} 句 · ${monthsSpan(h.active_months)} · ${P(h.role_tag)}`, X + 76, Yy + 60, gw - 88, { size: 15, min: 11 });
+      if (TP(hk)) { setFont(x, 15, 'sans'); cvMask(x, hk, X + 72, Yy + 44, Math.min(gw - 84, x.measureText(`${N(h.messages)} 句`).width + 12), 24, tpBase(h.color, .4)); }
     });
     ry += longCrewH();
     if (MJ.length) {
@@ -6307,7 +6670,8 @@ function posterLong() {
         cvIcon(x, 'm', m.vendor, X + 17, Yy + 22, 32, m.name);
         x.fillStyle = '#3B2F2A'; cvOneLine(x, m.name, X + 42, Yy + 20, gw - 42 - 66, { size: 17, weight: 700, min: 12 });
         for (let k = 1; k <= 5; k++) { x.fillStyle = k <= m.level ? vc : 'rgba(90,60,30,.16)'; x.beginPath(); x.arc(X + gw - 56 + (k - 1) * 12, Yy + 14, 4.5, 0, PI * 2); x.fill(); }
-        x.fillStyle = '#6E5D52'; cvOneLine(x, `${N(m.sessions)} 会话${m.tokens ? ' · ' + P(bigZh(m.tokens)) : ''}`, X + 42, Yy + 40, gw - 50, { size: 13.5, min: 10 });
+        x.fillStyle = '#6E5D52'; cvOneLine(x, mdlLine(m), X + 42, Yy + 40, gw - 50, { size: 13.5, min: 10 });
+        if (TP(mdlKey(m))) cvMask(x, mdlKey(m), X + 38, Yy + 26, gw - 46, 20, tpBase(vc, .45));
       });
     }
     yy += L.rosterH;
@@ -6327,7 +6691,9 @@ function posterLong() {
     cvMiniCal(x, m, X + 34, top, 46, 46, { head: 14, num: 15 });
     setFont(x, 15, 'serif'); x.fillStyle = '#6E5D52'; x.textAlign = 'left';
     const rows = Math.ceil((m.first_weekday + m.days_in_month) / 7);
-    x.fillText(`活跃 ${S.privacy ? fuzzyNum(m.active_days) : m.active_days} 天 · 本月 ${N(m.user_messages)} 句`, X + 34, top + 18 + rows * 46 + 30);
+    const vk = `m${m.month}.vol`, ly = top + 18 + rows * 46 + 30;
+    x.fillText(`活跃 ${NV(vk, S.privacy ? fuzzyNum(m.active_days) : String(m.active_days), m.month)} 天 · 本月 ${NV(vk, N(m.user_messages), m.month)} 句`, X + 34, ly);
+    if (TP(vk)) cvMask(x, vk, X + 28, ly - 19, 300, 26, tpBase(m.accent_color));
     const rx = X + 400; let ry = top;
     starShape(x, rx + 14, ry + 14, 14, '#E2B04A', '#3B2F2A', 1.5);
     setFont(x, 24, 'hand'); x.fillStyle = '#3B2F2A'; x.fillText('本月最重要的 3 件事', rx + 38, ry + 23);
@@ -6487,7 +6853,17 @@ function dockHTML(opts, note, btn) {
     <div class="dk-act"><button class="tg ${S.privacy ? 'on' : ''}" data-act="privacy" aria-pressed="${S.privacy}" title="隐私模式：把数字与时刻模糊成大致区间"><span class="sw"></span><span>隐私</span></button>
     <button class="btn primary dk-go" id="dkGo">${btn}</button></div></div>`;
 }
+/* 发图前核对清单：只报「藏在哪」，不复述被藏的内容；数字与文字条目一起算 */
+function renderTapeCheck() {
+  const el = $('#shTape'); if (!el) return;
+  const ks = tapedKeys(); if (!ks.length) { el.innerHTML = ''; return; }
+  const open = !!el.querySelector('details[open]');
+  const rows = ks.map(k => Object.assign({ k }, tapeLabel(k))).sort((a, b) => (b.num || 0) - (a.num || 0));
+  el.innerHTML = `<details${open ? ' open' : ''}><summary title="发图前核对：这些条目和数字已被胶布遮住，所有成品同步生效"><i></i><span>已藏</span><b>${ks.length}</b><span>处</span></summary>
+    <div class="sh-tpl"><h5>已贴胶布 · 所有成品同步遮住</h5><dl>${rows.map(r => `<dt>${esc(r.g)}</dt><dd>${esc(r.t)}${r.num ? '<em>数字</em>' : ''}</dd>`).join('')}</dl><p>回到书页点胶布即可揭下</p></div></details>`;
+}
 function renderTab() {
+  renderTapeCheck();
   $$('#tabs button').forEach(b => { const on = b.dataset.tab === UI.tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
   ({ page: renderPageTab, poster: renderPosterTab, video: renderVideoTab, pages: renderPagesTab })[UI.tab]();
 }
@@ -6521,10 +6897,12 @@ function schedulePage() {
 
 /* --- 成品 2：年度海报（竖版总览 / 横版卡片 / 长图）--- */
 const POSTER_FILE = { portrait: 'poster-3x4', landscape: 'card-16x9', long: 'journal-long' };
+/* 海报是重新排版的：铅笔笔迹按书页坐标存，只跟着书页图走，这里说一句免得误以为涂掉就藏住了 */
+const inkNote = () => (Object.keys(S.draw).some(k => (S.draw[k] || []).length) ? ' · 涂鸦只随书页导出' : '');
 const POSTER_FOR = { portrait: '全年总览 · 适合朋友圈 / 小红书', landscape: '精选卡片 · 适合 X / Twitter', long: '活跃月手账拼贴 · 适合长帖' };
 function renderPosterTab() {
   shBody.innerHTML = `<div class="sh-main"><div class="prev-wrap ${UI.poster === 'long' ? 'long' : 'fit'}" id="posterWrap"><div class="side-note">正在排版…</div></div></div>`
-    + dockHTML(segHTML('poster', [['portrait', '竖版 3:4'], ['landscape', '横版 16:9'], ['long', '长图']], UI.poster), esc(POSTER_FOR[UI.poster]), SAVE_WORD + '海报');
+    + dockHTML(segHTML('poster', [['portrait', '竖版 3:4'], ['landscape', '横版 16:9'], ['long', '长图']], UI.poster), esc(POSTER_FOR[UI.poster] + inkNote()), SAVE_WORD + '海报');
   $('#dkGo').addEventListener('click', () => {
     const k = UI.poster, key = 'poster:' + k + '|' + PV.ver;
     go(key, async () => [{ name: `ai-flipyear-${Y}-${POSTER_FILE[k]}${fileTail()}.png`, blob: await toBlobP(posterCanvas && posterCanvas.dataset.k === key ? posterCanvas : posterRender[k]()) }], '', '已保存');
@@ -6539,7 +6917,7 @@ function schedulePoster() {
     try {
       const k = UI.poster, key = 'poster:' + k + '|' + PV.ver;
       posterCanvas = posterRender[k](); posterCanvas.dataset.k = key;
-      const sz = $('#dkNote'); if (sz) sz.textContent = `${POSTER_FOR[k]} · ${posterCanvas.width}×${posterCanvas.height}`;
+      const sz = $('#dkNote'); if (sz) sz.textContent = `${POSTER_FOR[k]} · ${posterCanvas.width}×${posterCanvas.height}${inkNote()}`;
       if (k === 'long') mountLongViewer(wrap, posterCanvas);
       else { posterCanvas.className = 'fitc'; wrap.innerHTML = ''; wrap.appendChild(posterCanvas); }
       if (TOUCH_SHARE) { const c = posterCanvas; prep(key, async () => [{ name: `ai-flipyear-${Y}-${POSTER_FILE[k]}${fileTail()}.png`, blob: await toBlobP(c) }]).catch(() => {}); }
@@ -6598,12 +6976,12 @@ function buildPlan(orient) {
     const kind = s === 0 ? 'cover' : s === K ? 'back' : sides[2 * s][0], m = s > 0 && s < K ? sides[2 * s][1] : null;
     let c, h = 2.1;
     if (kind === 'cover') { c = { k: `AI FLIPYEAR · ${Y}`, t: V.cover().title, s: V.cover().subtitle }; h = 1.7; }
-    else if (kind === 'toc') { c = { k: 'CONTENTS', t: `${N(ov.total_user_messages)} 条指令 · ${N(ov.total_active_days)} 个活跃天`, s: '一年的对话，折成一本手账' }; h = 1.4; }
+    else if (kind === 'toc') { const tt = [TP('ov.msg') ? '' : `${N(ov.total_user_messages)} 条指令`, TP('ov.days') ? '' : `${N(ov.total_active_days)} 个活跃天`].filter(Boolean).join(' · '); c = { k: 'CONTENTS', t: scrub(tt || `我和 AI 的 ${Y}`), s: '一年的对话，折成一本手账' }; h = 1.4; }
     else if (kind === 'rosR') { c = { k: 'CREW DIRECTORY', t: P(`${ov.harnesses_journey.length} 家工作台 × ${ov.models_journey.length} 个模型`), s: ov.harnesses_journey.slice(0, 3).map(x => x.name).join(' · ') }; h = 2.6; }
     else if (kind === 'mR') { const v = V.month(m); c = { k: `${m.en_name.toUpperCase()} · NO.${pad2(m.month)}`, t: seen(v.head) ? v.head : v.theme, s: v.top.find(seen) || v.mood || '', c: m.accent_color }; }
     else if (kind === 'creR') { const cr = V.creations(); c = { k: 'MADE WITH AI', t: cr.length ? `和 AI 一起做出的 ${cr.length} 件东西` : '协作进化弧线', s: cr.map(x => x.title).filter(seen).slice(0, 3).join(' · ') }; h = 2.6; }
     else if (kind === 'insR') { c = { k: 'ANNUAL INSIGHTS', t: V.arch().name, s: V.arch().traits.slice(0, 3).join(' · ') }; h = 3.0; }
-    else if (kind === 'fuelR') { const tb = ov.token_breakdown, st = tokenStory(); c = hasTokens() ? { k: 'TOKEN RECEIPT', t: `全年吞吐 ${TK(tb.total_tokens)} Token`, s: [tokenBadge().zh, st.hit ? P(`缓存命中 ${st.hit}%`) : '', (tokenEquiv() || {}).cap || ''].filter(Boolean).join(' · ') } : { k: 'TOP SKILLS', t: '最常召唤的技能', s: skillList().items.filter(x => !x.tp).slice(0, 3).map(x => x.name).join(' · ') }; h = 2.8; }
+    else if (kind === 'fuelR') { const tb = ov.token_breakdown, st = tokenStory(); c = hasTokens() ? { k: 'TOKEN RECEIPT', t: TP('ov.tok') ? (TP('ov.badge') ? '一整年的算力回执' : `全年算力段位 · ${tokenBadge().zh}`) : `全年吞吐 ${TK(tb.total_tokens)} Token`, s: scrub([TP('ov.badge') || TP('ov.tok') ? '' : tokenBadge().zh, st.hit && !TP('ov.hit') ? P(`缓存命中 ${st.hit}%`) : '', (tokenEquiv() || {}).cap || ''].filter(Boolean).join(' · ')) } : { k: 'TOP SKILLS', t: '最常召唤的技能', s: skillList().items.filter(x => !x.tp).slice(0, 3).map(x => x.name).join(' · ') }; h = 2.8; }
     else if (kind === 'endR') { const vt = V.voTitle(); c = { k: 'MY VOICE', t: seen(vt) ? vt : '我的指挥暗号', s: V.codes().filter(x => !x.taped).slice(0, 3).map(x => `「${x.phrase}」`).join(' ') }; h = 2.6; }
     else { c = { k: `AI FLIPYEAR · ${Y}`, t: '翻开你的 ' + Y, s: '一年的对话，折成一本手账' }; h = 2.8; }
     caps[s] = c; holds[s] = h;
@@ -7120,6 +7498,7 @@ onChange(what => {
 makeTextures();
 $('#brandYear').textContent = `${Y} JOURNAL`;
 document.title = `${D.cover.title} · AI FlipYear`;
+NUM_READY = true;
 syncToolbar();
 buildBook();
 fit();
@@ -7133,6 +7512,8 @@ window.__flipyear = {
   poster: k => posterRender[k](), composePages, composeLong, zipStore, shareCurrent, pageName, sideKey, get pp() { return ppIdx(); }, setPages: list => { setPP(list); UI.ppEmpty = !list.length; syncPP(); }, get pagesCanvas() { return pagesCanvas; }, iconsReady: ICONS_READY, setTool, get tool() { return Tool.cur; }, setPrivacy, openModal, closeModal, audio: AU, tracks: TRACKS, get lastVideo() { return Rec.lastBlob; }, ui: UI,
   pageCanvas: (i, sc = 1) => { const sd = sides[i]; return sd ? renderPageCanvas(sd.t, sd.m, i - 1, sc, 1) : null; }, videoPlan: o => buildPlan(o), drawVideoFrame, prerender, renderPageCanvas, state: S, cvTrunc: CV_TRUNC, fuzzText,
   tape(k, on = true) { if (on) S.tape[k] = S.tape[k] || tapeDefault(k); else delete S.tape[k]; save(); buildBook(); emit('tape'); },
+  /* 数字胶布钩子：keys 列出全部数字事实键，label 给核对清单用 */
+  numKeys: () => Object.keys(numFacts()), numFacts: () => JSON.parse(JSON.stringify(numFacts())), tapeLabel, tapedKeys,
   /* 涂鸦钩子：pts 为 500×680 书页单位的 [[x,y(,压感 0..1)],...]；o = { c 颜色, s 笔宽, h 荧光笔 } */
   ink: {
     get data() { return JSON.parse(JSON.stringify(S.draw)); }, get history() { return Ink.hist.length; }, get drawing() { return !!Ink.st; },
