@@ -6823,7 +6823,7 @@ const posterRender = { portrait: posterPortrait, landscape: posterLandscape, lon
    - 触屏且支持系统分享时，主按钮直接唤起系统分享面板（可存相册 / 发 App），否则下载
    ========================================================================== */
 const modal = $('#modal'), shBody = $('#shBody');
-const UI = { tab: 'page', pg: 'spread', poster: 'portrait', orient: 'portrait', vSound: true };
+const UI = { tab: 'page', pg: 'spread', poster: 'portrait', orient: 'portrait', vScope: 'full', vSound: true };
 const TABS = ['page', 'poster', 'video', 'pages'];
 let posterCanvas = null, posterT = 0;
 function download(blob, name) {
@@ -7007,9 +7007,9 @@ function pickMime(withAudio) {
 }
 const easeIO = t => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const easeTurn = t => { const e = easeIO(t); return e; };
-function buildPlan(orient) {
+function buildPlan(orient, scope = UI.vScope) {
   const cfg = VIDEO[orient], W = cfg.w, H = cfg.h;
-  const ms = activeMonths().length ? activeMonths() : D.months.slice(0, 1);
+  const ms = scope === 'summary' ? [] : (activeMonths().length ? activeMonths() : D.months.slice(0, 1));
   const sides = [['cover'], ['endL'], ['toc'], ...(hasRoster() ? [['rosL'], ['rosR']] : []), ...ms.flatMap(m => [['mL', m], ['mR', m]]), ...(hasMake() ? [['creL'], ['creR']] : []), ...(hasFuel() ? [['fuelL'], ['fuelR']] : []), ['insL'], ['insR'], ['vo'], ['endR'], ['back']];
   const K = sides.length / 2;
   let ph, pw, top;
@@ -7035,7 +7035,7 @@ function buildPlan(orient) {
   const push = seg => { seg.t0 = t; t += seg.dur; segs.push(seg); };
   push({ type: 'hold', s: 0, dur: holds[0] });
   for (let s = 0; s < K; s++) { push({ type: 'flip', s, dur: s === 0 || s === K - 1 ? 1.35 : 1.05 }); push({ type: 'hold', s: s + 1, dur: holds[s + 1] }); }
-  return { orient, W, H, pw, ph, top, sides, K, segs, total: t, caps, imgs: [], bg: null };
+  return { orient, scope, W, H, pw, ph, top, sides, K, segs, total: t, caps, imgs: [], bg: null };
 }
 async function prerender(plan, onProg) {
   await ICONS_READY;
@@ -7432,11 +7432,12 @@ const vAudio = () => { const t = TRACKS.length ? trackById(S.track) : null; retu
    声音只有一个开关：开 = 唱片架里选中的那张唱片 + 翻书声（与正在听的一致），关 = 静音 */
 /* 触屏录好的视频存在 Rec.ready 里，切走再切回仍可发送；改了比例 / 声音 / 隐私或重新录制才作废 */
 function renderVideoTab() {
-  const a = vAudio(), mime = pickMime(!!(a.track || a.sfx)), secs = Math.round(buildPlan(UI.orient).total);
+  const a = vAudio(), mime = pickMime(!!(a.track || a.sfx)), plan0 = buildPlan(UI.orient, UI.vScope), secs = Math.round(plan0.total);
   const snd = `<button class="tg ${UI.vSound ? 'on' : ''}" data-vsound aria-pressed="${UI.vSound}" title="${a.t ? '配乐跟随右上角唱片架里选中的唱片，并带翻书声' : '翻书声'}"><span class="sw"></span><span>${a.t ? '配乐 · ' + esc(a.t.title) : '翻书声'}</span></button>`;
+  const scopeNote = UI.vScope === 'summary' ? '仅前后摘要页（不含 1–12 月）' : VIDEO[UI.orient].hint.split(' · ').pop();
   shBody.innerHTML = `<div class="sh-main"><div class="prev-wrap fit" id="vidWrap"></div></div>`
-    + dockHTML(segHTML('orient', [['portrait', '竖版 3:4'], ['landscape', '横版 16:9']], UI.orient) + snd,
-      Rec.ready ? `已录好 · ${(Rec.ready.blob.size / 1048576).toFixed(1)} MB，点「分享视频」发送；改比例或声音会重新录` : mime ? `约 ${secs} 秒 · ${VIDEO[UI.orient].hint.split(' · ').pop()}` : '这个浏览器录不了视频，建议用最新版 Chrome / Edge / Safari', '开始录制');
+    + dockHTML(segHTML('orient', [['portrait', '竖版 3:4'], ['landscape', '横版 16:9']], UI.orient) + segHTML('vScope', [['full', '全本'], ['summary', '仅摘要']], UI.vScope) + snd,
+      Rec.ready ? `已录好 · ${(Rec.ready.blob.size / 1048576).toFixed(1)} MB，点「分享视频」发送；改规格或声音会重新录` : mime ? `约 ${secs} 秒 · ${scopeNote}` : '这个浏览器录不了视频，建议用最新版 Chrome / Edge / Safari', '开始录制');
   shBody.querySelector('[data-vsound]').addEventListener('click', () => { if (Rec.running) return; UI.vSound = !UI.vSound; Rec.ready = null; AU.sfx('toggle', 1, UI.vSound); renderVideoTab(); });
   $('#dkGo').addEventListener('click', async () => {
     if (Rec.running) { Rec.cancel(); $('#dkNote').textContent = '已取消录制'; dkProg(null); }
@@ -7444,7 +7445,7 @@ function renderVideoTab() {
     else startRecording();
   });
   if (Rec.running && Rec.canvas) { $('#vidWrap').appendChild(Rec.canvas); syncRecUI(); return; }
-  const plan = buildPlan(UI.orient);
+  const plan = plan0;
   const [c, x] = mkCanvas(plan.W, plan.H, 1);
   c.className = 'fitc';
   $('#vidWrap').appendChild(c);
@@ -7463,7 +7464,7 @@ async function startRecording() {
   if (!window.MediaRecorder || !probe.captureStream) { toast('当前浏览器不支持录制视频，建议用最新版 Chrome / Edge / Safari'); return; }
   const msg = $('#dkNote'), bar = $('#dkProg').firstChild;
   $('#dkProg').classList.add('on'); Rec.ready = null; Rec.running = true; Rec.cancelled = false; syncRecUI();
-  const plan = buildPlan(UI.orient);
+  const plan = buildPlan(UI.orient, UI.vScope);
   msg.textContent = '正在排版每一页…';
   await (document.fonts ? document.fonts.ready : Promise.resolve());
   await prerender(plan, p => { bar.style.width = (p * 12).toFixed(1) + '%'; });
@@ -7499,7 +7500,7 @@ async function startRecording() {
     const ext = /mp4/.test(type) ? 'mp4' : 'webm';
     Rec.lastBlob = blob;
     if (!blob.size) { msg.textContent = '录制失败：没有采集到画面数据，请重试'; return; }
-    const name = `ai-flipyear-${Y}-${plan.orient === 'portrait' ? 'vertical' : 'landscape'}${fileTail()}.${ext}`, mb = (blob.size / 1048576).toFixed(1);
+    const name = `ai-flipyear-${Y}-${plan.orient === 'portrait' ? 'vertical' : 'landscape'}${plan.scope === 'summary' ? '-summary' : ''}${fileTail()}.${ext}`, mb = (blob.size / 1048576).toFixed(1);
     bar.style.width = '100%';
     if (TOUCH_SHARE) { Rec.ready = { name, blob }; syncRecUI(); msg.textContent = `录好啦：${ext.toUpperCase()} · ${mb} MB，点「分享视频」发给朋友或存进相册`; AU.sfx('done'); return; }
     download(blob, name);
@@ -7555,7 +7556,7 @@ if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
 window.__flipyear = {
   goTo: i => goTo(i), goId, meter: Meter, get cur() { return cur; }, get leaves() { return NL; }, spreadIds,
   poster: k => posterRender[k](), composePages, composeLong, zipStore, shareCurrent, pageName, sideKey, get pp() { return ppIdx(); }, setPages: list => { setPP(list); UI.ppEmpty = !list.length; syncPP(); }, get pagesCanvas() { return pagesCanvas; }, iconsReady: ICONS_READY, setTool, get tool() { return Tool.cur; }, setPrivacy, openModal, closeModal, audio: AU, tracks: TRACKS, get lastVideo() { return Rec.lastBlob; }, ui: UI,
-  pageCanvas: (i, sc = 1) => { const sd = sides[i]; return sd ? renderPageCanvas(sd.t, sd.m, i - 1, sc, 1) : null; }, videoPlan: o => buildPlan(o), drawVideoFrame, prerender, renderPageCanvas, state: S, cvTrunc: CV_TRUNC, fuzzText,
+  pageCanvas: (i, sc = 1) => { const sd = sides[i]; return sd ? renderPageCanvas(sd.t, sd.m, i - 1, sc, 1) : null; }, videoPlan: (o, sc) => buildPlan(o, sc), drawVideoFrame, prerender, renderPageCanvas, state: S, cvTrunc: CV_TRUNC, fuzzText,
   tape(k, on = true) { if (on) S.tape[k] = S.tape[k] || tapeDefault(k); else delete S.tape[k]; save(); buildBook(); emit('tape'); },
   /* 数字胶布钩子：keys 列出全部数字事实键，label 给核对清单用 */
   numKeys: () => Object.keys(numFacts()), numFacts: () => JSON.parse(JSON.stringify(numFacts())), tapeLabel, tapedKeys,
