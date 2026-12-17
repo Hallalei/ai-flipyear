@@ -40,11 +40,11 @@
 - **公司、团队与客户**：替换为通用角色或业务场景（「开发者平台」「客户 PDF 对账」）。
 - **内部项目代号与工单号**：转译为外人看得懂的领域成果（「重构多端协同工作流」「移动端远程接管体验」）。
 - **真实人名与私有账号**：去掉同事花名、联系人真名与私有 ID；除非用户指定署名，`author.display_name` 默认写 `<YEAR> 的我`。
-- **公私工具与硬件边界**：公开发售的 AI 工作台与模型型号（如 Claude Code、Antigravity、Claude Opus 5.5）照实写；内部未公开工具/模型转译为通用说法且不收入 `harnesses_journey`；硬件与造物写品类描述（「3.5 寸触屏小掌机」）。
+- **公私工具与硬件边界**：仅将公开发售的 AI 工作台与模型型号（如 Claude Code、Antigravity、Claude Opus 5.5）收入 `harnesses_journey` / `models_journey`，内部工具在正文中转译为通用说法；硬件与造物写品类描述（「3.5 寸触屏小掌机」）。
 
 ## 5. `top_skills` 与 `voice` 专项规则
 
-- **`top_skills`**（最多 8 条，按 `sessions` 降序）：公开与私有技能**统一保留摘要里的原始技能名**，`sessions` 照实填；`tag` 用简短通用中文说明功能（如「浏览器自动驾驶」），不含公司名或真名。
+- **`top_skills`**（最多 8 条，按 `sessions` 降序）：公开与私有技能**统一保留摘要里的原始技能名**，`sessions` 照实填；`tag` 用简短通用领域中文说明功能（如「浏览器自动驾驶」）。
 - **`voice`**（`codes` 最多 6 条）：从 `repeated_directives`、`communication_samples`、`tone_signals` 与 `prompt_extremes.shortest_top` 中挑 4–6 条覆盖开工、推进、授权、打回、收尾的短句，合并同义变体并相加真实 `count`；`meaning` 用 4–6 字点出协作角色（「最高勋章」「紧急刹车」），`quip` 用 `损友记账` 写出 `截图金句`。
 
 ## 6. 口径、留白与口吻微调
