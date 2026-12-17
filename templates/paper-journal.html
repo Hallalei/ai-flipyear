@@ -40,7 +40,7 @@ body{
 button{font:inherit;color:inherit}
 .app{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr auto}
 
-/* ---------- v3 · 书桌外围：顶部只留品牌 + 三件文具（唱片 / 隐私 / 导出） ---------- */
+/* ---------- v3 · 书桌外围：顶部只留品牌 + 三件文具（唱片 / 隐私 / 分享） ---------- */
 .top{display:flex;align-items:center;gap:12px;padding:14px 18px 0 22px;position:relative;z-index:30;min-width:0}
 .brand{display:flex;align-items:center;gap:10px;white-space:nowrap;color:#FFF6E2;text-shadow:0 1px 0 rgba(60,30,8,.35);min-width:0;user-select:none}
 .brand .logo{flex:none;width:22px;height:28px;border-radius:2px 5px 5px 2px;background:linear-gradient(135deg,#3E5E56,#273F39);box-shadow:inset 0 0 0 1.5px rgba(241,220,160,.7),inset 4px 0 0 rgba(0,0,0,.18),0 3px 6px rgba(40,20,5,.35);position:relative}
@@ -895,11 +895,13 @@ button{font:inherit;color:inherit}
 .pg-idx .no{font-family:var(--f-type);font-size:10px;letter-spacing:.12em;color:var(--ink3);margin-left:auto;padding-left:6px}
 .pg-idx svg{width:12px;height:12px;color:var(--ink3);transition:transform .2s}
 .pg-idx[aria-expanded="true"] svg{transform:rotate(180deg)}
-/* 分享本页：药丸右端的一枚小相片，章节名旁一点即围绕当前跨页出图 */
+/* 分享本页：药丸右端的一枚小相片，一点就把眼前这一跨页冲印成 PNG（冲印中相片轻轻晃） */
 .pg-share{flex:none;height:36px;display:flex;align-items:center;gap:6px;margin-left:2px;padding:0 14px 0 11px;border:0;border-left:1px solid rgba(140,110,80,.2);border-radius:0 999px 999px 0;background:transparent;cursor:pointer;color:var(--ink);font:600 12.5px/1 var(--f-serif);letter-spacing:.06em;white-space:nowrap;transition:background .15s}
 .pg-share svg{width:18px;height:18px;flex:none;transition:transform .25s cubic-bezier(.3,1.5,.5,1)}
 .pg-share:hover{background:rgba(140,110,80,.13)}.pg-share:hover svg{transform:rotate(-8deg) translateY(-1px)}
 .pg-share:focus-visible{outline:2px solid #E2B04A;outline-offset:-2px}
+.pg-share.busy{cursor:progress}.pg-share.busy svg{animation:snapWob .5s ease-in-out infinite alternate}
+@keyframes snapWob{from{transform:rotate(-10deg)}to{transform:rotate(6deg) translateY(-1px)}}
 .ticks{display:flex;align-items:center;height:36px;padding:0 8px;border-left:1px solid rgba(140,110,80,.2);border-right:1px solid rgba(140,110,80,.2);margin:0 2px;min-width:0;overflow:hidden}
 .tick{flex:none;position:relative;width:15px;height:30px;border:0;padding:0;background:transparent;cursor:pointer}
 .tick:before{content:"";position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;transform:translate(-50%,-50%);background:var(--c,#B9A994);transition:width .2s,height .2s,box-shadow .2s,opacity .2s}
@@ -936,7 +938,7 @@ button{font:inherit;color:inherit}
 /* ---------- Modal ---------- */
 .modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(40,25,12,.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:16px}
 .modal.open{display:flex}
-.sheet{width:min(1060px,100%);max-height:100%;display:flex;flex-direction:column;background:#FBF7EC;background-image:var(--tex-grain);border-radius:14px;box-shadow:0 24px 60px rgba(30,15,5,.45);overflow:hidden}
+.sheet{width:min(1060px,100%);height:min(860px,100%);max-height:100%;display:flex;flex-direction:column;background:#FBF7EC;background-image:var(--tex-grain);border-radius:14px;box-shadow:0 24px 60px rgba(30,15,5,.45);overflow:hidden}
 .sh-top{display:flex;align-items:center;gap:12px;padding:12px 14px 10px 18px;border-bottom:1px solid var(--line)}
 .sh-top h3{margin:0;font-family:var(--f-serif);font-size:17px;white-space:nowrap}
 .tabs{display:flex;gap:4px;background:#EFE5D2;border-radius:99px;padding:3px}
@@ -944,9 +946,8 @@ button{font:inherit;color:inherit}
 .tabs button.on{background:var(--cream);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(80,50,20,.25)}
 .x{margin-left:auto;border:0;background:transparent;font-size:22px;cursor:pointer;width:34px;height:34px;border-radius:50%;color:var(--ink2)}
 .x:hover{background:rgba(0,0,0,.06)}
-.sh-body{display:grid;grid-template-columns:270px 1fr;min-height:0;flex:1}
-.sh-side{padding:16px 16px 16px 18px;border-right:1px solid var(--line);overflow:auto;display:flex;flex-direction:column;gap:10px}
-.sh-main{padding:14px;display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden;background:repeating-conic-gradient(rgba(140,110,80,.06) 0 25%,transparent 0 50%) 0 0/22px 22px}
+.sh-body{display:flex;flex-direction:column;min-height:0;flex:1}
+.sh-main{flex:1;padding:14px;display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden;background:repeating-conic-gradient(rgba(140,110,80,.06) 0 25%,transparent 0 50%) 0 0/22px 22px}
 .sh-main canvas{max-width:100%;max-height:100%;box-shadow:0 10px 30px rgba(40,20,5,.3);border-radius:4px;background:#fff;display:block}
 .prev-wrap{width:100%;height:100%;overflow:auto;display:flex;align-items:flex-start;justify-content:center}
 .prev-wrap.fit{align-items:center}
@@ -963,15 +964,7 @@ button{font:inherit;color:inherit}
 .lvw[data-mode="all"] .lvw-scroll{overflow:hidden}
 .lvw[data-mode="all"] canvas{cursor:zoom-in}
 .sh-main canvas.fitc{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;box-shadow:none;background:transparent;border-radius:0;filter:drop-shadow(0 10px 22px rgba(40,20,5,.3))}
-.opt{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:center;text-align:left;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:#FFFDF6;cursor:pointer;transition:border-color .2s, box-shadow .2s}
-.opt:hover{border-color:#cdb994}
-.opt.on{border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
-.opt .ratio{grid-row:span 2;width:30px;height:38px;border:1.5px solid var(--ink2);border-radius:3px;background:#F4ECDA}
-.opt b{font-size:13.5px;font-family:var(--f-serif)}
-.opt small{font-size:11px;color:var(--ink2)}
-.side-h{font-family:var(--f-type);font-size:10px;letter-spacing:.24em;color:var(--ink3);margin-top:4px}
-/* 挑页分享：上方实时预览，下方整本书架自由多选（按点选顺序出图），左栏放快捷选择、已选清单与出图方式 */
-#modal[data-tab="pages"] .sheet{height:min(880px,100%)}
+/* 挑几页：上方实时预览，下方整本书架自由多选（按点选顺序编号） */
 .sh-main.pp{flex-direction:column;align-items:stretch;justify-content:flex-start;gap:10px;padding:12px;min-width:0}
 .pp-prev{flex:1;min-height:160px;display:flex;align-items:center;justify-content:center;min-width:0}
 .pp-prev.prev-wrap{height:auto}
@@ -979,7 +972,7 @@ button{font:inherit;color:inherit}
 .pp-shelf{flex:none;max-height:42%;min-height:0;display:flex;flex-direction:column;border-top:1px dashed rgba(140,110,80,.32);padding-top:8px}
 .pp-shelf-h{flex:none;display:flex;justify-content:space-between;gap:10px;padding:0 2px 6px;font:400 10px/1.4 var(--f-type);letter-spacing:.14em;color:var(--ink3)}
 .pp-shelf-h span:last-child{color:#B4493B;font-weight:700}
-.pp-grid{min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-wrap:wrap;gap:14px 16px;padding:12px 10px 8px;scrollbar-width:thin}
+.pp-grid{position:relative;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-wrap:wrap;gap:14px 16px;padding:12px 10px 8px;scrollbar-width:thin}
 .pp-g{flex:none;display:flex;flex-direction:column;gap:4px;align-items:center}
 .pp-g small{font-size:10.5px;color:var(--ink3);white-space:nowrap;max-width:124px;overflow:hidden;text-overflow:ellipsis}
 .pp-g.here small{color:var(--ink);font-weight:700}
@@ -998,32 +991,44 @@ button{font:inherit;color:inherit}
 .pp-p .ord{position:absolute;right:-7px;top:-8px;min-width:19px;height:19px;padding:0 4px;box-sizing:border-box;border-radius:99px;background:#B4493B;color:#FFF6E6;font:700 10.5px/19px var(--f-en);text-align:center;box-shadow:0 1px 2px rgba(0,0,0,.3);transform:scale(0);transition:transform .2s cubic-bezier(.3,1.6,.5,1)}
 .pp-p.on .ord{transform:scale(1)}
 .pp-p:focus-visible{outline:2px solid #E2B04A;outline-offset:2px}
-.pp-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:-2px}
-.pp-acts .btn{padding:4px 10px;border:1px dashed rgba(140,110,80,.45)}
-.pp-sel{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--ink)}
-.pp-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 3px 3px 4px;border-radius:99px;background:#FFFDF6;border:1px solid var(--line);font-family:var(--f-serif);max-width:100%;min-width:0}
-.pp-chip i{flex:none;width:16px;height:16px;border-radius:50%;background:#B4493B;color:#FFF6E6;font:700 9.5px/16px var(--f-en);text-align:center;font-style:normal}
-.pp-chip small{font:italic 9.5px var(--f-en);color:var(--ink3)}
-.pp-chip button{flex:none;border:0;background:transparent;cursor:pointer;width:18px;height:18px;border-radius:50%;font-size:13px;line-height:18px;color:var(--ink3);padding:0}
-.pp-chip button:hover{background:rgba(0,0,0,.06);color:var(--ink)}
-.pp-swap{border:0;background:transparent;cursor:pointer;font-size:15px;color:var(--ink2);padding:0 4px;line-height:1}
-.pp-forms{align-self:flex-start;flex-wrap:wrap;border-radius:14px}
-.pp-note{margin-top:-2px}
-.pp-sheet{align-self:stretch;width:100%;height:100%;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,210px));justify-content:center;gap:14px;align-content:start;padding:4px 2px}
+.pp-sheet{align-self:stretch;width:100%;height:100%;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,156px));justify-content:center;gap:14px;align-content:start;padding:4px 2px}
 .pp-sheet figure{margin:0;display:flex;flex-direction:column;gap:6px;min-width:0}
 .pp-th{display:block;aspect-ratio:500/680;background:#F4ECDA;border-radius:2px;box-shadow:0 4px 12px rgba(40,20,5,.25)}
 .pp-th canvas{display:block;width:100%;height:100%;border-radius:2px}
 .pp-sheet figcaption{display:flex;gap:6px;align-items:center;font-size:11px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pp-sheet figcaption i{flex:none;font:700 10px var(--f-en);color:#FFF6E6;background:#B4493B;border-radius:99px;padding:1px 6px;font-style:normal}
-#ppShare[hidden],#ppProg[hidden]{display:none}
-/* 导出按钮吸在左栏底部：手机上左栏限高滚动时也始终够得着 */
-.pp-dock{position:sticky;bottom:-16px;z-index:2;margin:auto -16px -16px -18px;padding:12px 16px 16px 18px;display:flex;flex-direction:column;gap:8px;background:#FBF7EC;background-image:var(--tex-grain);border-top:1px dashed rgba(140,110,80,.3)}
 .pp-p:first-child:not(:only-child) .ord{right:auto;left:-7px}
-#dlPages:disabled{opacity:.55;cursor:default;transform:none}
 .side-note{font-size:11.5px;color:var(--ink2);line-height:1.65}
 .prog{height:8px;border-radius:9px;background:#E9DEC8;overflow:hidden}
 .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#6E8F7E,#33504A);transition:width .2s linear}
 .row{display:flex;gap:8px;flex-wrap:wrap}
+/* 分享台底部操作条：左边唯一的规格开关 + 一句说明，右边隐私 + 主按钮；顶边一根细进度条 */
+.sh-dock{flex:none;position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;padding:12px 16px 14px 18px;border-top:1px dashed rgba(140,110,80,.32);background:#FBF7EC;background-image:var(--tex-grain)}
+.dk-opt{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;min-width:0}.dk-opt:empty{display:none}
+.dk-note{flex:1 1 150px;min-width:0;font-size:12px;color:var(--ink2);line-height:1.55}
+.dk-act{display:flex;align-items:center;gap:10px;margin-left:auto}
+.dk-go{justify-content:center;min-width:136px;padding:9px 20px;font-size:13.5px;letter-spacing:.04em}
+.dk-go:disabled{opacity:.55;cursor:default;transform:none}
+.dk-go.done{background:#4E6F5F}
+.dk-go.rec{background:#B4493B;border-color:#7E2F25;box-shadow:0 2px 0 #7E2F25}
+.sh-dock .tg:disabled,.sh-dock .seg button:disabled{opacity:.5;cursor:default}
+.dk-prog{position:absolute;left:0;right:0;top:-1px;height:3px;border-radius:0;background:transparent;opacity:0;transition:opacity .2s}.dk-prog.on{opacity:1}
+.lnk{border:0;background:transparent;padding:0;cursor:pointer;font:inherit;color:#B4493B;font-weight:700;letter-spacing:inherit;text-decoration:underline;text-underline-offset:2px}
+.lnk[hidden]{display:none}
+/* 冲印小票：「分享本页」出图后从翻页条上方浮起，几秒后自己收起 */
+.snap{position:fixed;left:50%;bottom:78px;z-index:90;width:min(400px,calc(100vw - 20px));display:flex;gap:14px;align-items:center;padding:12px 34px 12px 12px;border-radius:12px;background:#FBF7EC;background-image:var(--tex-grain);color:var(--ink);
+  box-shadow:0 14px 34px rgba(40,22,6,.34),0 0 0 1px rgba(160,130,90,.14);opacity:0;visibility:hidden;transform:translate(-50%,16px) scale(.97);transition:opacity .2s,transform .28s cubic-bezier(.2,.9,.3,1.2),visibility 0s .28s}
+.snap.show{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .2s,transform .32s cubic-bezier(.2,.9,.3,1.2),visibility 0s}
+.sn-ph{flex:none;position:relative;padding:5px 5px 13px;background:#fff;box-shadow:0 3px 8px rgba(60,35,12,.25);transform:rotate(-3deg)}
+.sn-ph canvas{display:block;max-height:104px;width:auto!important;max-width:112px}
+.sn-tape{position:absolute;left:50%;top:-7px;width:44px;height:14px;transform:translateX(-50%) rotate(4deg);background:rgba(227,168,151,.78);box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.sn-tx{min-width:0;display:flex;flex-direction:column;gap:3px}
+.sn-tx b{font:700 14.5px/1.3 var(--f-serif);letter-spacing:.04em}
+.sn-tx small{font-size:11px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sn-acts{display:flex;flex-wrap:wrap;gap:4px 2px;margin:6px 0 0 -8px}
+.sn-acts .btn{padding:4px 8px;font-size:12px}.sn-acts .btn.primary{margin-left:8px;padding:5px 14px}
+.sn-x{position:absolute;right:6px;top:6px;width:26px;height:26px;border:0;border-radius:50%;background:transparent;cursor:pointer;font-size:18px;line-height:26px;color:var(--ink3)}
+.sn-x:hover{background:rgba(0,0,0,.06);color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);background:var(--ink);color:#FBF1D6;padding:9px 16px;border-radius:99px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .25s, transform .25s;z-index:200;box-shadow:0 8px 20px rgba(0,0,0,.25)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media (max-width:640px){body.tool-pen .toast,body.tool-tape .toast{bottom:auto;top:78px;max-width:calc(100vw - 32px)}}
@@ -1034,8 +1039,6 @@ button{font:inherit;color:inherit}
 /* ---------- Responsive ---------- */
 @media (max-width:1100px){ .chip .cl small{display:none} }
 @media (max-width:860px){
-  .sh-body{grid-template-columns:1fr;grid-template-rows:auto 1fr}
-  .sh-side{border-right:0;border-bottom:1px solid var(--line);max-height:42vh}
   .ticks{display:none}
 }
 @media (max-width:640px){
@@ -1051,12 +1054,18 @@ button{font:inherit;color:inherit}
   .pg-share{padding:0 11px 0 10px}.pg-share span{display:none}
   .pp-shelf{max-height:48%}
   .pp-p{width:52px;height:72px}
+  .pp-sheet{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .pg-bar{width:100%;justify-content:space-between}
   .ix-g{grid-template-columns:repeat(4,1fr)}
   #popMusic{width:calc(100vw - 20px)}
   .pop{max-height:calc(100vh - 120px);overflow:auto}
   .tabs button{padding:5px 9px;font-size:12px}
+  .sh-top{padding:10px 10px 8px 12px}
   .sh-top h3{display:none}
+  .modal{padding:8px}
+  .sh-dock{padding:10px 12px calc(12px + env(safe-area-inset-bottom));gap:8px 10px}
+  .dk-note{flex-basis:100%;order:2}.dk-opt{order:1}.dk-act{order:3;width:100%}.dk-go{flex:1}
+  .snap{bottom:calc(66px + env(safe-area-inset-bottom))}
 }
 @media (max-width:380px){ .brand-t b{font-size:14px} .brand-t i{display:none} }
 </style>
@@ -1069,7 +1078,7 @@ button{font:inherit;color:inherit}
     <div class="chrome">
       <div class="chip music" id="btnMusic" role="group" aria-label="配乐"><button class="mp" id="btnPlay" aria-label="播放或暂停配乐" aria-pressed="false"><span class="vwrap"><span class="vinyl"></span><b class="vplay" aria-hidden="true"></b></span><span class="cl"><span id="musicLbl">配乐</span><small id="musicSub">已暂停</small></span><span class="ceq" aria-hidden="true"><i></i><i></i><i></i></span></button><button class="ms" id="btnShelf" aria-label="唱片架" aria-haspopup="dialog" aria-expanded="false" aria-controls="popMusic"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.6 6 7.6 9 4.6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       <button class="chip priv" id="tgPrivacy" aria-pressed="false" aria-label="隐私模式"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10s2.8-5 7.5-5 7.5 5 7.5 5-2.8 5-7.5 5-7.5-5-7.5-5z"/><circle cx="10" cy="10" r="2.3"/><path class="slash" d="M4 16 16 4" opacity="0"/></svg><span class="cl"><span id="privLbl">隐私</span><small id="privSub">数字可见</small></span></button>
-      <button class="chip cta" data-open="poster" aria-label="导出"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v9.5M6.2 8.8 10 12.6l3.8-3.8"/><path d="M3.5 13.5v1.8c0 .9.7 1.6 1.6 1.6h9.8c.9 0 1.6-.7 1.6-1.6v-1.8"/></svg><span>导出</span></button>
+      <button class="chip cta" data-open="last" aria-label="分享：这一页 / 年度海报 / 翻页视频 / 挑几页" title="分享"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12.2V3.2M6.6 6.4 10 3l3.4 3.4"/><path d="M6.8 9H5.4c-.9 0-1.6.7-1.6 1.6v5c0 .9.7 1.6 1.6 1.6h9.2c.9 0 1.6-.7 1.6-1.6v-5c0-.9-.7-1.6-1.6-1.6h-1.4"/></svg><span>分享</span></button>
     </div>
   </header>
 
@@ -1110,9 +1119,9 @@ button{font:inherit;color:inherit}
 <div class="modal" id="modal" aria-hidden="true">
   <div class="sheet" role="dialog" aria-modal="true">
     <div class="sh-top">
-      <h3>导出工坊</h3>
-      <div class="tabs" id="tabs">
-        <button data-tab="poster">高清海报</button><button data-tab="pages">挑页分享</button><button data-tab="video">翻页视频</button>
+      <h3>分享</h3>
+      <div class="tabs" id="tabs" role="tablist">
+        <button data-tab="page" role="tab">这一页</button><button data-tab="poster" role="tab">年度海报</button><button data-tab="video" role="tab">翻页视频</button><button data-tab="pages" role="tab">挑几页</button>
       </div>
       <button class="x" id="modalClose" aria-label="关闭">&times;</button>
     </div>
@@ -1120,6 +1129,7 @@ button{font:inherit;color:inherit}
   </div>
 </div>
 <div class="toast" id="toast"></div>
+<div class="snap" id="snap" role="status" aria-live="polite"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <filter id="inkRough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="1.6"/></filter>
 </defs></svg>
@@ -3169,8 +3179,8 @@ function renderBack() {
     <div class="bc-emb"><b>AI</b><small>FLIPYEAR</small></div>
     <div class="bc-quote">${esc(backQuote()[0])}<br><span style="font-size:12px;opacity:.75">${esc(backQuote()[1])}</span></div>
     <div class="bc-btns">
-      <button class="bc-btn" data-open="poster">✦ 导出高清海报</button>
-      <button class="bc-btn" data-open="video">▶ 录制翻页视频</button>
+      <button class="bc-btn" data-open="poster">✦ 高清海报</button>
+      <button class="bc-btn" data-open="video">▶ 翻页视频</button>
     </div>
     <div class="bc-foot"><div class="barcode"><i></i>${Y}-AI-FLIPYEAR</div><div class="bc-mark">AI FLIPYEAR · ${Y}</div></div>`
   };
@@ -6154,19 +6164,65 @@ const posterRender = { portrait: posterPortrait, landscape: posterLandscape, lon
 
 
 /* ==========================================================================
-   15. 导出工坊弹窗（高清海报 / 翻页视频）
+   15. 分享台：一处入口、四种成品（这一页 / 年度海报 / 翻页视频 / 挑几页）
+   - 底栏「分享本页」一步出图、不进弹窗，冲印小票里再给「只要左页 / 右页 / 挑更多页」
+   - 分享台每种成品只给一个规格开关 + 一个主按钮；隐私开关全台只在底部操作条放一处
+   - 触屏且支持系统分享时，主按钮直接唤起系统分享面板（可存相册 / 发 App），否则下载
    ========================================================================== */
 const modal = $('#modal'), shBody = $('#shBody');
-const UI = { tab: 'poster', poster: 'portrait', orient: 'portrait', vTrack: null, vSfx: null };
+const UI = { tab: 'page', pg: 'spread', poster: 'portrait', orient: 'portrait', vSound: true };
+const TABS = ['page', 'poster', 'video', 'pages'];
 let posterCanvas = null, posterT = 0;
 function download(blob, name) {
   const url = URL.createObjectURL(blob), a = document.createElement('a');
   a.href = url; a.download = name; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 8000);
 }
+const TOUCH_SHARE = (() => { try { return matchMedia('(pointer:coarse)').matches && !!navigator.canShare && navigator.canShare({ files: [new File([new Uint8Array(8)], 'x.png', { type: 'image/png' })] }); } catch (e) { return false; } })();
+const SAVE_WORD = TOUCH_SHARE ? '分享' : '保存';
+/* 把备好的文件送出去：触屏优先系统分享；异步出图后手势授权过期时返回 'tap'，由调用方换成「点此发送」再点一次；其余情况下载（多文件打成一个 ZIP） */
+async function deliver(files, zipName) {
+  if (TOUCH_SHARE) {
+    try {
+      const fs = files.map(f => new File([f.blob], f.name, { type: f.blob.type }));
+      if (navigator.canShare({ files: fs })) { await navigator.share({ files: fs, title: `AI FlipYear ${Y}` }); return 'shared'; }
+    } catch (err) { if (err && err.name === 'AbortError') return 'cancel'; if (err && err.name === 'NotAllowedError') return 'tap'; }
+  }
+  if (files.length === 1) download(files[0].blob, files[0].name);
+  else download(zipStore(await Promise.all(files.map(async f => ({ name: f.name, data: new Uint8Array(await f.blob.arrayBuffer()) })))), zipName);
+  return 'saved';
+}
+/* 主按钮：文件按「成品 + 规格 + 版本号」缓存；触屏时预览一出就提前备好，点按即发 */
+const Ready = { key: '', files: null };
+async function prep(key, make) {
+  if (Ready.key === key && Ready.files) return Ready.files;
+  const files = await make(); Ready.key = key; Ready.files = files; return files;
+}
+async function go(key, make, zipName, doneMsg) {
+  const b = $('#dkGo'); if (!b || b.disabled) return;
+  const label = b.dataset.label || b.textContent; b.dataset.label = label;
+  let files = Ready.key === key ? Ready.files : null;
+  if (!files) {
+    b.disabled = true; b.textContent = '正在冲印…';
+    try { files = await prep(key, make); }
+    catch (err) { console.error(err); toast('出图失败：' + err.message); b.disabled = false; b.textContent = label; dkProg(null); return; }
+    b.disabled = false; dkProg(null);
+  }
+  const r = await deliver(files, zipName);
+  if (!$('#dkGo') || $('#dkGo') !== b) return;
+  if (r === 'tap') { b.textContent = '已备好 · 点此发送'; return; }
+  if (r === 'saved' || r === 'shared') {
+    /* 成功反馈留在按钮上，不弹 toast 压住预览 */
+    AU.sfx('done'); b.textContent = '✓ ' + (r === 'shared' ? '已发出' : doneMsg); b.classList.add('done');
+    setTimeout(() => { if (b.isConnected && b.classList.contains('done')) { b.textContent = label; b.classList.remove('done'); } }, 1800);
+  } else b.textContent = label;
+}
+const dkProg = f => { const p = $('#dkProg'); if (!p) return; p.classList.toggle('on', f != null); p.firstChild.style.width = ((f || 0) * 100).toFixed(1) + '%'; };
 function openModal(tab) {
-  if (!['poster', 'pages', 'video'].includes(tab)) tab = 'poster';
+  if (tab === 'last' || !tab) tab = UI.tab;
+  if (!TABS.includes(tab)) tab = 'page';
   if (Rec.running && tab !== 'video') { toast('正在录制视频，录完再切换哦'); tab = 'video'; }
+  Snap.hide(); if (!modal.classList.contains('open')) Ready.files = null;
   if (!modal.classList.contains('open')) AU.sfx('open');
   UI.tab = tab; modal.dataset.tab = tab; modal.classList.add('open'); modal.setAttribute('aria-hidden', 'false'); renderTab();
 }
@@ -6176,41 +6232,83 @@ function closeModal() {
 }
 $('#modalClose').addEventListener('click', closeModal);
 modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
-$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) openModal(b.dataset.tab); });
-const privRow = () => `<div class="side-h">隐私</div><button class="tg ${S.privacy ? 'on' : ''}" data-act="privacy" style="justify-content:flex-start;padding:6px 0"><span class="sw"></span><span>隐私模式</span></button>`;
+$('#tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.tab !== UI.tab) openModal(b.dataset.tab); });
+/* 规格开关统一走 data-seg：改的就是 UI[该键] */
+shBody.addEventListener('click', e => {
+  const b = e.target.closest('[data-seg] button'); if (!b || Rec.running || b.classList.contains('on')) return;
+  UI[b.parentNode.dataset.seg] = b.dataset.v; if (UI.tab === 'video') Rec.ready = null; AU.sfx('tap'); renderTab();
+});
+const segHTML = (key, list, on) => `<div class="seg" data-seg="${key}" role="group">${list.map(([k, l]) => `<button data-v="${k}" class="${on === k ? 'on' : ''}">${l}</button>`).join('')}</div>`;
+/* 底部操作条：左边是这一种成品唯一的规格开关与一句说明，右边隐私 + 主按钮 */
+function dockHTML(opts, note, btn) {
+  return `<div class="sh-dock"><div class="prog dk-prog" id="dkProg"><i></i></div><div class="dk-opt">${opts}</div><div class="dk-note" id="dkNote">${note}</div>
+    <div class="dk-act"><button class="tg ${S.privacy ? 'on' : ''}" data-act="privacy" aria-pressed="${S.privacy}" title="隐私模式：把数字与时刻模糊成大致区间"><span class="sw"></span><span>隐私</span></button>
+    <button class="btn primary dk-go" id="dkGo">${btn}</button></div></div>`;
+}
 function renderTab() {
-  $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === UI.tab));
-  if (UI.tab === 'video') renderVideoTab(); else if (UI.tab === 'pages') renderPagesTab(); else renderPosterTab();
+  $$('#tabs button').forEach(b => { const on = b.dataset.tab === UI.tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+  ({ page: renderPageTab, poster: renderPosterTab, video: renderVideoTab, pages: renderPagesTab })[UI.tab]();
+}
+const fileTail = () => (S.privacy ? '-private' : '');
+
+/* --- 成品 1：这一页（对页 / 左页 / 右页）--- */
+const pickOf = (h, pg) => (h.length === 2 && pg === 'L' ? [h[0]] : h.length === 2 && pg === 'R' ? [h[1]] : h);
+const pageFile = list => `ai-flipyear-${Y}-p${ppTag(list)}${fileTail()}.png`;
+const listNames = list => list.map(i => pageName(i)).join(' + ');
+let pageT = 0;
+function renderPageTab() {
+  const h = spreadSides(cur), list = pickOf(h, UI.pg);
+  const opts = h.length === 2 ? segHTML('pg', [['spread', '摊开对页'], ['L', '只要左页'], ['R', '只要右页']], UI.pg) : '';
+  shBody.innerHTML = `<div class="sh-main"><div class="prev-wrap fit" id="pvWrap"><div class="side-note">正在冲印…</div></div></div>`
+    + dockHTML(opts, `${esc(listNames(list))} · 木桌精装 PNG`, SAVE_WORD + '这一页');
+  $('#dkGo').addEventListener('click', () => { const l = pickOf(spreadSides(cur), UI.pg); go('page:' + l.join(',') + '|' + PV.ver, async () => [{ name: pageFile(l), blob: await toBlobP(pagesCanvas && pagesCanvas.dataset.k === l.join(',') + '|' + PV.ver ? pagesCanvas : composePages(l)) }], '', '已保存'); });
+  schedulePage();
+}
+function schedulePage() {
+  clearTimeout(pageT);
+  pageT = setTimeout(async () => {
+    await fontsReady(); const wrap = $('#pvWrap'); if (!wrap || UI.tab !== 'page') return;
+    const l = pickOf(spreadSides(cur), UI.pg), k = l.join(',') + '|' + PV.ver;
+    try {
+      const c = composePages(l); c.dataset.k = k; c.className = 'fitc'; pagesCanvas = c;
+      wrap.innerHTML = ''; wrap.appendChild(c);
+      if (TOUCH_SHARE) prep('page:' + k, async () => [{ name: pageFile(l), blob: await toBlobP(c) }]).catch(() => {});
+    } catch (err) { console.error(err); wrap.innerHTML = `<div class="side-note">排版失败：${esc(err.message)}</div>`; }
+  }, 30);
 }
 
-/* --- 导出 1：海报 --- */
+/* --- 成品 2：年度海报（竖版总览 / 横版卡片 / 长图）--- */
+const POSTER_FILE = { portrait: 'poster-3x4', landscape: 'card-16x9', long: 'journal-long' };
+const POSTER_FOR = { portrait: '全年总览 · 适合朋友圈 / 小红书', landscape: '精选卡片 · 适合 X / Twitter', long: '活跃月手账拼贴 · 适合长帖' };
 function renderPosterTab() {
-  const opts = Object.entries(POSTERS).map(([k, p]) => `<button class="opt ${UI.poster === k ? 'on' : ''}" data-poster="${k}"><span class="ratio" style="${k === 'landscape' ? 'width:38px;height:22px' : k === 'long' ? 'width:22px;height:44px' : ''}"></span><b>${p.name}</b><small>${p.hint}</small></button>`).join('');
-  shBody.innerHTML = `<div class="sh-side"><div class="side-h">选择规格</div>${opts}${privRow()}
-    <div class="side-h">导出</div><button class="btn primary" id="dlPoster" style="justify-content:center;padding:9px 12px">下载高清 PNG</button>
-</div>
-    <div class="sh-main"><div class="prev-wrap ${UI.poster === 'long' ? 'long' : 'fit'}" id="posterWrap"><div class="side-note">正在排版…</div></div></div>`;
-  shBody.querySelectorAll('[data-poster]').forEach(b => b.addEventListener('click', () => { UI.poster = b.dataset.poster; renderPosterTab(); }));
-  $('#dlPoster').addEventListener('click', downloadPoster);
+  shBody.innerHTML = `<div class="sh-main"><div class="prev-wrap ${UI.poster === 'long' ? 'long' : 'fit'}" id="posterWrap"><div class="side-note">正在排版…</div></div></div>`
+    + dockHTML(segHTML('poster', [['portrait', '竖版 3:4'], ['landscape', '横版 16:9'], ['long', '长图']], UI.poster), esc(POSTER_FOR[UI.poster]), SAVE_WORD + '海报');
+  $('#dkGo').addEventListener('click', () => {
+    const k = UI.poster, key = 'poster:' + k + '|' + PV.ver;
+    go(key, async () => [{ name: `ai-flipyear-${Y}-${POSTER_FILE[k]}${fileTail()}.png`, blob: await toBlobP(posterCanvas && posterCanvas.dataset.k === key ? posterCanvas : posterRender[k]()) }], '', '已保存');
+  });
   schedulePoster();
 }
 function schedulePoster() {
   clearTimeout(posterT);
   posterT = setTimeout(async () => {
-    await (document.fonts ? document.fonts.ready : Promise.resolve()); await ICONS_READY;
+    await fontsReady();
     const wrap = $('#posterWrap'); if (!wrap) return;
     try {
-      posterCanvas = posterRender[UI.poster]();
-      if (UI.poster === 'long') { mountLongViewer(wrap, posterCanvas); return; }
-      posterCanvas.className = 'fitc';
-      wrap.innerHTML = ''; wrap.appendChild(posterCanvas);
+      const k = UI.poster, key = 'poster:' + k + '|' + PV.ver;
+      posterCanvas = posterRender[k](); posterCanvas.dataset.k = key;
+      const sz = $('#dkNote'); if (sz) sz.textContent = `${POSTER_FOR[k]} · ${posterCanvas.width}×${posterCanvas.height}`;
+      if (k === 'long') mountLongViewer(wrap, posterCanvas);
+      else { posterCanvas.className = 'fitc'; wrap.innerHTML = ''; wrap.appendChild(posterCanvas); }
+      if (TOUCH_SHARE) { const c = posterCanvas; prep(key, async () => [{ name: `ai-flipyear-${Y}-${POSTER_FILE[k]}${fileTail()}.png`, blob: await toBlobP(c) }]).catch(() => {}); }
     } catch (err) { console.error(err); wrap.innerHTML = `<div class="side-note">排版失败：${esc(err.message)}</div>`; }
   }, 30);
 }
+
 function mountLongViewer(wrap, cv) {
   const mode = UI.lvMode || 'read';
   wrap.className = 'prev-wrap long';
-  wrap.innerHTML = `<div class="lvw" data-mode="${mode}"><div class="lvw-bar"><div class="seg"><button data-lv="read" class="${mode === 'read' ? 'on' : ''}">适宽精读</button><button data-lv="all" class="${mode === 'all' ? 'on' : ''}">全局缩略</button></div><small>${cv.width} × ${cv.height}</small></div><div class="lvw-scroll"><div class="lvw-in"></div></div></div>`;
+  wrap.innerHTML = `<div class="lvw" data-mode="${mode}"><div class="lvw-bar"><div class="seg"><button data-lv="read" class="${mode === 'read' ? 'on' : ''}">适宽精读</button><button data-lv="all" class="${mode === 'all' ? 'on' : ''}">全局缩略</button></div></div><div class="lvw-scroll"><div class="lvw-in"></div></div></div>`;
   const lv = wrap.querySelector('.lvw'), sc = wrap.querySelector('.lvw-scroll');
   wrap.querySelector('.lvw-in').appendChild(cv);
   const ratio = cv.height / cv.width;
@@ -6231,14 +6329,6 @@ function mountLongViewer(wrap, cv) {
   cv.addEventListener('click', e => { if (lv.dataset.mode !== 'all') return; const r = cv.getBoundingClientRect(); setMode('read', (e.clientY - r.top) / r.height); });
   size();
   if (window.ResizeObserver) { const ro = new ResizeObserver(size); ro.observe(sc); }
-}
-async function downloadPoster() {
-  if (!posterCanvas) return;
-  const name = `ai-flipyear-${Y}-${UI.poster === 'portrait' ? 'poster-3x4' : UI.poster === 'landscape' ? 'card-16x9' : 'journal-long'}${S.privacy ? '-private' : ''}.png`;
-  try {
-    const b = await toBlobP(posterCanvas);
-    download(b, name); AU.sfx('done'); toast(`已导出 ${posterCanvas.width}×${posterCanvas.height} PNG`);
-  } catch (err) { console.error(err); toast('导出失败：' + err.message); }
 }
 
 /* --- 导出 2：翻页视频 --- */
@@ -6413,7 +6503,7 @@ function drawVideoFrame(x, plan, t) {
   else drawColophon(x, SKILL_COLOPHON, W - 28, 30, W * .48, 12, .8, 'rgba(255,244,222,.82)', 'right');
 }
 const Rec = {
-  running: false, cancelled: false, plan: null, rec: null, raf: 0, canvas: null,
+  running: false, cancelled: false, ready: null, plan: null, rec: null, raf: 0, canvas: null,
   cancel() { this.cancelled = true; this.stop(); },
   stop() {
     cancelAnimationFrame(this.raf); clearInterval(this.iv);
@@ -6423,33 +6513,22 @@ const Rec = {
   }
 };
 function syncRecUI() {
-  const go = $('#recGo'), cc = $('#recCancel');
-  if (!go) return;
-  go.disabled = Rec.running; cc.style.display = Rec.running ? '' : 'none';
-  shBody.querySelectorAll('[data-orient],[data-vtrack],[data-vsfx]').forEach(b => (b.disabled = Rec.running));
+  const go = $('#dkGo'); if (!go || UI.tab !== 'video') return;
+  go.textContent = Rec.running ? '取消录制' : Rec.ready ? '分享视频' : '开始录制';
+  go.classList.toggle('rec', Rec.running);
+  shBody.querySelectorAll('[data-seg] button,[data-vsound],[data-act="privacy"]').forEach(b => (b.disabled = Rec.running));
 }
-function videoAudioDefaults() {
-  if (UI.vTrack === null) UI.vTrack = TRACKS.length && S.music ? (trackById(S.track) || TRACKS[0]).id : '';
-  if (UI.vSfx === null) UI.vSfx = !!S.sound;
-}
-/* --- 导出 2：挑页分享（1–N 页）---
-   已选页按「页面键」存（t + 月份），书页因「只看活跃月」重建时不会错位；
-   1 页 / 2 页对页仍走 composePages（公开钩子，行为不变），N 页走逐页 ZIP 或精选长图 */
+/* --- 成品 4：挑几页（多图轮播）---
+   已选页按「页面键」存（t + 月份），书页因「只看活跃月」重建时不会错位；每页一张木桌精装 PNG，按点选顺序编号 */
 const PAGE_NAME = { cover: '封面', endL: '藏书票', toc: '目录', rosL: '工作台集邮册', rosR: '模型图鉴', creL: '年度造物清单', creR: '协作进化弧线', fuelL: '算力收发回执', fuelR: '算力水位 · 技能', insL: '搭档人格 · 颁奖', insR: '生物钟', vo: '指挥暗号', endR: '版权页', back: '封底' };
 const pageName = i => { const sd = sides[i]; if (!sd) return ''; return sd.m ? `${sd.m.zh_name} · ${sd.t === 'mL' ? '月历' : '手账'}` : PAGE_NAME[sd.t] || sd.t; };
 const pageNo = i => (i <= 0 ? '' : i >= sides.length - 1 ? '' : String(i - 1));
 const spreadSides = t => (t <= 0 ? [0] : t >= NL ? [sides.length - 1] : [2 * t - 1, 2 * t]);
-const SUMMARY_T = ['rosL', 'rosR', 'creL', 'creR', 'fuelL', 'fuelR', 'insL', 'insR', 'vo'];
 const sideKey = sd => sd.t + (sd.m ? ':' + sd.m.month : '');
 const ppIdx = () => { const at = new Map(sides.map((sd, i) => [sideKey(sd), i])); return (UI.ppK || []).map(k => at.get(k)).filter(i => i != null); };
 const setPP = list => { UI.ppK = list.filter(i => sides[i]).map(i => sideKey(sides[i])); };
-const ppForm = n => (n <= 1 ? 'one' : n === 2 ? UI.pf2 || 'spread' : UI.pf3 || 'each');
-const PP_FORMS2 = [['spread', '摊开对页'], ['each', '2 张单页'], ['long', '竖向长图']], PP_FORMS3 = [['each', '逐页出图'], ['long', '精选长图']];
-const PP_NOTE = { one: '木桌精装单页', spread: '两页摊开在木桌上，中缝压出书脊', each: '每页一张木桌精装 PNG，按顺序编号装进一个 ZIP，适合多图轮播', long: '按已选顺序竖向拼成一张精选长图' };
 const ppKeyOf = list => list.map(i => sideKey(sides[i])).join(',') + '|' + PV.ver;
 const ppTag = list => { const a = list.map(i => pageNo(i) || sides[i].t); return a.length > 6 ? `${a[0]}-to-${a[a.length - 1]}` : a.join('-'); };
-/* 「分享本页」：围绕正在看的这一跨页直接进入挑页分享 */
-function shareCurrent() { setPP(spreadSides(cur)); UI.pf2 = 'spread'; openModal('pages'); }
 /* 页面画布缓存：只给长图与缩略图用，任何改动（文字 / 贴纸 / 胶布 / 隐私）都会让版本号 +1 */
 const PV = { seq: 0, ver: 0, cache: new Map() };
 function pageCv(i, sc) {
@@ -6462,57 +6541,36 @@ function pageCv(i, sc) {
   big.slice(0, Math.max(0, big.length - 8)).concat(small.slice(0, Math.max(0, small.length - 60))).forEach(k => PV.cache.delete(k));
   return c;
 }
-let pagesCanvas = null, pagesT = 0, ppBusy = false, ppFiles = null;
+let pagesCanvas = null, pagesT = 0;
 function renderPagesTab() {
   if (!ppIdx().length && !UI.ppEmpty) setPP(spreadSides(cur));
   const ids = spreadIds();
   const grid = ids.map((id, t) => { const ss = spreadSides(t), f = spreadInfo(id);
     return `<div class="pp-g${t === cur ? ' here' : ''}"><small>${esc(f.name)}</small><div class="pp-pair">${ss.map(i => `<button class="pp-p${/^(cover|back)$/.test(sides[i].t) ? ' board' : ''}" data-side="${i}" aria-pressed="false" aria-label="${esc(pageName(i))}"><b>${esc(pageName(i))}</b><i>${pageNo(i) ? 'p.' + pageNo(i) : ''}</i><span class="ord"></span></button>`).join('')}</div></div>`; }).join('');
-  shBody.innerHTML = `<div class="sh-side pp-side">
-    <div class="side-h">当前跨页</div><div class="seg" id="ppHere"></div>
-    <div class="pp-acts"><button class="btn ghost" data-pq="sum">全部总结页</button><button class="btn ghost" data-pq="clear">清空</button></div>
-    <div class="side-h">已选 <b id="ppCount">0</b> 页</div><div class="pp-sel" id="ppSel"></div>
-    <div id="ppFormBox"></div>
-    ${privRow()}<div class="pp-dock"><div class="prog" id="ppProg" hidden><i></i></div>
-    <button class="btn primary" id="dlPages" style="justify-content:center;padding:9px 12px">下载高清 PNG</button>
-    <button class="btn" id="ppShare" hidden style="justify-content:center">发到相册 / App</button></div></div>
-    <div class="sh-main pp"><div class="pp-prev" id="pagesWrap"><div class="side-note">正在排版…</div></div>
-      <div class="pp-shelf"><div class="pp-shelf-h"><span>全书 · 点选加入，按点选顺序出图</span><span id="ppShelfN"></span></div><div class="pp-grid" id="ppGrid">${grid}</div></div></div>`;
+  shBody.innerHTML = `<div class="sh-main pp"><div class="pp-prev" id="pagesWrap"><div class="side-note">正在排版…</div></div>
+      <div class="pp-shelf"><div class="pp-shelf-h"><span>点书页加入或移出 · 按点选顺序编号</span><button class="lnk" id="ppClear">清空</button></div><div class="pp-grid" id="ppGrid">${grid}</div></div></div>`
+    + dockHTML('', '', '');
   $('#ppGrid').addEventListener('click', e => {
     const b = e.target.closest('[data-side]'); if (!b) return;
     const list = ppIdx(), i = +b.dataset.side, k = list.indexOf(i);
     if (k >= 0) list.splice(k, 1); else list.push(i);
     setPP(list); UI.ppEmpty = !list.length; AU.sfx('tap'); syncPP();
   });
-  shBody.querySelector('.pp-side').addEventListener('click', e => {
-    const q = e.target.closest('[data-pq]'), h = e.target.closest('[data-here]'), rm = e.target.closest('[data-rm]'), f = e.target.closest('[data-pf]');
-    if (q) { if (q.dataset.pq === 'sum') setPP(sides.map((sd, i) => (SUMMARY_T.includes(sd.t) ? i : -1)).filter(i => i >= 0)); else setPP([]); }
-    else if (h) setPP(JSON.parse(h.dataset.here));
-    else if (rm) setPP(ppIdx().filter(i => i !== +rm.dataset.rm));
-    else if (e.target.closest('#ppSwap')) setPP(ppIdx().reverse());
-    else if (f) { if (ppIdx().length === 2) UI.pf2 = f.dataset.pf; else UI.pf3 = f.dataset.pf; }
-    else return;
-    UI.ppEmpty = !ppIdx().length; AU.sfx('tap'); syncPP();
-  });
-  $('#dlPages').addEventListener('click', exportPages);
-  $('#ppShare').addEventListener('click', sharePages);
+  $('#ppClear').addEventListener('click', () => { setPP([]); UI.ppEmpty = true; AU.sfx('tap'); syncPP(); });
+  $('#dkGo').addEventListener('click', exportPages);
   syncPP();
-  const hg = shBody.querySelector('.pp-g.here'); if (hg) hg.scrollIntoView({ block: 'nearest' });
+  /* 当前跨页在书架首屏以外时，把它滚到书架顶上（只滚书架，不牵动外层） */
+  const hg = shBody.querySelector('.pp-g.here'), gd = $('#ppGrid');
+  if (hg && hg.offsetTop + hg.offsetHeight > gd.clientHeight) gd.scrollTop = hg.offsetTop - 4;
 }
 /* 勾选只改状态与 class，不重建整块挑页器 */
 function syncPP() {
   if (!$('#ppGrid')) return;
-  const list = ppIdx(), n = list.length, form = ppForm(n), here = spreadSides(cur);
-  const same = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
-  const segs = here.length === 2 ? [['对页', here], ['仅左页', [here[0]]], ['仅右页', [here[1]]]] : [[pageName(here[0]), here]];
-  $('#ppHere').innerHTML = segs.map(([l, v]) => `<button data-here="${JSON.stringify(v)}" class="${same(list, v) ? 'on' : ''}">${esc(l)}</button>`).join('');
-  $('#ppCount').textContent = n; $('#ppShelfN').textContent = n ? `已选 ${n}` : '';
-  $('#ppSel').innerHTML = n ? list.map((i, k) => `<span class="pp-chip"><i>${k + 1}</i>${esc(pageName(i))}${pageNo(i) ? `<small>p.${pageNo(i)}</small>` : ''}<button data-rm="${i}" aria-label="移除 ${esc(pageName(i))}">×</button></span>`).join(n === 2 ? '<button class="pp-swap" id="ppSwap" aria-label="对调顺序" title="对调顺序">⇄</button>' : '') : '<span class="side-note">还没选页，从右侧书架点选</span>';
-  const forms = n === 2 ? PP_FORMS2 : n > 2 ? PP_FORMS3 : null;
-  $('#ppFormBox').innerHTML = n ? `<div class="side-h">出图方式</div>${forms ? `<div class="seg pp-forms">${forms.map(([k, l]) => `<button data-pf="${k}" class="${form === k ? 'on' : ''}">${l}</button>`).join('')}</div>` : ''}<div class="side-note pp-note">${form === 'long' && n > 8 ? `按已选顺序拼成一张精选长图，页数较多时自动排成 ${longCols(n)} 列` : PP_NOTE[form]}</div>` : '';
-  $$('#ppGrid [data-side]').forEach(b => { const k = list.indexOf(+b.dataset.side); b.classList.toggle('on', k >= 0); b.setAttribute('aria-pressed', String(k >= 0)); b.querySelector('.ord').textContent = k >= 0 ? (n > 1 ? k + 1 : '✓') : ''; });
-  if (ppBusy) $('#dlPages').disabled = true; else syncPPLabels();
-  ppFiles = null; $('#ppShare').hidden = true;
+  const list = ppIdx(), n = list.length, b = $('#dkGo');
+  $$('#ppGrid [data-side]').forEach(x => { const k = list.indexOf(+x.dataset.side); x.classList.toggle('on', k >= 0); x.setAttribute('aria-pressed', String(k >= 0)); x.querySelector('.ord').textContent = k >= 0 ? k + 1 : ''; });
+  $('#ppClear').hidden = !n;
+  $('#dkNote').textContent = n ? `已选 ${n} 页 · 每页一张木桌精装 PNG${n > 1 && !TOUCH_SHARE ? '，打包成一个 ZIP' : ''}` : '还没选页';
+  if (!ppBusy) { b.disabled = !n; b.textContent = !n ? '先挑页' : `${SAVE_WORD} ${n} 张`; delete b.dataset.label; b.classList.remove('done'); }
   schedulePages();
 }
 /* 两页以内：精装书板上的一页或摊开的对页（与改版前逐字节一致）。书板 + 页边纸层抽成 drawBoard，长图复用 */
@@ -6603,16 +6661,13 @@ function schedulePages() {
   pagesT = setTimeout(async () => {
     await fontsReady(); if (my !== PV.seq) return;
     const wrap = $('#pagesWrap'); if (!wrap) return;
-    const list = ppIdx(), n = list.length, form = ppForm(n);
+    const list = ppIdx(), n = list.length;
     pagesCanvas = null;
-    if (!n) { wrap.className = 'pp-prev'; wrap.innerHTML = '<div class="side-note">从下方书架点选想分享的页</div>'; return; }
+    if (!n) { wrap.className = 'pp-prev'; wrap.innerHTML = '<div class="side-note">从下方书架点选想发的页，常用于小红书 / 朋友圈多图</div>'; return; }
     try {
-      if (form === 'one' || form === 'spread') {
+      if (n === 1) {
         const c = composePages(list); if (my !== PV.seq) return;
         pagesCanvas = c; c.className = 'fitc'; wrap.className = 'pp-prev prev-wrap fit'; wrap.innerHTML = ''; wrap.appendChild(c);
-      } else if (form === 'long') {
-        const c = composeLong(list); if (my !== PV.seq) return;
-        c.dataset.k = ppKeyOf(list); pagesCanvas = c; wrap.className = 'pp-prev'; wrap.innerHTML = '<div class="pp-lv"></div>'; mountLongViewer(wrap.firstChild, c);
       } else {
         wrap.className = 'pp-prev'; wrap.innerHTML = `<div class="pp-sheet">${list.map((i, k) => `<figure><span class="pp-th"></span><figcaption><i>${pad2(k + 1)}</i>${esc(pageName(i))}</figcaption></figure>`).join('')}</div>`;
         const slots = wrap.querySelectorAll('.pp-th');
@@ -6624,7 +6679,7 @@ function schedulePages() {
     } catch (err) { console.error(err); wrap.innerHTML = `<div class="side-note">排版失败：${esc(err.message)}</div>`; }
   }, 40);
 }
-/* 一次点击只产生一个文件：1 页 / 对页 / 长图各一张 PNG；逐页出图打成一个不压缩 ZIP（PNG 本身已压缩） */
+/* 多页出图打成一个不压缩 ZIP（PNG 本身已压缩） */
 const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
 const crc32 = u8 => { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
 function zipStore(files) {
@@ -6640,59 +6695,89 @@ function zipStore(files) {
   e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cs, true); e.setUint32(16, off, true);
   return new Blob([...loc, ...cen, e.buffer], { type: 'application/zip' });
 }
-const ppProg = (k, n) => { const p = $('#ppProg'), b = $('#dlPages'); if (!p) return; p.hidden = k == null; if (k != null) { p.firstChild.style.width = (k / n * 100) + '%'; if (b) b.textContent = `正在出图 ${k} / ${n}…`; } };
+let ppBusy = false;
 async function exportPages() {
   const list = ppIdx(), n = list.length; if (!n || ppBusy) return;
-  const form = ppForm(n), pv = S.privacy ? '-private' : '', tag = ppTag(list);
-  ppBusy = true; $('#dlPages').disabled = true;
+  ppBusy = true;
+  try {
+    await go('pages:' + ppKeyOf(list), async () => {
+      await fontsReady(); const files = [];
+      for (let k = 0; k < n; k++) {
+        dkProg(k / n); const b = $('#dkGo'); if (b && n > 1) b.textContent = `正在冲印 ${k + 1} / ${n}…`; await ppYield();
+        const i = list[k], c = composePages([i]), blob = await toBlobP(c); c.width = c.height = 0;
+        files.push({ name: n === 1 ? pageFile([i]) : `${pad2(k + 1)}-${pageNo(i) ? 'p' + pageNo(i) + '-' : ''}${pageName(i).replace(/[\\/:*?"<>|\s·]+/g, '')}${fileTail()}.png`, blob });
+      }
+      return files;
+    }, `ai-flipyear-${Y}-${n}pages-p${ppTag(list)}${fileTail()}.zip`, n > 1 ? `已打包 ${n} 张` : '已保存');
+  } finally { ppBusy = false; }
+}
+
+/* --- 底栏「分享本页」：一步出图 ---
+   点一下就把眼前这一跨页冲印成木桌精装 PNG 并保存（触屏直接唤起系统分享），
+   书页上方浮起一张「冲印小票」：缩略图 + 只要左页 / 右页 + 挑更多页，几秒后自己收起 */
+let snapBusy = false;
+async function shareCurrent(list, h) {
+  if (snapBusy) return;
+  h = h || spreadSides(cur); list = Array.isArray(list) && list.length ? list : h;
+  const btn = $('#navShare'); snapBusy = true; btn.classList.add('busy'); btn.setAttribute('aria-busy', 'true'); Snap.hide();
   try {
     await fontsReady();
-    if (form === 'each') {
-      const files = [];
-      for (let k = 0; k < n; k++) {
-        ppProg(k, n); await ppYield();
-        const i = list[k], c = composePages([i]), b = await toBlobP(c); c.width = c.height = 0;
-        files.push({ name: `${pad2(k + 1)}-${pageNo(i) ? 'p' + pageNo(i) + '-' : ''}${pageName(i).replace(/[\\/:*?"<>|\s·]+/g, '')}.png`, data: new Uint8Array(await b.arrayBuffer()) });
-      }
-      ppProg(n, n);
-      download(zipStore(files), `ai-flipyear-${Y}-${n}pages-p${tag}${pv}.zip`);
-      ppFiles = files; const sh = $('#ppShare');
-      try { if (sh && navigator.canShare && navigator.canShare({ files: [new File([files[0].data], files[0].name, { type: 'image/png' })] })) sh.hidden = false; } catch (err) { /* 不支持系统分享就只留 ZIP */ }
-      toast(`已打包 ${n} 张高清 PNG`);
-    } else {
-      const c = form === 'long' ? (pagesCanvas && pagesCanvas.dataset.k === ppKeyOf(list) ? pagesCanvas : composeLong(list)) : composePages(list);
-      const b = await toBlobP(c);
-      download(b, `ai-flipyear-${Y}-${form === 'long' ? 'picks-' : ''}p${tag}${pv}.png`);
-      toast(`已导出 ${c.width}×${c.height} PNG`);
-    }
-    AU.sfx('done');
-  } catch (err) { console.error(err); toast('导出失败：' + err.message); }
-  ppBusy = false; ppProg(null); syncPPLabels();
+    const c = composePages(list), files = [{ name: pageFile(list), blob: await toBlobP(c) }];
+    pagesCanvas = c;
+    const r = await deliver(files);
+    if (r === 'saved' || r === 'shared') AU.sfx('done');
+    Snap.show(c, list, h, files, r);
+  } catch (err) { console.error(err); toast('出图失败：' + err.message); }
+  snapBusy = false; btn.classList.remove('busy'); btn.removeAttribute('aria-busy');
 }
-function syncPPLabels() { const n = ppIdx().length, form = ppForm(n), b = $('#dlPages'); if (!b) return; b.disabled = !n; b.textContent = !n ? '先选页' : form === 'each' ? `打包下载 ${n} 张 PNG · ZIP` : form === 'long' ? '下载精选长图 PNG' : form === 'spread' ? '下载对页 PNG' : '下载高清 PNG'; }
-/* 手机 / Safari：ZIP 存进「文件」不如直接发到相册或 App，出图后若支持系统分享就多给一个按钮（文件已备好，点按即发） */
-async function sharePages() {
-  if (!ppFiles) return;
-  try { await navigator.share({ files: ppFiles.map(f => new File([f.data], f.name, { type: 'image/png' })), title: `AI FlipYear ${Y}` }); }
-  catch (err) { if (err && err.name !== 'AbortError') toast('系统分享不可用：' + err.message); }
-}
+const Snap = {
+  t: 0, ctx: null, get el() { return $('#snap'); },
+  hide() { clearTimeout(this.t); this.el.classList.remove('show'); },
+  later(ms) { clearTimeout(this.t); this.t = setTimeout(() => this.hide(), ms); },
+  show(c, list, h, files, r) {
+    this.ctx = { list, h, files };
+    const alt = h.length === 2 ? [['spread', '整个对页', h], ['L', '只要左页', [h[0]]], ['R', '只要右页', [h[1]]]].filter(a => a[2].join() !== list.join()) : [];
+    const wait = r === 'tap' || r === 'cancel';
+    const head = r === 'shared' ? '这一页已发出' : wait ? '这一页冲印好了' : '这一页已存好';
+    const el = this.el;
+    el.innerHTML = `<div class="sn-ph"><i class="sn-tape"></i></div><div class="sn-tx"><b>${head}</b><small>${esc(listNames(list))} · ${c.width}×${c.height}</small>
+      <div class="sn-acts">${wait ? '<button class="btn primary" data-sn="send">发给朋友</button>' : ''}${alt.map(a => `<button class="btn ghost" data-sn="${a[0]}">${a[1]}</button>`).join('')}<button class="btn ghost" data-sn="more">挑更多页…</button></div></div>
+      <button class="sn-x" data-sn="x" aria-label="收起">&times;</button>`;
+    const tw = 112, th = Math.round(tw * c.height / c.width), [t, tx] = mkCanvas(tw, th, 2);
+    tx.drawImage(c, 0, 0, tw, th); t.style.width = tw + 'px'; t.style.height = th + 'px';
+    el.querySelector('.sn-ph').appendChild(t);
+    el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+    this.later(wait ? 15000 : 8000);
+  }
+};
+/* 点小票以外的任何地方（翻页、拿文具、开目录）就收起，不和其他浮层叠在一起 */
+document.addEventListener('pointerdown', e => { if (Snap.el.classList.contains('show') && !e.target.closest('#snap,#navShare')) Snap.hide(); }, true);
+$('#snap').addEventListener('pointerenter', () => clearTimeout(Snap.t));
+$('#snap').addEventListener('pointerleave', () => { if (Snap.el.classList.contains('show')) Snap.later(4000); });
+$('#snap').addEventListener('click', async e => {
+  const b = e.target.closest('[data-sn]'); if (!b || !Snap.ctx) return;
+  const k = b.dataset.sn, { list, h, files } = Snap.ctx;
+  if (k === 'x') Snap.hide();
+  else if (k === 'send') { const r = await deliver(files); if (r === 'shared' || r === 'saved') { AU.sfx('done'); Snap.hide(); } }
+  else if (k === 'more') { setPP(list); UI.ppEmpty = false; openModal('pages'); }
+  else shareCurrent(k === 'L' ? [h[0]] : k === 'R' ? [h[1]] : h, h);
+});
+const vAudio = () => { const t = TRACKS.length ? trackById(S.track) : null; return { track: UI.vSound && t ? t.id : '', sfx: UI.vSound && !!S.sound, t }; };
+/* --- 成品 3：翻页视频 ---
+   声音只有一个开关：开 = 唱片架里选中的那张唱片 + 翻书声（与正在听的一致），关 = 静音 */
+/* 触屏录好的视频存在 Rec.ready 里，切走再切回仍可发送；改了比例 / 声音 / 隐私或重新录制才作废 */
 function renderVideoTab() {
-  videoAudioDefaults();
-  const opts = Object.entries(VIDEO).map(([k, v]) => `<button class="opt ${UI.orient === k ? 'on' : ''}" data-orient="${k}"><span class="ratio" style="${k === 'landscape' ? 'width:38px;height:22px' : ''}"></span><b>${v.name}</b><small>${v.hint}</small></button>`).join('');
-  const withAudio = !!(UI.vTrack || UI.vSfx), mime = pickMime(withAudio), t = trackById(UI.vTrack);
-  const trk = TRACKS.length ? `<div class="side-h">配乐</div><div class="seg" style="align-self:flex-start;flex-wrap:wrap;border-radius:14px">${[...TRACKS.map(x => [x.id, x.title]), ['', '不加配乐']].map(([id, n]) => `<button data-vtrack="${esc(id)}" class="${UI.vTrack === id ? 'on' : ''}">${esc(n)}</button>`).join('')}</div>` : '';
-  shBody.innerHTML = `<div class="sh-side"><div class="side-h">画面比例</div>${opts}${trk}
-    <button class="tg ${UI.vSfx ? 'on' : ''}" data-vsfx="1" style="justify-content:flex-start;padding:4px 0"><span class="sw"></span><span>翻书声</span></button>
-    ${privRow()}
-    <div class="side-h">录制</div>
-    <div class="row"><button class="btn primary" id="recGo" style="flex:1;justify-content:center;padding:9px 12px">开始录制</button><button class="btn" id="recCancel" style="display:none">取消</button></div>
-    <div class="prog"><i id="recBar"></i></div><div class="side-note" id="recMsg">${mime ? `约 ${Math.round(buildPlan(UI.orient).total)} 秒` : '这个浏览器录不了视频'}</div></div>
-    <div class="sh-main"><div class="prev-wrap fit" id="vidWrap"></div></div>`;
-  shBody.querySelectorAll('[data-orient]').forEach(b => b.addEventListener('click', () => { if (Rec.running) return; UI.orient = b.dataset.orient; renderVideoTab(); }));
-  shBody.querySelectorAll('[data-vtrack]').forEach(b => b.addEventListener('click', () => { if (Rec.running) return; UI.vTrack = b.dataset.vtrack; AU.sfx('tap'); renderVideoTab(); }));
-  shBody.querySelector('[data-vsfx]').addEventListener('click', () => { if (Rec.running) return; UI.vSfx = !UI.vSfx; AU.sfx('toggle', 1, UI.vSfx); renderVideoTab(); });
-  $('#recGo').addEventListener('click', startRecording);
-  $('#recCancel').addEventListener('click', () => { Rec.cancel(); $('#recMsg').textContent = '已取消录制'; });
+  const a = vAudio(), mime = pickMime(!!(a.track || a.sfx)), secs = Math.round(buildPlan(UI.orient).total);
+  const snd = `<button class="tg ${UI.vSound ? 'on' : ''}" data-vsound aria-pressed="${UI.vSound}" title="${a.t ? '配乐跟随右上角唱片架里选中的唱片，并带翻书声' : '翻书声'}"><span class="sw"></span><span>${a.t ? '配乐 · ' + esc(a.t.title) : '翻书声'}</span></button>`;
+  shBody.innerHTML = `<div class="sh-main"><div class="prev-wrap fit" id="vidWrap"></div></div>`
+    + dockHTML(segHTML('orient', [['portrait', '竖版 3:4'], ['landscape', '横版 16:9']], UI.orient) + snd,
+      Rec.ready ? `已录好 · ${(Rec.ready.blob.size / 1048576).toFixed(1)} MB，点「分享视频」发送；改比例或声音会重新录` : mime ? `约 ${secs} 秒 · ${VIDEO[UI.orient].hint.split(' · ').pop()}` : '这个浏览器录不了视频，建议用最新版 Chrome / Edge / Safari', '开始录制');
+  shBody.querySelector('[data-vsound]').addEventListener('click', () => { if (Rec.running) return; UI.vSound = !UI.vSound; Rec.ready = null; AU.sfx('toggle', 1, UI.vSound); renderVideoTab(); });
+  $('#dkGo').addEventListener('click', async () => {
+    if (Rec.running) { Rec.cancel(); $('#dkNote').textContent = '已取消录制'; dkProg(null); }
+    else if (Rec.ready) { const r = await deliver([Rec.ready]); if (r === 'shared' || r === 'saved') AU.sfx('done'); }
+    else startRecording();
+  });
   if (Rec.running && Rec.canvas) { $('#vidWrap').appendChild(Rec.canvas); syncRecUI(); return; }
   const plan = buildPlan(UI.orient);
   const [c, x] = mkCanvas(plan.W, plan.H, 1);
@@ -6708,12 +6793,11 @@ function renderVideoTab() {
 }
 async function startRecording() {
   if (Rec.running) return;
-  videoAudioDefaults();
-  const wantAudio = !!(UI.vTrack || UI.vSfx), mime0 = pickMime(wantAudio);
+  const au = vAudio(), wantAudio = !!(au.track || au.sfx), mime0 = pickMime(wantAudio);
   const probe = document.createElement('canvas');
   if (!window.MediaRecorder || !probe.captureStream) { toast('当前浏览器不支持录制视频，建议用最新版 Chrome / Edge / Safari'); return; }
-  const msg = $('#recMsg'), bar = $('#recBar');
-  Rec.running = true; Rec.cancelled = false; syncRecUI();
+  const msg = $('#dkNote'), bar = $('#dkProg').firstChild;
+  $('#dkProg').classList.add('on'); Rec.ready = null; Rec.running = true; Rec.cancelled = false; syncRecUI();
   const plan = buildPlan(UI.orient);
   msg.textContent = '正在排版每一页…';
   await (document.fonts ? document.fonts.ready : Promise.resolve());
@@ -6728,8 +6812,8 @@ async function startRecording() {
   let dest = null;
   if (wantAudio) {
     AU.unlock();
-    msg.textContent = UI.vTrack ? '正在准备配乐…' : '正在准备音效…';
-    dest = await AU.startRec({ track: UI.vTrack, sfxOn: UI.vSfx });
+    msg.textContent = au.track ? '正在准备配乐…' : '正在准备音效…';
+    dest = await AU.startRec({ track: au.track, sfxOn: au.sfx });
     if (Rec.cancelled) { AU.endRec(); stream.getTracks().forEach(t => t.stop()); return; }
     if (dest) { const tr = dest.stream.getAudioTracks()[0]; if (tr) stream.addTrack(tr); }
   }
@@ -6750,10 +6834,12 @@ async function startRecording() {
     const ext = /mp4/.test(type) ? 'mp4' : 'webm';
     Rec.lastBlob = blob;
     if (!blob.size) { msg.textContent = '录制失败：没有采集到画面数据，请重试'; return; }
-    download(blob, `ai-flipyear-${Y}-${plan.orient === 'portrait' ? 'vertical' : 'landscape'}${S.privacy ? '-private' : ''}.${ext}`);
+    const name = `ai-flipyear-${Y}-${plan.orient === 'portrait' ? 'vertical' : 'landscape'}${fileTail()}.${ext}`, mb = (blob.size / 1048576).toFixed(1);
     bar.style.width = '100%';
-    msg.innerHTML = `录好啦：${ext.toUpperCase()} · ${(blob.size / 1048576).toFixed(1)} MB，已自动下载。${ext === 'webm' ? '<br>小红书如不支持 WebM，可用剪映等工具转成 MP4。' : ''}`;
-    AU.sfx('done'); toast('翻页视频已导出');
+    if (TOUCH_SHARE) { Rec.ready = { name, blob }; syncRecUI(); msg.textContent = `录好啦：${ext.toUpperCase()} · ${mb} MB，点「分享视频」发给朋友或存进相册`; AU.sfx('done'); return; }
+    download(blob, name);
+    msg.innerHTML = `录好啦：${ext.toUpperCase()} · ${mb} MB，已保存。${ext === 'webm' ? '小红书如不支持 WebM，可用剪映转成 MP4。' : ''}`;
+    AU.sfx('done');
   };
   rec.start(500);
   const flips = plan.segs.filter(sg => sg.type === 'flip');
@@ -6776,13 +6862,14 @@ async function startRecording() {
   Rec.raf = requestAnimationFrame(tick);
 }
 
-/* 状态变化 -> 刷新弹窗 */
+/* 状态变化 -> 刷新分享台：版本号 +1 让缓存与备好的文件全部作废，预览实时跟上改字 / 贴纸 / 胶布 / 涂鸦 / 隐私 */
 onChange(what => {
-  PV.ver++; PV.cache.clear(); backCache.clear();
+  PV.ver++; PV.cache.clear(); backCache.clear(); Ready.files = null; Snap.hide();
   if (!modal.classList.contains('open')) return;
-  if (UI.tab === 'poster') { if (what === 'privacy') renderPosterTab(); else schedulePoster(); }
-  else if (UI.tab === 'pages') { if (/^(privacy|reset|filter)$/.test(what)) renderPagesTab(); else syncPP(); }
-  else if (UI.tab === 'video' && !Rec.running && what === 'privacy') renderVideoTab();
+  if (UI.tab === 'pages') { if (/^(privacy|reset|filter)$/.test(what)) renderPagesTab(); else syncPP(); }
+  else if (UI.tab === 'video') { if (!Rec.running && what === 'privacy') { Rec.ready = null; renderVideoTab(); } }
+  else if (/^(privacy|reset|filter)$/.test(what)) renderTab();
+  else if (UI.tab === 'poster') schedulePoster(); else schedulePage();
 });
 
 /* ==========================================================================
